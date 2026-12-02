@@ -9,7 +9,7 @@
  * the anon key plus sync_secret (ops_config.cdn_sync_secret) — no service
  * role on the app project.
  */
-import { put } from "@vercel/blob";
+import { put, del } from "@vercel/blob";
 
 const SUPABASE_URL = "https://uhqpljteohitvytwfadp.supabase.co";
 const ANON_KEY = "sb_publishable_0ZlQhc0Gn_bD5-AFIgPOrw_xKVHv8hJ";
@@ -81,6 +81,12 @@ async function syncOne(auth, shard) {
   const args = { root, url: blob.url, want_hash: hash };
   if (auth.syncSecret) args.sync_secret = auth.syncSecret;
   const ok = await rpc(auth.token, "featured_shard_cdn_set", args);
+  /* The old version is dead once the new one is stamped; phones still holding
+     its URL fall back to /api/featured. */
+  const old = shard.old_url;
+  if (ok && typeof old === "string" && old !== blob.url && /^https:\/\/[a-z0-9.-]+\.blob\.vercel-storage\.com\//.test(old)) {
+    try { await del(old); } catch { /* an orphan file is harmless */ }
+  }
   return { root, hash, url: blob.url, stamped: Boolean(ok) };
 }
 
