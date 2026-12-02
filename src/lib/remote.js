@@ -705,6 +705,17 @@ async function fetchShard(p) {
   const kept = await readShard(p.root);
   if (kept?.hash === p.hash && kept.body) { shardMem.set(p.root, kept); return kept; }
   let got = null;
+  /* CDN mirror first (0116): Blob URL from featured_parts when cdn_hash
+     matches. Fail closed into the edge/RPC path — never block on Blob. */
+  if (typeof p.url === "string" && p.url.startsWith("https://")) {
+    try {
+      const res = await fetch(p.url, { signal: withTimeoutSignal(8000) });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.hash === p.hash && data?.body) got = data;
+      }
+    } catch { /* CDN miss — edge below */ }
+  }
   for (let attempt = 0; attempt < 2 && !got?.body; attempt++) {
     try {
       /* Longer than the edge's own 25 s wait on the database, so a slow
@@ -987,6 +998,17 @@ export async function adminDeleteAnnouncement(id) {
    shares one publish. */
 let publishTimer = null;
 let publishWait = null;
+function kickFeaturedSync() {
+  if (!supabase) return;
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (!session?.access_token) return;
+    fetch("/api/featured-sync", {
+      method: "POST",
+      headers: { authorization: `Bearer ${session.access_token}` },
+    }).catch(() => {});
+  }).catch(() => {});
+}
+
 function schedulePublish() {
   if (!publishWait) {
     let resolve;
@@ -998,7 +1020,10 @@ function schedulePublish() {
     const waiting = publishWait;
     publishWait = null;
     publishTimer = null;
-    supabase.rpc("featured_bundle_publish").then(() => waiting.resolve(), () => waiting.resolve());
+    supabase.rpc("featured_bundle_publish").then(() => {
+      waiting.resolve();
+      kickFeaturedSync();
+    }, () => waiting.resolve());
   }, 1500);
   return publishWait.promise;
 }

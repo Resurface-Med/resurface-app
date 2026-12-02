@@ -13,6 +13,7 @@
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.109.0",
+    "@vercel/blob": "^2.9.0",
     "fzstd": "^0.1.1",
     "jszip": "^3.10.1",
     "lucide-react": "^1.48.0",
