@@ -37,11 +37,14 @@ async function upstream(fn, args) {
 function compressed(request, text, headers) {
   const accept = request.headers.get("accept-encoding") || "";
   let body = text;
+  /* Quality 5: edge miss used to spend hundreds of ms at brotli-9 on a
+     multi-MB shard for one cold region. Immutable responses are cached for a
+     year after, so the CPU cost only matters on the first hit. */
   if (/\bbr\b/.test(accept)) {
-    body = brotliCompressSync(Buffer.from(text), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } });
+    body = brotliCompressSync(Buffer.from(text), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
     headers["content-encoding"] = "br";
   } else if (/\bgzip\b/.test(accept)) {
-    body = gzipSync(Buffer.from(text), { level: 9 });
+    body = gzipSync(Buffer.from(text), { level: 5 });
     headers["content-encoding"] = "gzip";
   }
   return new Response(body, { status: 200, headers });

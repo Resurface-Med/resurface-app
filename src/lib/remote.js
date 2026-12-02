@@ -363,7 +363,50 @@ async function runFlush() {
   if (start.length === 0) return { flushed: 0, remaining: readQueue().length };
 
   let flushed = 0;
-  for (const op of start) {
+  let i = 0;
+  while (i < start.length) {
+    /* Batchable answers go through write_batch (same path as online), so a
+       reconnect does not replay seven RPCs per answer. */
+    if (batchable(start[i], owner)) {
+      const group = [];
+      while (i < start.length && batchable(start[i], owner)) group.push(start[i++]);
+      let batch = [];
+      for (const op of group) batch = addToBatch(batch, op);
+      try {
+        let error;
+        try {
+          ({ error } = await withLimit(supabase.rpc("write_batch", { ops: batchBody(batch) }), OP_LIMIT_MS));
+        } catch (e) { error = e; }
+        if (error) throw error;
+        flushed += group.length;
+        let q = readQueue();
+        for (const op of group) q = dropOnce(q, op);
+        writeQueue(q);
+      } catch (e) {
+        if (isPermanent(e)) {
+          let q = readQueue();
+          for (const op of group) q = dropOnce(q, op);
+          writeQueue(q);
+        } else if (!e?.code) break;
+        else {
+          /* Server refused the batch shape: fall back one-by-one. */
+          for (const op of group) {
+            try {
+              const { error } = await withLimit(apply(op), OP_LIMIT_MS);
+              if (error) throw error;
+              flushed += 1;
+              writeQueue(dropOnce(readQueue(), op));
+            } catch (e2) {
+              if (isPermanent(e2)) writeQueue(dropOnce(readQueue(), op));
+              else if (!e2?.code) { i = start.length; break; }
+            }
+          }
+        }
+      }
+      continue;
+    }
+
+    const op = start[i++];
     try {
       const { error } = await withLimit(apply(op), OP_LIMIT_MS);
       if (error) throw error;
@@ -396,10 +439,11 @@ export function queuedCount() {
  * fixed order so the pages neither overlap nor skip, until a short page.
  */
 export const PAGE = 1000;
-/* Pages after the first are fetched BATCH at a time, in parallel: an
-   account that owns the featured decks has 6,000+ rows, and seven pages one
-   after another were seven round trips on every load. */
-const BATCH = 4;
+/* One page at a time after the first. Parallel batches (was 4) meant a
+   featured-deck owner signing in fired dozens of selects at once and stalled
+   Admin / everyone else on the same project. Serial is a few more round
+   trips for huge accounts and much quieter Disk IO for everyone. */
+const BATCH = 1;
 export async function selectAll(query, orderBy) {
   const page = from => query().order(orderBy).range(from, from + PAGE - 1);
   const rows = [];
@@ -1103,6 +1147,14 @@ export async function fetchAdminDashboard(cal) {
   const { data, error } = await supabase.rpc("admin_dashboard", { cal });
   if (error) throw new Error(error.message);
   return data ?? {};
+}
+
+/* Rebuild the admin snapshot if it is older than ~20s (migration 0114).
+   Does not block the fast read path — call after showing the snapshot. */
+export async function kickAdminDashboard() {
+  const { data, error } = await supabase.rpc("admin_dashboard_kick");
+  if (error) throw new Error(error.message);
+  return data ?? { refreshed: false };
 }
 
 export async function fetchFlags() {

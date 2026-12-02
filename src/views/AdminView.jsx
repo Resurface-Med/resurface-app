@@ -6,7 +6,7 @@ import { QUESTIONS } from "../data";
 import {
   fetchOverview, fetchOverviewDaily, fetchStorage, fetchPeople, fetchPeopleDaily, fetchGeneratedDaily,
   setAdmin, fetchIsOwner, fetchFlags, clearFlags, fetchAiQuota, adminDeleteFeatured, fetchLeaderboardWeek,
-  fetchAdminDashboard,
+  fetchAdminDashboard, kickAdminDashboard,
 } from "../lib/remote";
 import { readAdminCopy, saveAdminCopy } from "../lib/offlineStore";
 import EditQuestionModal from "../ui/EditQuestionModal";
@@ -100,12 +100,14 @@ const STATUS = {
  */
 const FRESH_MS = 60_000;
 const store = new Map(); /* key -> { rows, at } | { p } while in flight */
+const storeSubs = new Set();
+const notifyStore = () => storeSubs.forEach(fn => fn());
 
 function fetchSection(key, load) {
   const hit = store.get(key);
   if (hit?.p) return hit.p;
   const p = load().then(
-    rows => { store.set(key, { rows, at: Date.now() }); return rows; },
+    rows => { store.set(key, { rows, at: Date.now() }); notifyStore(); return rows; },
     err => { if (hit) store.set(key, hit); else store.delete(key); throw err; },
   );
   store.set(key, { ...hit, p });
@@ -138,14 +140,36 @@ const SECTIONS = [
 ];
 const asRows = v => v ?? [];
 
+function applyDash(userId, d) {
+  if (!d) return;
+  saveAdminCopy(userId, d);
+  for (const [key, field, , shape = asRows] of SECTIONS) {
+    if (!(field in d)) continue;
+    store.set(key, { rows: shape(d[field]), at: Date.now() });
+  }
+  notifyStore();
+}
+
 function prefetchAdmin(userId) {
   const stale = SECTIONS.filter(([key]) => { const h = store.get(key); return !h?.p && !(h?.at && Date.now() - h.at < FRESH_MS); });
   if (!stale.length) return;
+  /* Snapshot first (ms). Then kick a rebuild if older than ~20s and replace
+     the store when it lands — open stays fast, numbers catch up. */
   const dash = fetchAdminDashboard(CAL_SPAN + 2);
-  dash.then(d => saveAdminCopy(userId, d), () => {});
+  dash.then(d => applyDash(userId, d), () => {});
   for (const [key, field, own, shape = asRows] of stale) {
     fetchSection(key, () => dash.then(d => (field in d ? shape(d[field]) : own()), () => own())).catch(() => {});
   }
+  dash.then(async d => {
+    const built = d?.builtAt ? new Date(d.builtAt).getTime() : 0;
+    if (built && Date.now() - built < 20_000) return;
+    try {
+      const kick = await kickAdminDashboard();
+      if (!kick?.refreshed) return;
+      const fresh = await fetchAdminDashboard(CAL_SPAN + 2);
+      applyDash(userId, fresh);
+    } catch { /* kick is best-effort; cron still refreshes every minute */ }
+  }, () => {});
 }
 
 /* From the app while it is idle (App.jsx): the device's copy into the
@@ -180,6 +204,15 @@ function useSection(key, load) {
       .then(rows => { if (!cancelled) setState({ key, rows, error: "" }); })
       .catch(err => { if (!cancelled && !(h && "rows" in h)) setState({ key, rows: null, error: err.message || "Couldn’t load that." }); });
     return () => { cancelled = true; };
+  }, [key]);
+  /* Snapshot kick / warm updates the store after first paint — pull in. */
+  useEffect(() => {
+    const on = () => {
+      const h = store.get(key);
+      if (h && "rows" in h) setState({ key, rows: h.rows, error: "" });
+    };
+    storeSubs.add(on);
+    return () => { storeSubs.delete(on); };
   }, [key]);
   /* A change made on screen (admin granted, a flag cleared) is kept too. */
   const update = useCallback(fn => setState(s => {

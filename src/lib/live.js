@@ -14,11 +14,12 @@ import { avatarSrc } from "./avatar";
  *
  * Live means an answer in the last ten minutes; the count is the answers
  * since the last gap of more than ten. Anyone hidden from the leaderboard is
- * never listed (but still sees others). The list is asked for every 15
+ * never listed (but still sees others). The list is asked for every 45
  * seconds while the strip is on screen and the tab is visible, and at once
- * when the tab comes back or the connection returns.
+ * when the tab comes back or the connection returns. (Was 15s — live_now is
+ * heavy SQL under many open quiz tabs.)
  */
-const EVERY_MS = 15_000;
+const EVERY_MS = 45_000;
 const STALE_MS = 2 * 60_000;     // no answer from the server this long: show no one
 const TIMEOUT_MS = 10_000;
 

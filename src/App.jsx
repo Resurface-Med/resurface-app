@@ -738,7 +738,7 @@ export default function App() {
     decks: decksRef.current, featured: liteFeatured(featuredRef.current), sessions,
   });
   const saveTimer = useRef(null);
-  function saveSoon(delay = 600) {
+  function saveSoon(delay = 8000) {
     clearTimeout(saveTimer.current);
     const uid = userIdRef.current;
     saveTimer.current = setTimeout(() => {
@@ -754,7 +754,7 @@ export default function App() {
     announcements, annSeenAt, nameChosen, showOnLeaderboard, marketingOptIn, studyYear, studySeconds, generated, decks, featured, sessions]);
   useEffect(() => {
     if (!user?.id) return;
-    const off = onWrite(() => saveSoon(1200));
+    const off = onWrite(() => saveSoon(8000));
     const now = () => {
       const uid = userIdRef.current;
       if (uid && sourceRef.current) saveSnapshot(uid, snapshotRef.current());

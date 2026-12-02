@@ -37,9 +37,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Newsreader:opsz,wght@6..72,500&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Fonts from this origin (not Google): first paint no longer waits on
+         fonts.googleapis.com. Poppins 400/600 preloaded; Caveat for signatures.
+         Newsreader falls back to Georgia in CSS — weight 800 dropped. -->
+    <link rel="preload" href="/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-600-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <script>
