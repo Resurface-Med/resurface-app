@@ -154,18 +154,45 @@ export async function hasImage(path) {
   catch { return false; }
 }
 
+/* Cap offline image cache: oldest by `at` go first once over the limit. */
+const IMAGE_MAX = 250;
+
 export async function saveImage(path, blob) {
-  try { await run("images", "readwrite", s => { s.put({ blob, at: Date.now() }, path); }); return true; }
-  catch { return false; }
+  try {
+    await run("images", "readwrite", async s => {
+      s.put({ blob, at: Date.now() }, path);
+      const keys = await req2p(s.getAllKeys());
+      if (keys.length <= IMAGE_MAX) return;
+      const rows = await Promise.all(keys.map(async k => ({ k, at: (await req2p(s.get(k)))?.at ?? 0 })));
+      rows.sort((a, b) => a.at - b.at);
+      for (const row of rows.slice(0, rows.length - IMAGE_MAX)) s.delete(row.k);
+    });
+    return true;
+  } catch { return false; }
 }
 
 export async function deleteImage(path) {
   try { await run("images", "readwrite", s => { s.delete(path); }); } catch { /* nothing kept */ }
 }
 
+/** Drops kept images not in the active set (after a study-deck prefetch). */
+export async function pruneImages(keepPaths) {
+  const keep = new Set(keepPaths ?? []);
+  try {
+    await run("images", "readwrite", async s => {
+      const keys = await req2p(s.getAllKeys());
+      for (const k of keys) if (!keep.has(k)) s.delete(k);
+    });
+  } catch { /* kept as they were */ }
+}
+
 /* ── Sign-out ──────────────────────────────────────────────────────── */
 
 export async function clearOffline() {
+  try {
+    const { clearLocalImageUrls } = await import("./questionImage.js");
+    clearLocalImageUrls();
+  } catch { /* circular / unavailable */ }
   try {
     await run("snapshots", "readwrite", s => { s.clear(); });
     await run("images", "readwrite", s => { s.clear(); });

@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { readImage, saveImage, hasImage, deleteImage } from "./offlineStore";
+import { readImage, saveImage, hasImage, deleteImage, pruneImages } from "./offlineStore";
 
 /**
  * Images attached to questions.
@@ -144,9 +144,19 @@ async function signedUrl(path) {
 }
 
 function localUrl(path, blob) {
+  const prev = localUrls.get(path);
+  if (prev) URL.revokeObjectURL(prev);
   const url = URL.createObjectURL(blob);
   localUrls.set(path, url);
   return url;
+}
+
+/** Drop in-memory blob URLs (sign-out / clear). */
+export function clearLocalImageUrls() {
+  for (const url of localUrls.values()) URL.revokeObjectURL(url);
+  localUrls.clear();
+  urlCache.clear();
+  notShared.clear();
 }
 
 /*
@@ -180,9 +190,10 @@ export async function questionImageUrl(path) {
 let keeping = null;
 export function keepImagesOffline(paths) {
   if (keeping) return keeping;
+  const want = [...new Set(paths)].filter(Boolean);
   keeping = (async () => {
     const todo = [];
-    for (const p of new Set(paths)) if (!(await hasImage(p))) todo.push(p);
+    for (const p of want) if (!(await hasImage(p))) todo.push(p);
     for (let i = 0; i < todo.length; i += 4) {
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       await Promise.all(todo.slice(i, i + 4).map(async p => {
@@ -190,6 +201,7 @@ export function keepImagesOffline(paths) {
         if (blob) await saveImage(p, blob);
       }));
     }
+    await pruneImages(want);
   })().catch(() => {}).finally(() => { keeping = null; });
   return keeping;
 }
@@ -197,6 +209,8 @@ export function keepImagesOffline(paths) {
 export async function removeQuestionImage(path) {
   if (!path) return;
   urlCache.delete(path);
+  const prev = localUrls.get(path);
+  if (prev) URL.revokeObjectURL(prev);
   localUrls.delete(path);
   await deleteImage(path);
   if (path.startsWith("/")) return;   // shipped with the app, not ours to delete
