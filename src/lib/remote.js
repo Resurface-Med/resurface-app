@@ -617,16 +617,19 @@ export async function featuredBundle(version) {
   const kept = await keptBundle();
   if (kept && kept.version === version) { bundleKey = null; return (bundleMem = kept); }
   let b = null;
-  try {
-    const res = await fetch(`/api/featured?v=${encodeURIComponent(version)}`, { signal: withTimeoutSignal(20000) });
-    if (res.ok && (res.headers.get("content-type") || "").includes("json")) b = await res.json();
-  } catch { /* edge unreachable: the database below */ }
+  for (let attempt = 0; attempt < 2 && (!b || b.version == null); attempt++) {
+    try {
+      const res = await fetch(`/api/featured?v=${encodeURIComponent(version)}`, { signal: withTimeoutSignal(20000) });
+      if (res.ok && (res.headers.get("content-type") || "").includes("json")) b = await res.json();
+    } catch { /* edge blip — retry once, then local */ }
+  }
+  /* Never dump the full bundle from Postgres: an older local copy beats a
+     multi-megabyte RPC under load. First install with nothing kept still
+     needs the edge (or a single last-resort RPC). */
   if (!b || b.version == null) {
+    if (kept) { bundleKey = null; return (bundleMem = kept); }
     const { data, error } = await supabase.rpc("featured_bundle");
-    if (error || !data) {
-      if (kept) { bundleKey = null; return (bundleMem = kept); } /* an older copy beats none */
-      throw error || new Error("featured bundle");
-    }
+    if (error || !data) throw error || new Error("featured bundle");
     b = data;
   }
   bundleMem = b;
@@ -658,13 +661,17 @@ async function fetchShard(p) {
   const kept = await readShard(p.root);
   if (kept?.hash === p.hash && kept.body) { shardMem.set(p.root, kept); return kept; }
   let got = null;
-  try {
-    /* Longer than the edge's own 25 s wait on the database, so a slow
-       piece is read once there rather than again straight below. */
-    const res = await fetch(`/api/featured?root=${encodeURIComponent(p.root)}&h=${encodeURIComponent(p.hash)}`, { signal: withTimeoutSignal(30000) });
-    if (res.ok && (res.headers.get("content-type") || "").includes("json")) got = await res.json();
-  } catch { /* edge unreachable: the database below */ }
+  for (let attempt = 0; attempt < 2 && !got?.body; attempt++) {
+    try {
+      /* Longer than the edge's own 25 s wait on the database, so a slow
+         piece is read once there rather than again straight below. */
+      const res = await fetch(`/api/featured?root=${encodeURIComponent(p.root)}&h=${encodeURIComponent(p.hash)}`, { signal: withTimeoutSignal(30000) });
+      if (res.ok && (res.headers.get("content-type") || "").includes("json")) got = await res.json();
+    } catch { /* edge blip — retry once */ }
+  }
   if (!got?.body) {
+    /* Prefer a stale local shard over hitting Postgres as a CDN. */
+    if (kept?.body) { shardMem.set(p.root, kept); return kept; }
     const { data, error } = await supabase.rpc("featured_shard", { root: p.root });
     if (error || !data?.body) throw error || new Error("featured shard");
     got = data;
@@ -931,13 +938,30 @@ export async function adminDeleteAnnouncement(id) {
 
 /* Admin control of the Resurface (featured) decks — migration 0021. Ids
    from the pool carry GEN_ID_BASE; the table's do not. Every change is
-   followed by featured_bundle_publish (0076), which rebuilds the shared
-   bundle now rather than at the next minute's cron, so the admin's next
-   load already shows it. A failed publish costs only that minute. */
+   followed by featured_bundle_publish (0076 / 0112), which rebuilds dirty
+   shards now rather than waiting on cron. Coalesced: a burst of edits
+   shares one publish. */
+let publishTimer = null;
+let publishWait = null;
+function schedulePublish() {
+  if (!publishWait) {
+    let resolve;
+    const promise = new Promise(ok => { resolve = ok; });
+    publishWait = { promise, resolve };
+  }
+  clearTimeout(publishTimer);
+  publishTimer = setTimeout(() => {
+    const waiting = publishWait;
+    publishWait = null;
+    publishTimer = null;
+    supabase.rpc("featured_bundle_publish").then(() => waiting.resolve(), () => waiting.resolve());
+  }, 1500);
+  return publishWait.promise;
+}
 async function featuredWrite(fn, args) {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) throw new Error(error.message);
-  await supabase.rpc("featured_bundle_publish").then(() => {}, () => {});
+  await schedulePublish().catch(() => {});
   return data;
 }
 export const adminEditFeatured = (id, payload) =>

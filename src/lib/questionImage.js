@@ -107,15 +107,26 @@ async function imageFrom(url) {
 async function fetchImage(path) {
   try {
     if (path.startsWith("/")) return (await imageFrom(path)).blob;
+    const mine = path.split("/")[0] === await myId();
+    /* Own uploads are almost never on the featured CDN — probing /api/qimg
+       first burns a cold edge + Storage 404 per image. Signed URL first;
+       students' private photos never hit qimg. Featured images owned by
+       someone else still go through the edge. */
+    if (mine) {
+      const url = await signedUrl(path);
+      if (url) {
+        const own = await imageFrom(url);
+        if (own.blob) return own.blob;
+      }
+      return null;
+    }
     if (!notShared.has(path)) {
       const shared = await imageFrom(`/api/qimg?p=${encodeURIComponent(path)}`);
       if (shared.blob) return shared.blob;
       if (shared.status !== 404) return null;
       notShared.add(path);
     }
-    if (path.split("/")[0] !== await myId()) return null;
-    const url = await signedUrl(path);
-    return url ? (await imageFrom(url)).blob : null;
+    return null;
   } catch { return null; }
 }
 

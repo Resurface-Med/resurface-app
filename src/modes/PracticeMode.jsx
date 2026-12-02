@@ -511,18 +511,42 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
   }, [queue, idx]);
 
   /* Saved to your past sessions as you answer — not on opening one, which
-     would move it to the top of the list for being looked at. */
+     would move it to the top of the list for being looked at. Debounced:
+     rewriting the full items JSONB on every click was Disk IO under load;
+     finish / hide still flush immediately. */
   const loadedSels = useRef(null);
+  const saveTimer = useRef(null);
   function saveSession(finished = false) {
     if (!queue || !sidRef.current || !onSessionSave) return;
     if (!finished && Object.keys(sels).length === 0) return;
+    clearTimeout(saveTimer.current);
     onSessionSave(toRecord({ sid: sidRef.current, queue, sels, idx, startedAt: startedRef.current, finished }));
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => saveSession(false), 8000);
   }
   useEffect(() => {
     if (!queue || sels === loadedSels.current) return;
-    saveSession();
+    scheduleSave();
+    return () => clearTimeout(saveTimer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sels]);
+  useEffect(() => {
+    const flush = () => {
+      clearTimeout(saveTimer.current);
+      saveSession(false);
+    };
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+      clearTimeout(saveTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queue, sels, idx]);
 
   // Tell App whether we're mid-session (so nav block only fires then)
   useEffect(() => {

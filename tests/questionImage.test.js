@@ -42,18 +42,19 @@ const { questionImageUrl, keepImagesOffline } = await import("../src/lib/questio
 beforeEach(() => { kept.clear(); signs.length = 0; fetched.length = 0; shared.clear(); });
 
 describe("question images", () => {
-  it("a ready-made image comes from the edge, never a signed link, even when it is the owner's", async () => {
-    const p = `${ME}/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp`;
+  it("a ready-made image (someone else's path) comes from the edge, never a signed link", async () => {
+    const p = `${OTHER}/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp`;
     shared.add(p);
     expect(await questionImageUrl(p)).toBe("blob:local");
     expect(signs).toEqual([]);
     expect(fetched).toEqual([`/api/qimg?p=${encodeURIComponent(p)}`]);
     expect(kept.has(p)).toBe(true);
   });
-  it("your own private image falls back to a signed link", async () => {
+  it("your own private image uses a signed link and never probes qimg", async () => {
     const p = `${ME}/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.webp`;
     expect(await questionImageUrl(p)).toBe("blob:local");
     expect(signs).toEqual([p]);
+    expect(fetched.some(u => u.includes("/api/qimg"))).toBe(false);
   });
   it("someone else's image the edge refuses is not signed for", async () => {
     const p = `${OTHER}/cccccccc-cccc-4ccc-8ccc-cccccccccccc.webp`;
