@@ -34,6 +34,26 @@ async function upstream(fn, args) {
   return res.text();
 }
 
+/* The piece from Vercel Blob when its copy there is the hash asked for
+   (2026-12-03). Each edge miss here used to read the whole piece (up to
+   ~1.8 MB) out of Supabase: about 2,000 such reads in 11 days, a large share
+   of the project's egress. featured_parts is a few KB and says which pieces
+   are on Blob; only a piece not mirrored yet still comes from the database. */
+const BLOB_URL = /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//;
+
+async function fromBlob(root, wantHash) {
+  if (!wantHash) return null;
+  try {
+    const parts = JSON.parse(await upstream("featured_parts", {}));
+    const part = Array.isArray(parts) ? parts.find(p => p?.root === root) : null;
+    if (!part?.url || part.hash !== wantHash || !BLOB_URL.test(part.url)) return null;
+    const res = await fetch(part.url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const text = await res.text();
+    return JSON.parse(text)?.hash === wantHash ? text : null;
+  } catch { return null; }
+}
+
 function compressed(request, text, headers) {
   const accept = request.headers.get("accept-encoding") || "";
   let body = text;
@@ -58,8 +78,10 @@ export async function GET(request) {
   if (root != null) {
     if (!UUID.test(root)) return new Response("bad root", { status: 400, headers: { "cache-control": "no-store" } });
     const wantHash = url.searchParams.get("h");
-    let text;
-    try { text = await upstream("featured_shard", { root }); } catch (e) { return failed(e); }
+    let text = await fromBlob(root, wantHash);
+    if (text == null) {
+      try { text = await upstream("featured_shard", { root }); } catch (e) { return failed(e); }
+    }
     if (text === "null") return new Response("not listed", { status: 404, headers: { "cache-control": "no-store" } });
     let got = null;
     try { got = JSON.parse(text)?.hash ?? null; } catch { /* not JSON: not cached */ }

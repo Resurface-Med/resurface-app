@@ -478,8 +478,12 @@ export async function loadAll(userId) {
       timed("t_profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle()),
       /* my_generated (0104) leaves out your questions that the bundle
          brings anyway — all 11,283 of the ready-made decks' owner's, sent
-         and thrown away on every load. The table itself if that fails. */
+         and thrown away on every load. Tried twice before the table itself:
+         that fallback downloads every question you own, ready-made ones
+         included (~30 MB for the bank's owner), and a timed-out my_generated
+         was sending it ~25 times a day (2026-12-03). */
       timed("t_generated", selectAll(() => supabase.rpc("my_generated").select("id, payload, deck_id, created_at"), "id")
+        .then(r => (r.error ? selectAll(() => supabase.rpc("my_generated").select("id, payload, deck_id, created_at"), "id") : r))
         .then(r => (r.error ? selectAll(() => supabase.from("generated_questions").select("id, payload, deck_id, created_at").eq("user_id", userId), "id") : r))),
       timed("t_edits", selectAll(() => supabase.from("question_edits").select("question_id, payload").eq("user_id", userId), "question_id")),
       timed("t_decks", loadUserDecks().then(data => ({ data, error: null }), error => ({ data: null, error }))),
