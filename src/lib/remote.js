@@ -518,22 +518,31 @@ const FEATURED_WAIT_MS = 700;
 export async function loadAll(userId) {
   const featuredP = loadFeatured().then(f => { mark("t_featured"); return f; });
   const featuredSoon = Promise.race([featuredP, new Promise(r => setTimeout(() => r(undefined), FEATURED_WAIT_MS))]);
-  /* Decks alongside the rest: they were fetched after all of it, a whole
-     extra round trip on every sign-in. */
-  const [practice, sr, bookmarks, activity, streak, profile, generated, edits, deckRes, featured, announcements, sessions, notes] =
-    await Promise.all([
+  /* Everything of yours but your own questions and the ready-made decks, in
+     one read (load_me, migration 0128, 2026-12-03): it was ~12 requests a
+     load, and every request is a line of Supabase logs, whose free 1 GB ran
+     out. The separate reads below are the fallback if it fails. */
+  const [mine, generated, featured] = await Promise.all([
+    timed("t_me", supabase.rpc("load_me").then(r => r, error => ({ data: null, error }))),
+    /* Your own questions: only what changed since this device last synced
+       (loadGenerated, 2026-12-03). */
+    timed("t_generated", loadGenerated(userId)),
+    featuredSoon,
+  ]);
+  const m = !mine.error && mine.data && typeof mine.data === "object" ? mine.data : null;
+  const ok = data => ({ data, error: null });
+  const [practice, sr, bookmarks, activity, streak, profile, edits, deckRes, announcements, sessions, notes] = m
+    ? [ok(m.practice), ok(m.sr), ok(m.bookmarks), ok(m.activity), ok(m.streak ?? null), ok(m.profile ?? null), ok(m.edits),
+      ok(decksFromRows(m.decks)), m.announcements ?? [], m.sessions ?? [], notesFromRows(m.notes)]
+    : await Promise.all([
       timed("t_practice", selectAll(() => supabase.from("practice_stats").select("question_id, correct, total").eq("user_id", userId), "question_id")),
       timed("t_sr", selectAll(() => supabase.from("sr_cards").select("*").eq("user_id", userId), "question_id")),
       timed("t_bookmarks", selectAll(() => supabase.from("bookmarks").select("question_id").eq("user_id", userId), "question_id")),
       timed("t_activity", selectAll(() => supabase.from("activity").select("day, count").eq("user_id", userId), "day")),
       timed("t_streak", supabase.from("streaks").select("*").eq("user_id", userId).maybeSingle()),
       timed("t_profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle()),
-      /* Your own questions: only what changed since this device last synced
-         (loadGenerated, 2026-12-03). */
-      timed("t_generated", loadGenerated(userId)),
       timed("t_edits", selectAll(() => supabase.from("question_edits").select("question_id, payload").eq("user_id", userId), "question_id")),
       timed("t_decks", loadUserDecks().then(data => ({ data, error: null }), error => ({ data: null, error }))),
-      featuredSoon,
       fetchAnnouncements().catch(() => []),
       loadSessions(),
       loadNotes(userId),
@@ -640,8 +649,12 @@ export async function loadNotes(userId) {
   const { data, error } = await selectAll(() => supabase.from("question_notes")
     .select("question_id, body, updated_at").eq("user_id", userId), "question_id");
   if (error) return null;
+  return notesFromRows(data);
+}
+
+function notesFromRows(rows) {
   const out = {};
-  for (const r of data ?? []) out[r.question_id] = { body: r.body, at: r.updated_at };
+  for (const r of rows ?? []) out[r.question_id] = { body: r.body, at: r.updated_at };
   return out;
 }
 
@@ -933,7 +946,11 @@ export async function loadUserDecks() {
   const { data, error } = await selectAll(() => supabase.from("decks")
     .select("id, name, parent_id, position, share_code, created_at, shelf"), "id");
   if (error) throw error;
-  return (data ?? []).map(r => ({
+  return decksFromRows(data);
+}
+
+function decksFromRows(rows) {
+  return (rows ?? []).map(r => ({
     id: r.id, name: r.name, parentId: r.parent_id, position: r.position,
     shareCode: r.share_code, createdAt: r.created_at, shelf: r.shelf ?? null,
   }));
