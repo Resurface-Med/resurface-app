@@ -482,6 +482,7 @@ export default function App() {
   /* Everything loadAll returns, onto the screen. Shared by sign-in and by
      pull-to-refresh, so a refresh cannot miss something the first load set. */
   function applySnapshot(d) {
+    genAtRef.current = d.generatedAt ?? null;
     setPStats(d.pStats);
     setSrCards(d.srCards);
     setBookmarks(d.bookmarks);
@@ -729,12 +730,15 @@ export default function App() {
      back to it). Only once this account's own data is on screen, so one
      account's state is never saved under another's name. */
   const snapshotRef = useRef(null);
+  /* Server time of the last full or delta read of your own questions
+     (lib/remote loadGenerated), kept with the device copy. */
+  const genAtRef = useRef(null);
   snapshotRef.current = () => ({
     pStats, srCards, bookmarks, notes, activity, streak, dailyGoal, displayName, avatarV,
     announcements, announcementsSeenAt: annSeenAt, nameChosen, showOnLeaderboard, marketingOptIn, studyYear,
     ...(studyTrusted.current ? { studySeconds: studyTotal.current } : {}),
     showAllOptions: getPrefs().showAllOptions, hideOptions: getPrefs().hideOptions, showSource: getPrefs().showSource, showLive: getPrefs().showLive, introSeen: getPrefs().introSeen,
-    generated: genRowsRef.current, questionEdits: getQuestionEdits(),
+    generated: genRowsRef.current, generatedAt: genAtRef.current, questionEdits: getQuestionEdits(),
     decks: decksRef.current, featured: liteFeatured(featuredRef.current), sessions,
   });
   const saveTimer = useRef(null);

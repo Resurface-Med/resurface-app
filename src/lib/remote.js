@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import { timed } from "./loadTiming";
 import { GEN_ID_BASE } from "../data";
 import { append, dropOnce } from "./queue";
-import { readBundle, saveBundle, readShard, saveShard, pruneShards } from "./offlineStore";
+import { readBundle, saveBundle, readShard, saveShard, pruneShards, readSnapshot } from "./offlineStore";
 import { composeParts, partsKey, validParts } from "./featuredParts";
 import { mark } from "./loadTiming";
 import { batchable, addToBatch, batchBody, allLazy } from "./writeBatch";
@@ -457,6 +457,58 @@ export async function selectAll(query, orderBy) {
   }
 }
 
+/*
+ * Your own questions (2026-12-03). They were all downloaded on every load:
+ * ~2.4 MB a time for the biggest private banks, some loaded 30+ times a
+ * day, against the free plan's 5 GB of egress. The device copy (offlineStore
+ * snapshot) already holds them, so my_generated_delta (0127) sends only the
+ * rows changed since the server time of the last sync, with every id you
+ * have now, so deletions and decks that start or stop being served are seen.
+ * Anything off (no copy, an id the copy does not have, an old or unlucky
+ * load) takes the whole list, in one request. my_generated (0104) is the
+ * fallback if the delta call fails.
+ */
+const FULL_SYNC_CHANCE = 0.05;
+const FULL_SYNC_AFTER_MS = 3 * 24 * 3600 * 1000;
+
+function rawFromKept(q) {
+  const { id, gen: _gen, deckId, createdAt, ...payload } = q;
+  return { id: Number(id) - GEN_ID_BASE, payload, deck_id: deckId ?? null, created_at: createdAt };
+}
+
+export async function loadGenerated(userId) {
+  let kept = null;
+  let since = null;
+  try {
+    const snap = await readSnapshot(userId);
+    const at = snap?.data?.generatedAt;
+    if (Array.isArray(snap?.data?.generated) && at && Date.now() - Date.parse(at) < FULL_SYNC_AFTER_MS
+        && Math.random() >= FULL_SYNC_CHANCE) {
+      kept = new Map(snap.data.generated.map(q => [Number(q.id) - GEN_ID_BASE, q]));
+      since = at;
+    }
+  } catch { /* no copy: a full sync */ }
+
+  const ask = s => supabase.rpc("my_generated_delta", { since: s });
+  let { data, error } = await ask(since);
+  if (!error && data && kept) {
+    const changed = new Set((data.rows ?? []).map(r => Number(r.id)));
+    if ((data.ids ?? []).some(id => !changed.has(Number(id)) && !kept.has(Number(id)))) {
+      kept = null;
+      ({ data, error } = await ask(null));
+    }
+  }
+  if (error || !data || !Array.isArray(data.ids)) {
+    const r = await selectAll(() => supabase.rpc("my_generated").select("id, payload, deck_id, created_at"), "id");
+    return r.error
+      ? selectAll(() => supabase.from("generated_questions").select("id, payload, deck_id, created_at").eq("user_id", userId), "id")
+      : r;
+  }
+  const fresh = new Map((data.rows ?? []).map(r => [Number(r.id), r]));
+  const rows = data.ids.map(id => fresh.get(Number(id)) ?? rawFromKept(kept.get(Number(id))));
+  return { data: rows, error: null, at: data.at };
+}
+
 /** One read per table, on sign-in. Shapes match what App.jsx already holds. */
 /* How long the rest of the load waits for the featured decks before going on
    without them. They are the biggest thing fetched; a first sign-in should
@@ -476,15 +528,9 @@ export async function loadAll(userId) {
       timed("t_activity", selectAll(() => supabase.from("activity").select("day, count").eq("user_id", userId), "day")),
       timed("t_streak", supabase.from("streaks").select("*").eq("user_id", userId).maybeSingle()),
       timed("t_profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle()),
-      /* my_generated (0104) leaves out your questions that the bundle
-         brings anyway — all 11,283 of the ready-made decks' owner's, sent
-         and thrown away on every load. Tried twice before the table itself:
-         that fallback downloads every question you own, ready-made ones
-         included (~30 MB for the bank's owner), and a timed-out my_generated
-         was sending it ~25 times a day (2026-12-03). */
-      timed("t_generated", selectAll(() => supabase.rpc("my_generated").select("id, payload, deck_id, created_at"), "id")
-        .then(r => (r.error ? selectAll(() => supabase.rpc("my_generated").select("id, payload, deck_id, created_at"), "id") : r))
-        .then(r => (r.error ? selectAll(() => supabase.from("generated_questions").select("id, payload, deck_id, created_at").eq("user_id", userId), "id") : r))),
+      /* Your own questions: only what changed since this device last synced
+         (loadGenerated, 2026-12-03). */
+      timed("t_generated", loadGenerated(userId)),
       timed("t_edits", selectAll(() => supabase.from("question_edits").select("question_id, payload").eq("user_id", userId), "question_id")),
       timed("t_decks", loadUserDecks().then(data => ({ data, error: null }), error => ({ data: null, error }))),
       featuredSoon,
@@ -574,6 +620,8 @@ export async function loadAll(userId) {
     // table's serial and so overlap the bank's, which matters for anything
     // keyed on question_id — flags are cohort-wide, these are not.
     generated: (generated.data ?? []).map(r => ({ ...r.payload, id: GEN_ID_BASE + Number(r.id), gen: true, deckId: r.deck_id, createdAt: r.created_at })),
+    /* The server's clock at that read, for the next load's delta. */
+    generatedAt: generated.at ?? null,
     questionEdits,
     decks,
     /* undefined when it is still on its way: the caller applies
