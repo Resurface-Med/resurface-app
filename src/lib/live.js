@@ -17,10 +17,14 @@ import { avatarSrc } from "./avatar";
  * never listed (but still sees others). The list is asked for every 45
  * seconds while the strip is on screen and the tab is visible, and at once
  * when the tab comes back or the connection returns. (Was 15s — live_now is
- * heavy SQL under many open quiz tabs.)
+ * heavy SQL under many open quiz tabs.) 90 seconds since 2026-12-03, and a
+ * returning tab only asks if the last answer is over 30 seconds old: every
+ * request is a line of Supabase logs, and the free plan's 1 GB of log
+ * ingestion ran out.
  */
-const EVERY_MS = 45_000;
-const STALE_MS = 2 * 60_000;     // no answer from the server this long: show no one
+const EVERY_MS = 90_000;
+const STALE_MS = 4 * 60_000;
+const REFOCUS_MIN_MS = 30_000;     // no answer from the server this long: show no one
 const TIMEOUT_MS = 10_000;
 
 let me = null;
@@ -79,7 +83,7 @@ function stop() {
 }
 
 if (typeof window !== "undefined") {
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastOk > REFOCUS_MIN_MS) poll(); });
   window.addEventListener("online", poll);
 }
 

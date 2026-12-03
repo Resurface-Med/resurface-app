@@ -1226,6 +1226,16 @@ export async function fetchMyRecentAnswers(days = 90) {
   return data ?? [];
 }
 
+/** The splits of several questions in one request (migration 0126), as
+    question id → rows; a question below 10 people gets []. */
+export async function fetchOptionSplits(questionIds) {
+  const { data, error } = await supabase.rpc("option_splits", { qids: questionIds });
+  if (error) throw new Error(error.message);
+  const out = Object.fromEntries(questionIds.map(id => [id, []]));
+  for (const r of data ?? []) out[r.qid]?.push({ option_text: r.option_text, n: r.n });
+  return out;
+}
+
 /** How many people picked each option, by its text. Empty below 10 people. */
 export async function fetchOptionSplit(questionId) {
   const { data, error } = await supabase.rpc("option_split", { qid: questionId });

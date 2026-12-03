@@ -25,8 +25,11 @@ import QuestionManager from "../ui/QuestionManager";
 import UploadQuestions from "../ui/UploadQuestions";
 import QuestionReviewer from "../ui/QuestionReviewer";
 import SuggestPrompt from "../ui/SuggestPrompt";
-import { suggestDeck, withdrawSuggestion, fetchMySuggestions, fetchOptionSplit, adminEditFeatured, remote, logStep } from "../lib/remote";
+import { suggestDeck, withdrawSuggestion, fetchMySuggestions, fetchOptionSplits, adminEditFeatured, remote, logStep } from "../lib/remote";
 import { splitFor } from "../lib/peerSplit";
+
+/* How many questions ahead one option_splits request covers. */
+const SPLIT_AHEAD = 10;
 import { isFeaturedAdmin, persistFor } from "../lib/adminFeatured";
 import SessionSummary from "../ui/SessionSummary";
 
@@ -487,27 +490,25 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
      summary are not part of it. */
   useStudyClock(queue != null, onStudyTime);
 
-  /* The split for this question and the next. A failed fetch, or one made
-     offline, shows nothing, the same as too few answers. */
+  /* The splits for this question and the next few, asked for together
+     (2026-12-03): one request per ten questions rather than one each, as
+     every request is a line of Supabase logs. A failed fetch, or one made
+     offline, shows nothing, the same as too few answers. Not cancelled when
+     you move on, or a quick tap through would ask again for the same ten. */
   useEffect(() => {
     if (!queue?.length || !isOnline()) return;
     const seen = peerRef.current;
-    const want = [idx, idx + 1].map(i => queue[i]).filter(q => q && seen[q.id] == null);
+    if (queue[idx] && seen[queue[idx].id] != null && (!queue[idx + 1] || seen[queue[idx + 1].id] != null)) return;
+    const want = queue.slice(idx, idx + SPLIT_AHEAD).filter(q => q && seen[q.id] == null);
     if (!want.length) return;
-    let cancel = false;
-    for (const item of want) {
-      seen[item.id] = "loading";
-      const done = rows => {
-        if (cancel) return;
-        seen[item.id] = rows;
-        setPeer(p => ({ ...p, [item.id]: rows }));
-      };
-      fetchOptionSplit(item.id).then(done, () => done([]));
-    }
-    return () => {
-      cancel = true;
-      for (const item of want) if (seen[item.id] === "loading") delete seen[item.id];
+    const ids = want.map(q => q.id);
+    for (const id of ids) seen[id] = "loading";
+    const done = byId => {
+      if (peerRef.current !== seen) return;
+      for (const id of ids) seen[id] = byId[id] ?? [];
+      setPeer(p => ({ ...p, ...Object.fromEntries(ids.map(id => [id, seen[id]])) }));
     };
+    fetchOptionSplits(ids).then(done, () => done({}));
   }, [queue, idx]);
 
   /* Saved to your past sessions as you answer — not on opening one, which
