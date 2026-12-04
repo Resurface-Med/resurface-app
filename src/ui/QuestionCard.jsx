@@ -41,7 +41,7 @@ function strokeUnder(ranges, x, y) {
  * as the selection under the cursor: the letters stay where they were, and
  * only the yellow is left behind when the pointer comes up.
  */
-function Highlighter({ as: Tag = "span", text, className, style, onMarked }) {
+function Highlighter({ as: Tag = "span", text, children, className, style, onMarked }) {
   const ref = useRef(null);
   const owned = useRef([]);
   const skipClick = useRef(false);
@@ -87,7 +87,7 @@ function Highlighter({ as: Tag = "span", text, className, style, onMarked }) {
 
   return (
     <Tag ref={ref} className={className} style={style} onPointerUp={paint} onClick={erase}>
-      {text}
+      {children ?? text}
     </Tag>
   );
 }
@@ -429,7 +429,12 @@ export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPre
       {/* Between the stem and the options, because it is part of the question
           being asked rather than decoration above it. */}
       <QuestionImage key={q.img || "none"} path={q.img} />
-      <QuestionExhibit exhibit={q.exhibit} answered={answered} />
+      {/* Results can be marked too (2026-12-04, a student could not
+          highlight the numbers). display:contents keeps the table in the
+          q-body layout as if the wrapper were not there. */}
+      <Highlighter as="div" style={{ display: "contents" }}>
+        <QuestionExhibit exhibit={q.exhibit} answered={answered} />
+      </Highlighter>
 
       {/* `ask` is the sentence the paper puts after the results ("Which is
           the most likely diagnosis?"). On a wide screen it stays with the
