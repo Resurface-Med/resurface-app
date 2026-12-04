@@ -12970,3 +12970,50 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .pv-deck__pct { flex: none; width: 3.2em; text-align: right; font-size: 14px; font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums; }
 .pv-deck--untouched .topic-name, .pv-deck--untouched .pv-deck__fig { color: var(--c-muted); }
 .pv-deck__key { margin: 14px 0 0; font-size: 13px; color: var(--c-muted); }
+
+/* Christmas — only applies when isChristmas() adds .is-xmas / mounts .xmas-*
+   (src/ui/Christmas.jsx). Flip CHRISTMAS_THEME there, or wait for January. */
+.app-nav__logo-wrap { position: relative; display: block; width: 100%; max-width: 128px; }
+@media (max-width: 900px) { .app-nav__logo-wrap { max-width: 168px; } }
+/* The December logo: the wrap keeps the plain wordmark's box (441 x 131) so
+   the sidebar doesn't move, and the image is placed so its lettering covers
+   the plain lettering exactly (measured from both PNGs); the hat overhangs. */
+.app-nav__logo-wrap.is-xmas { aspect-ratio: 441 / 131; }
+.app-nav__logo-wrap.is-xmas .app-nav__logo--xmas { position: absolute; left: -4.96%; top: 0; width: 103.79%; max-width: none; height: auto; }
+
+/* Snow and lights sit on the blue, behind the sidebar and the sheets: they
+   are z-index 0 and the sidebar and content are lifted to 1. */
+.xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 0; overflow: visible; max-width: none; flex: none; }
+.app-shell > .app-content { z-index: 1; }
+@media (min-width: 901px) { .app-shell > .app-nav { z-index: 1; } }
+/* Room under the hanging bulbs so page titles on the blue sit below the
+   string (SVG hang is ~80px). Same idea as the session header. */
+.app-shell.is-xmas:not(.is-session) > .app-content {
+  padding-top: 56px;
+}
+.app-shell.is-xmas:not(.is-session) > .xmas-lights {
+  z-index: 0;
+}
+
+.xmas-lights__wire { stroke: rgba(15, 27, 61, 0.5); }
+.xmas-lights__wire-hi { stroke: rgba(255, 255, 255, 0.22); }
+.xmas-bulb__socket { fill: #26304a; }
+[data-theme="dark"] .xmas-lights__wire { stroke: rgba(150, 168, 210, 0.3); }
+[data-theme="dark"] .xmas-lights__wire-hi { stroke: none; }
+[data-theme="dark"] .xmas-bulb__socket { fill: #3a465f; }
+
+/* A very slight twinkle: each bulb's glow eases down and back on its own
+   slow timer (set inline), the glass a touch less. Not a pulse. */
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes xmas-glass { 0%, 100% { opacity: 1; } 50% { opacity: 0.84; } }
+.xmas-lights.is-twinkling .xmas-bulb__glow { animation-name: xmas-glow; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.xmas-lights.is-twinkling .xmas-bulb__glass { animation-name: xmas-glass; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) { .xmas-lights .xmas-bulb__glow, .xmas-lights .xmas-bulb__glass { animation: none; } }
+
+/* The session screen's blue header: its own snow and a string of lights,
+   with a little more room above the controls for the bulbs to hang in. */
+.xmas-snow.is-contained, .xmas-lights.is-contained { position: absolute; left: 0; top: 0; }
+.xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
+.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
+.quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }

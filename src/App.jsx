@@ -74,6 +74,7 @@ import { ConfirmHost, confirm } from "./ui/Confirm";
 import Dashboard from "./views/Dashboard";
 import { avatarSrc, ownAvatar } from "./lib/avatar";
 import { setLiveMe } from "./lib/live";
+import { isChristmas, Snow, FairyLights } from "./ui/Christmas";
 
 /* How long the outgoing view is held behind the arriving one. Must outlast
    `view-enter` in index.css — drop it early and the hole comes back. */
@@ -1687,7 +1688,8 @@ export default function App() {
       return null;
     }} />}
     <OfflineBar hold={practiceSessionActive} />
-    <div className={`app-shell${practiceSessionActive ? " is-session" : ""}${navReturning ? " is-nav-returning" : ""}`}>
+    <div className={`app-shell${practiceSessionActive ? " is-session" : ""}${navReturning ? " is-nav-returning" : ""}${isChristmas() && !practiceSessionActive ? " is-xmas" : ""}`}>
+      {isChristmas() && !practiceSessionActive && <><FairyLights /><Snow /></>}
       <Sidebar {...nav} />
       {isGoogleUser(user) && marketingOptIn === null && !practiceSessionActive && (
         <MarketingPrompt

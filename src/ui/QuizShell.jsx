@@ -16,6 +16,7 @@ import LabValues, { BeakerIcon } from "./LabValues";
 import { ComboPop, isComboMilestone, COMBO_POP_MS } from "./Nudges";
 import SideVideos, { useSideVideos } from "./SubwaySurfers";
 import LiveStrip from "./LiveStrip";
+import { isChristmas, Snow, FairyLights } from "./Christmas";
 
 /**
  * Full-screen study mode: no sidebar until you ask for the question list.
@@ -45,6 +46,7 @@ export default function QuizShell({
   /* A timed session's clock (lib/timed): { startedAt, limitMs, onUp }. */
   clock = null,
 }) {
+  const christmas = isChristmas();
   /* Options covered until you've thought of an answer (2026-11-05). Starts
      from the Profile setting; the eye in the bar switches it for this
      session only. */
@@ -328,7 +330,8 @@ export default function QuizShell({
       )}
       <SideVideos videos={videos} railOpen={railOpen} aiOpen={showAi} />
       {clock && createPortal(<SessionClock clock={clock} />, document.body)}
-      <header className="quiz-shell__header">
+      <header className={`quiz-shell__header${christmas ? " is-xmas" : ""}`}>
+        {christmas && <><Snow contained density={9} /><FairyLights contained /></>}
         <button
           type="button"
           className="quiz-shell__close btn-press"
