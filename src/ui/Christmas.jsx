@@ -69,7 +69,7 @@ const LAYERS = [
   { share: 0.15, r: [1.8, 2.7], v: [30, 46], a: 0.92, sway: 12 },
 ];
 
-export function Snow({ contained = false, density = 18 }) {
+export function Snow({ contained = false, density = 14 }) {
   const ref = useRef(null);
   const [off] = useState(() => reduceMotion());
   const { w, h } = useBox(ref, contained);
@@ -87,7 +87,8 @@ export function Snow({ contained = false, density = 18 }) {
     const flakes = [];
     LAYERS.forEach(L => {
       for (let i = 0; i < Math.round(total * L.share); i++) {
-        flakes.push({ L, x: Math.random() * w, y: Math.random() * h, r: rand(L.r), v: rand(L.v), s: Math.random() * 6.28, k: 0.6 + Math.random() * 0.8 });
+        const star = L === LAYERS[2] && Math.random() < 0.45;
+        flakes.push({ L, star, x: Math.random() * w, y: Math.random() * h, r: star ? rand(L.r) * 2.2 : rand(L.r), v: rand(L.v), s: Math.random() * 6.28, k: 0.6 + Math.random() * 0.8, a: Math.random() * 6.28, spin: (Math.random() - 0.5) * 1.2 });
       }
     });
     const rgb = dark ? "222,233,255" : "255,255,255";
@@ -102,7 +103,8 @@ export function Snow({ contained = false, density = 18 }) {
       for (const f of flakes) {
         if (f.L !== layer) {
           layer = f.L;
-          ctx.fillStyle = `rgba(${rgb},${(layer.a * fade).toFixed(2)})`;
+          ctx.fillStyle = ctx.strokeStyle = `rgba(${rgb},${(layer.a * fade).toFixed(2)})`;
+          ctx.lineWidth = 0.9; ctx.lineCap = "round";
           /* At night the nearest flakes catch the light. */
           ctx.shadowBlur = dark && layer === LAYERS[2] ? 6 : 0;
           ctx.shadowColor = "rgba(170,200,255,0.7)";
@@ -111,7 +113,22 @@ export function Snow({ contained = false, density = 18 }) {
         f.x += breeze * dt * (f.v / 30);
         if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
         if (f.x > w + 6) f.x = -6; else if (f.x < -6) f.x = w + 6;
-        ctx.beginPath(); ctx.arc(f.x + Math.sin(f.s) * f.L.sway, f.y, f.r, 0, 6.283); ctx.fill();
+        const fx = f.x + Math.sin(f.s) * f.L.sway;
+        if (f.star) {
+          /* A six-armed flake with a short branch on each arm, turning slowly. */
+          f.a += f.spin * dt;
+          ctx.beginPath();
+          for (let arm = 0; arm < 6; arm++) {
+            const a = f.a + arm * 1.0472, ca = Math.cos(a), sa = Math.sin(a);
+            ctx.moveTo(fx, f.y); ctx.lineTo(fx + ca * f.r, f.y + sa * f.r);
+            const bx = fx + ca * f.r * 0.6, by = f.y + sa * f.r * 0.6, br = f.r * 0.32;
+            ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a + 0.7) * br, by + Math.sin(a + 0.7) * br);
+            ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a - 0.7) * br, by + Math.sin(a - 0.7) * br);
+          }
+          ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(fx, f.y, f.r, 0, 6.283); ctx.fill();
+        }
       }
       raf = requestAnimationFrame(frame);
     };
@@ -124,13 +141,13 @@ export function Snow({ contained = false, density = 18 }) {
 
 /*
  * Fairy lights: a sagging wire with glass bulbs on sockets, each with a soft
- * glow that dims and brightens very slightly on its own slow timer. On the
+ * glow that dims and brightens on its own slow timer, and every few seconds
+ * a gentle wave of light running along the string. On the
  * main screens the string starts behind the sidebar card (so it seems to come
  * from it) and runs off the right edge; on a phone, or `contained`, it spans
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
-const SWAG = 124, SAG = 13, TOP = 2;
 
 function navEdge() {
   if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
@@ -165,26 +182,43 @@ export function FairyLights({ contained = false }) {
   /* Night: a wider, stronger glow. Day: a small one, or it reads as a smudge. */
   const glow = dark ? [0.95, 0.38, 13] : [0.6, 0.18, 9];
 
-  const from = start, to = w + 10, len = Math.max(0, to - from);
-  const swags = Math.max(2, Math.round(len / SWAG));
-  const span = len / swags;
-  let d = `M${from} ${TOP}`;
+  /* Hung by hand: every swag its own width, depth and hook height, bulbs
+     spaced unevenly, a little different in size, colours shuffled with no
+     two alike side by side. Seeded, so a re-render keeps the same string. */
+  const from = start, to = w + 10;
+  let x0 = from, y0 = 2 + seeded(1) * 4, k = 0, prevC = -1;
+  let d = `M${x0.toFixed(1)} ${y0.toFixed(1)}`;
   const bulbs = [];
-  for (let s = 0; s < swags; s++) {
-    const x0 = from + s * span;
-    d += ` Q ${x0 + span / 2} ${TOP + 2 * SAG} ${x0 + span} ${TOP}`;
-    for (const t of [0.2, 0.5, 0.8]) {
-      const x = x0 + span * t;
-      const y = TOP + 2 * (1 - t) * t * 2 * SAG;
-      const slope = (2 * (1 - 2 * t) * 2 * SAG) / span;           // dy/dx of the swag
-      const n = bulbs.length;
-      const tilt = (Math.atan(slope) * 180 / Math.PI) * 0.35 + (seeded(n) - 0.5) * 10;
-      bulbs.push({ x, y, tilt, c: n % BULBS.length, dur: 2.8 + seeded(n + 50) * 3.4, delay: -seeded(n + 99) * 6 });
+  while (x0 < to) {
+    k++;
+    const span = 92 + seeded(k * 7) * 86;
+    const sag = 8 + seeded(k * 11) * 13;
+    const x1 = x0 + span, y1 = 1 + seeded(k * 13) * 6;
+    const cx = x0 + span * (0.42 + seeded(k * 17) * 0.16), cy = Math.max(y0, y1) + 2 * sag;
+    d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    const count = Math.max(2, Math.round(span / 40));
+    for (let b = 1; b <= count; b++) {
+      const n = bulbs.length + 1;
+      const t = Math.min(0.92, Math.max(0.08, b / (count + 1) + (seeded(n * 3) - 0.5) * 0.12));
+      const u = 1 - t;
+      const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+      const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      const dx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), dy = 2 * u * (cy - y0) + 2 * t * (y1 - cy);
+      const tilt = (Math.atan2(dy, dx) * 180 / Math.PI) * 0.35 + (seeded(n * 5) - 0.5) * 14;
+      let c = Math.floor(seeded(n * 19) * BULBS.length);
+      if (c === prevC) c = (c + 1 + Math.floor(seeded(n * 23) * (BULBS.length - 1))) % BULBS.length;
+      prevC = c;
+      bulbs.push({
+        x, y, tilt, c, size: 1.02 + seeded(n * 29) * 0.3,
+        dur: 2.2 + seeded(n + 50) * 4.3, delay: -seeded(n + 99) * 7,
+        wave: ((x - from) / Math.max(1, to - from)) * 2.6,
+      });
     }
+    x0 = x1; y0 = y1;
   }
   return (
     <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
-      width={w} height="46" viewBox={`0 0 ${w} 46`} style={{ width: w, height: 46 }} aria-hidden="true">
+      width={w} height="60" viewBox={`0 0 ${w} 60`} style={{ width: w, height: 60 }} aria-hidden="true">
       <defs>
         {BULBS.map((c, i) => (
           <radialGradient key={c} id={`${uid}g${i}`}>
@@ -204,9 +238,12 @@ export function FairyLights({ contained = false }) {
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
       {bulbs.map((b, i) => (
-        <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)})`}>
+        <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
           <circle className="xmas-bulb__glow" cx="0" cy="8" r={glow[2]} fill={`url(#${uid}g${b.c})`}
             style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
+          {/* A soft wave of light that runs along the string every few seconds. */}
+          <circle className="xmas-bulb__wave" cx="0" cy="8" r={glow[2] * 1.15} fill={`url(#${uid}g${b.c})`}
+            style={{ animationDelay: `${b.wave.toFixed(2)}s` }} />
           <rect className="xmas-bulb__socket" x="-2.3" y="-0.6" width="4.6" height="4" rx="0.9" />
           <path className="xmas-bulb__glass" d="M-2.1 3.2 C -4.1 5.6, -4 10.6, 0 12 C 4 10.6, 4.1 5.6, 2.1 3.2 Z" fill={`url(#${uid}b${b.c})`}
             style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />

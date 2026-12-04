@@ -12975,7 +12975,7 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .app-nav__logo-wrap { position: relative; display: block; width: 100%; max-width: 128px; }
 @media (max-width: 900px) { .app-nav__logo-wrap { max-width: 168px; } }
 /* On the final e of the wordmark, leaning out to the right. */
-.xmas-hat { position: absolute; left: 84%; top: -5%; width: 20%; height: auto; transform: rotate(18deg); transform-origin: 45% 87%; pointer-events: none; overflow: visible; }
+.xmas-hat { position: absolute; left: 85.5%; top: -5%; width: 20%; height: auto; transform: rotate(18deg); transform-origin: 45% 87%; pointer-events: none; overflow: visible; }
 .xmas-hat__fur { stroke: rgba(15, 27, 61, 0.16); stroke-width: 0.6; }
 [data-theme="dark"] .xmas-hat__fur { stroke: rgba(0, 0, 0, 0.25); }
 
@@ -12995,15 +12995,19 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 
 /* A very slight twinkle: each bulb's glow eases down and back on its own
    slow timer (set inline), the glass a touch less. Not a pulse. */
-@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
 @keyframes xmas-glass { 0%, 100% { opacity: 1; } 50% { opacity: 0.84; } }
 .xmas-lights.is-twinkling .xmas-bulb__glow { animation-name: xmas-glow; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 .xmas-lights.is-twinkling .xmas-bulb__glass { animation-name: xmas-glass; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-@media (prefers-reduced-motion: reduce) { .xmas-lights .xmas-bulb__glow, .xmas-lights .xmas-bulb__glass { animation: none; } }
+/* The wave: each bulb flares softly in turn, left to right, every 9 s. */
+@keyframes xmas-wave { 0% { opacity: 0; } 5% { opacity: 0.9; } 14% { opacity: 0; } 100% { opacity: 0; } }
+.xmas-bulb__wave { opacity: 0; }
+.xmas-lights.is-twinkling .xmas-bulb__wave { animation: xmas-wave 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .xmas-lights .xmas-bulb__glow, .xmas-lights .xmas-bulb__glass, .xmas-lights .xmas-bulb__wave { animation: none; } }
 
 /* The session screen's blue header: its own snow and a string of lights,
    with a little more room above the controls for the bulbs to hang in. */
 .xmas-snow.is-contained, .xmas-lights.is-contained { position: absolute; left: 0; top: 0; }
 .xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
-.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 30px); }
+.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
 .quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }
