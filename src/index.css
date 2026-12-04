@@ -12989,7 +12989,7 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 /* Room under the hanging bulbs so page titles on the blue sit below the
    string (SVG hang is ~80px). Same idea as the session header. */
 .app-shell.is-xmas:not(.is-session) > .app-content {
-  padding-top: 72px;
+  padding-top: 56px;
 }
 .app-shell.is-xmas:not(.is-session) > .xmas-lights {
   z-index: 0;
