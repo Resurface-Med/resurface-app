@@ -12986,6 +12986,11 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 0; overflow: visible; max-width: none; flex: none; }
 .app-shell > .app-content { z-index: 1; }
 @media (min-width: 901px) { .app-shell > .app-nav { z-index: 1; } }
+/* Room under the hanging bulbs so greetings (and other page-band type on
+   the blue) stay clear of the glow — same idea as the session header. */
+.app-shell.is-xmas:not(.is-session) > .app-content {
+  padding-top: 40px;
+}
 
 .xmas-lights__wire { stroke: rgba(15, 27, 61, 0.5); }
 .xmas-lights__wire-hi { stroke: rgba(255, 255, 255, 0.22); }

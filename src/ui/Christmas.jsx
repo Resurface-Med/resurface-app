@@ -193,8 +193,8 @@ export function FairyLights({ contained = false }) {
   const dark = useDark();
   /* Each bulb's light is a blurred bloom in the bulb's own shape, not a
      disc, plus a faint haze cast further down than up, as light falls on a
-     wall. Gentle at night so it glows without pulling the eye. */
-  const glow = dark ? { bloom: 0.42, haze: 0.16 } : { bloom: 0.36, haze: 0.14 };
+     wall. Kept soft so type near the string still reads (2026-12-04). */
+  const glow = dark ? { bloom: 0.32, haze: 0.11 } : { bloom: 0.26, haze: 0.09 };
 
   /* An even string, as in Rafil's reference (2026-12-04): a nearly straight
      wire in shallow, equal swags, bulbs evenly spaced, the same size and
@@ -243,7 +243,7 @@ export function FairyLights({ contained = false }) {
           </radialGradient>
         ))}
         <filter id={`${uid}bl`} x="-150%" y="-150%" width="400%" height="400%">
-          <feGaussianBlur stdDeviation="2.4" />
+          <feGaussianBlur stdDeviation="2" />
         </filter>
       </defs>
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />

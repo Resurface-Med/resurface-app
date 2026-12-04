@@ -1688,7 +1688,7 @@ export default function App() {
       return null;
     }} />}
     <OfflineBar hold={practiceSessionActive} />
-    <div className={`app-shell${practiceSessionActive ? " is-session" : ""}${navReturning ? " is-nav-returning" : ""}`}>
+    <div className={`app-shell${practiceSessionActive ? " is-session" : ""}${navReturning ? " is-nav-returning" : ""}${isChristmas() && !practiceSessionActive ? " is-xmas" : ""}`}>
       {isChristmas() && !practiceSessionActive && <><FairyLights /><Snow /></>}
       <Sidebar {...nav} />
       {isGoogleUser(user) && marketingOptIn === null && !practiceSessionActive && (
