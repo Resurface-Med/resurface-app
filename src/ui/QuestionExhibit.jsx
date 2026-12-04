@@ -12,28 +12,6 @@
  * mark at the start of the row and the result in blue (2026-10-20; a
  * yellow highlighter fill was too loud).
  */
-/* After answering, one plain sentence says what the blue marks are
-   (2026-12-04, Rafil): "Urine microscopy and Eosinophils point to the
-   answer." Names come from the marked rows, in table order. */
-/* Mid-sentence names drop their capital ("and eosinophils"), but
-   abbreviations keep theirs ("and CRP"). */
-const midSentence = n => (/^[A-Z][a-z]/.test(n) ? n[0].toLowerCase() + n.slice(1) : n);
-
-function joinNames(raw) {
-  const names = raw.map((n, i) => (i === 0 ? n : midSentence(n)));
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
-function KeyCaption({ names, answered }) {
-  if (!answered || !names.length) return null;
-  return (
-    <p className="qx__keys">
-      {joinNames(names)} {names.length === 1 ? "points" : "point"} to the answer.
-    </p>
-  );
-}
-
 function ExhibitBlock({ exhibit, answered }) {
   if (!exhibit) return null;
   const show = answered ? " is-answered" : "";
@@ -55,7 +33,6 @@ function ExhibitBlock({ exhibit, answered }) {
           </tbody>
         </table>
         {exhibit.note && <p className="qx__note">{exhibit.note}</p>}
-        <KeyCaption answered={answered} names={rest.filter((_, i) => keys.has(i)).map(r => String(r[0] ?? "")).filter(Boolean)} />
       </figure>
     );
   }
@@ -78,7 +55,6 @@ function ExhibitBlock({ exhibit, answered }) {
           ))}
         </ul>
         {exhibit.note && <p className="qx__note">{exhibit.note}</p>}
-        <KeyCaption answered={answered} names={(exhibit.rows ?? []).flatMap(line => (Array.isArray(line) ? line : []).filter(r => r.key).map(r => r.name))} />
       </figure>
     );
   }
@@ -107,7 +83,6 @@ function ExhibitBlock({ exhibit, answered }) {
         </tbody>
       </table>
       {exhibit.note && <p className="qx__note">{exhibit.note}</p>}
-      <KeyCaption answered={answered} names={rows.filter(r => r.key).map(r => r.name)} />
     </figure>
   );
 }

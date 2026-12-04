@@ -10956,10 +10956,6 @@ button.dp3-row:hover { background: var(--c-card-solid); }
 /* A 2×2 and the like: the counts centred. */
 .qx__table.is-grid td, .qx__table.is-grid thead th:not(:first-child) { text-align: center; font-variant-numeric: tabular-nums; }
 .qx__note { margin: 6px 0 0; font-size: 13px; color: var(--c-sub); }
-/* After answering: which marked results point to the answer, with the same
-   blue mark the rows carry. */
-.qx__keys { margin: 10px 0 0; display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--c-sub); }
-.qx__keys::before { content: ""; flex: none; align-self: stretch; width: 3px; border-radius: 2px; background: var(--c-accent); }
 /* The paper's investigations list, at the same size as the table and as
    an option: the story stays larger, and the numbers are as easy to read
    as the answers. The range is the same size, only grey. */
