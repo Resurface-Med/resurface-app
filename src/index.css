@@ -12975,7 +12975,7 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .app-nav__logo-wrap { position: relative; display: block; width: 100%; max-width: 128px; }
 @media (max-width: 900px) { .app-nav__logo-wrap { max-width: 168px; } }
 /* On the final e of the wordmark, leaning out to the right. */
-.xmas-hat { position: absolute; left: 83.5%; top: 0%; width: 20%; height: auto; transform: rotate(8deg); transform-origin: 45% 87%; pointer-events: none; overflow: visible; }
+.xmas-hat { position: absolute; left: 84%; top: -5%; width: 20%; height: auto; transform: rotate(18deg); transform-origin: 45% 87%; pointer-events: none; overflow: visible; }
 .xmas-hat__fur { stroke: rgba(15, 27, 61, 0.16); stroke-width: 0.6; }
 [data-theme="dark"] .xmas-hat__fur { stroke: rgba(0, 0, 0, 0.25); }
 
