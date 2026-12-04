@@ -13009,5 +13009,5 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
    with a little more room above the controls for the bulbs to hang in. */
 .xmas-snow.is-contained, .xmas-lights.is-contained { position: absolute; left: 0; top: 0; }
 .xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
-.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 34px); }
+.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 40px); }
 .quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }

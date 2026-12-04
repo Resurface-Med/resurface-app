@@ -148,7 +148,7 @@ export function Snow({ contained = false, density = 14 }) {
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
-const SWAG = 132, SAG = 5, TOP = 3, PER_SWAG = 4;
+const SWAG = 132, SAG = 11, TOP = 3, PER_SWAG = 4;
 
 function navEdge() {
   if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
@@ -210,7 +210,7 @@ export function FairyLights({ contained = false }) {
   }
   return (
     <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
-      width={w} height="52" viewBox={`0 0 ${w} 52`} style={{ width: w, height: 52 }} aria-hidden="true">
+      width={w} height="60" viewBox={`0 0 ${w} 60`} style={{ width: w, height: 60 }} aria-hidden="true">
       <defs>
         {BULBS.map((c, i) => (
           <radialGradient key={c} id={`${uid}g${i}`}>
