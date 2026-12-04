@@ -12986,10 +12986,13 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 0; overflow: visible; max-width: none; flex: none; }
 .app-shell > .app-content { z-index: 1; }
 @media (min-width: 901px) { .app-shell > .app-nav { z-index: 1; } }
-/* Room under the hanging bulbs so greetings (and other page-band type on
-   the blue) stay clear of the glow — same idea as the session header. */
+/* Room under the hanging bulbs so page titles on the blue sit below the
+   string (SVG hang is ~80px). Same idea as the session header. */
 .app-shell.is-xmas:not(.is-session) > .app-content {
-  padding-top: 40px;
+  padding-top: 72px;
+}
+.app-shell.is-xmas:not(.is-session) > .xmas-lights {
+  z-index: 0;
 }
 
 .xmas-lights__wire { stroke: rgba(15, 27, 61, 0.5); }
