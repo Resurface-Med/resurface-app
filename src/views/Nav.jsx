@@ -3,6 +3,7 @@ import { useDrawerSwipe } from "../ui/useDrawerSwipe";
 import { Bell, BookOpen, ChartBar, House, NotePencil, ShieldCheck, SignOut, StackPlus, Trophy } from "../ui/navIcons";
 import { NAV_GROUPS, V } from "../ui/theme";
 import Avatar from "../ui/Avatar";
+import { isChristmas, LogoHat } from "../ui/Christmas";
 
 const ICONS = {
   [V.DASH]: House,
@@ -17,6 +18,7 @@ const ICONS = {
 
 export function Sidebar({ view, setView, dueCount, showNotes = false, email, displayName, avatar = null, onSignOut, isAdmin = false, unreadAnnouncements = 0, onOpenAnnouncements = null }) {
   const activeProfile = view === V.PROFILE;
+  const christmas = isChristmas();
   const [open, setOpen] = useState(false);
   const navRef = useRef(null);
   const scrimRef = useRef(null);
@@ -108,6 +110,7 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, email, dis
 
       <aside ref={navRef} id="app-nav" className={`app-nav${open ? " is-open" : ""}`}>
         <div className="app-nav__brand">
+          <span className="app-nav__logo-wrap">
           <img
             src="/logo-wordmark.png"
             alt="Resurface"
@@ -123,6 +126,8 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, email, dis
             height="131"
             className="nav-logo nav-logo-night app-nav__logo"
           />
+          {christmas && <LogoHat />}
+          </span>
           {/* Wide screens: the bell sits in the brand row, right of the logo. */}
           <button
             type="button"
