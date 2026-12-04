@@ -20,7 +20,7 @@ function ExhibitBlock({ exhibit, answered }) {
     const [head, ...rest] = [exhibit.columns ?? [], ...(exhibit.rows ?? [])];
     const keys = new Set(exhibit.keyRows ?? []);
     return (
-      <figure className={`qx${show}`}>
+      <figure className={`qx${show}${keys.size ? " has-keys" : ""}`}>
         {exhibit.title && <figcaption className="qx__title">{exhibit.title}</figcaption>}
         <table className="qx__table is-grid">
           <thead><tr>{head.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr></thead>
@@ -39,7 +39,7 @@ function ExhibitBlock({ exhibit, answered }) {
 
   if (exhibit.kind === "lines") {
     return (
-      <figure className={`qx qx--lines${show}`}>
+      <figure className={`qx qx--lines${show}${(exhibit.rows ?? []).some(l => Array.isArray(l) && l.some(r => r.key)) ? " has-keys" : ""}`}>
         {exhibit.title && <figcaption className="qx__title">{exhibit.title}</figcaption>}
         <ul className="qx__lines">
           {(exhibit.rows ?? []).map((line, i) => (
@@ -49,6 +49,7 @@ function ExhibitBlock({ exhibit, answered }) {
                   {r.name}{" "}
                   <span className="is-result">{r.value}{r.unit ? ` ${r.unit}` : ""}</span>
                   {r.range ? <span className="qx__range"> ({r.range})</span> : null}
+                  {answered && r.key && r.why ? <span className="qx__why">{r.why}</span> : null}
                 </span>
               ))}
             </li>
@@ -61,8 +62,12 @@ function ExhibitBlock({ exhibit, answered }) {
 
   const rows = exhibit.rows ?? [];
   const hasRange = rows.some(r => r.range);
+  /* After answering (2026-12-04, Rafil): rows that do not point to the
+     answer go dim, still readable, and each marked result says why in a
+     line under it. Only when the question has marked rows. */
+  const keyed = rows.some(r => r.key) ? " has-keys" : "";
   return (
-    <figure className={`qx${show}`}>
+    <figure className={`qx${show}${keyed}`}>
       {exhibit.title && <figcaption className="qx__title">{exhibit.title}</figcaption>}
       <table className="qx__table">
         <thead>
@@ -76,7 +81,10 @@ function ExhibitBlock({ exhibit, answered }) {
           {rows.map((r, i) => (
             <tr key={i} className={r.key ? "is-key" : undefined}>
               <th scope="row">{r.name}</th>
-              <td className="is-num is-result">{r.value}{r.unit ? ` ${r.unit}` : ""}</td>
+              <td className="is-num is-result">
+                {r.value}{r.unit ? ` ${r.unit}` : ""}
+                {answered && r.key && r.why ? <span className="qx__why">{r.why}</span> : null}
+              </td>
               {hasRange && <td className="is-num">{r.range || "—"}</td>}
             </tr>
           ))}

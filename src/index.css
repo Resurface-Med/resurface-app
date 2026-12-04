@@ -11034,6 +11034,14 @@ button.dp3-row:hover { background: var(--c-card-solid); }
   padding-left: 8px;
 }
 .qx--lines.is-answered .qx__item.is-key .is-result { color: var(--c-accent); font-weight: 600; }
+/* After answering, when some rows are marked: the rest go dim but stay
+   readable, and each marked result carries its reason (2026-12-04). */
+.qx.has-keys.is-answered .qx__table tbody tr:not(.is-key) th,
+.qx.has-keys.is-answered .qx__table tbody tr:not(.is-key) td,
+.qx--lines.has-keys.is-answered .qx__item:not(.is-key) { color: var(--c-muted); }
+.qx__why { display: flex; gap: 6px; margin-top: 5px; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--c-text); white-space: normal; font-variant-numeric: normal; }
+.qx__why::before { content: "\2192"; color: var(--c-accent); }
+.qx--lines .qx__why { display: inline-flex; margin: 0 0 0 8px; }
 
 /* ── Review questions (ui/QuestionReviewer, 2026-10-23) ───────────────────
    The admin team's reviewer, in the Past sessions window: progress and
