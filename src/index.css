@@ -12992,6 +12992,11 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 [data-theme="dark"] .xmas-lights__wire { stroke: rgba(150, 168, 210, 0.3); }
 [data-theme="dark"] .xmas-lights__wire-hi { stroke: none; }
 [data-theme="dark"] .xmas-bulb__socket { fill: #3a465f; }
+.xmas-bow__loop, .xmas-bow__tail { fill: #d93838; }
+.xmas-bow__fold { fill: #9e2222; opacity: 0.55; }
+.xmas-bow__knot { fill: #b92b2b; }
+[data-theme="dark"] .xmas-bow__loop, [data-theme="dark"] .xmas-bow__tail { fill: #c23434; }
+[data-theme="dark"] .xmas-bow__knot { fill: #a32727; }
 
 /* A very slight twinkle: each bulb's glow eases down and back on its own
    slow timer (set inline), the glass a touch less. Not a pulse. */
@@ -13009,5 +13014,5 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
    with a little more room above the controls for the bulbs to hang in. */
 .xmas-snow.is-contained, .xmas-lights.is-contained { position: absolute; left: 0; top: 0; }
 .xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
-.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
+.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
 .quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }

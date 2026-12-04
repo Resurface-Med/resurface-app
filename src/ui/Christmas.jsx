@@ -148,14 +148,14 @@ export function Snow({ contained = false, density = 14 }) {
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
-const SWAG = 140, SAG = 18, TOP = 3, PER_SWAG = 4;
+const SWAG = 140, SAG = 18, TOP = 10, PER_SWAG = 4;
 const GLASS = "M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z";
 
 function navEdge() {
   if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
   const nav = document.getElementById("app-nav");
   const r = nav?.getBoundingClientRect();
-  return r && r.right > 0 ? Math.max(0, r.right / appScale() - 24) : 0;
+  return r && r.right > 0 ? Math.max(0, r.right / appScale() + 16) : 0;
 }
 
 /* Fixed per bulb, so a re-render never reshuffles colours or timings. */
@@ -224,7 +224,7 @@ export function FairyLights({ contained = false }) {
   }
   return (
     <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
-      width={w} height="80" viewBox={`0 0 ${w} 80`} style={{ width: w, height: 80 }} aria-hidden="true">
+      width={w} height="88" viewBox={`0 0 ${w} 88`} style={{ width: w, height: 88 }} aria-hidden="true">
       <defs>
         {BULBS.map((c, i) => (
           <radialGradient key={c} id={`${uid}g${i}`}>
@@ -246,6 +246,19 @@ export function FairyLights({ contained = false }) {
         </filter>
       </defs>
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Where the string starts beside the sidebar it is tied off with a
+         small bow, rather than a bulb half hidden behind the card. */}
+      {from > 0 && (
+        <g className="xmas-bow" transform={`translate(${from.toFixed(1)} ${TOP + 1}) scale(1.25)`}>
+          <path className="xmas-bow__tail" d="M-0.6 0.8 C -1.6 3.4, -3 6, -4.6 8.4 L -2.6 8 L -1.6 9.6 C -0.6 7, 0 4, 0.4 1.2 Z" />
+          <path className="xmas-bow__tail" d="M0.6 0.8 C 1.8 3.2, 3.4 5.6, 5 7.8 L 3 7.6 L 2.2 9.2 C 1 6.8, 0.2 4, -0.2 1.2 Z" />
+          <path className="xmas-bow__loop" d="M0 0 C -2.4 -4.4, -8 -5.4, -8.4 -1.4 C -8.6 2.4, -3.4 2.6, 0 0 Z" />
+          <path className="xmas-bow__loop" d="M0 0 C 2.4 -4.4, 8 -5.4, 8.4 -1.4 C 8.6 2.4, 3.4 2.6, 0 0 Z" />
+          <path className="xmas-bow__fold" d="M-0.6 -0.2 C -2.6 -2.6, -5.6 -3.2, -6.4 -1.6 C -4.6 -2, -2.6 -1.4, -0.6 -0.2 Z" />
+          <path className="xmas-bow__fold" d="M0.6 -0.2 C 2.6 -2.6, 5.6 -3.2, 6.4 -1.6 C 4.6 -2, 2.6 -1.4, 0.6 -0.2 Z" />
+          <ellipse className="xmas-bow__knot" cx="0" cy="0" rx="1.9" ry="2.3" />
+        </g>
+      )}
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
