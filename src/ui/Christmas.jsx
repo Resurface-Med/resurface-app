@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 /*
  * December only (2026-12-04, Rafil picked these from mockups): snow falling
  * on the blue behind the cards, fairy lights along the top, and a hat on the
- * logo (Nav.jsx). The session screen's blue header gets its own snow and
+ * logo (Nav.jsx swaps in /logo-wordmark-xmas*.png). The session screen's blue header gets its own snow and
  * lights (QuizShell.jsx). `?xmas` shows it in any month.
  */
 export function isChristmas(now = new Date()) {
@@ -141,21 +141,20 @@ export function Snow({ contained = false, density = 14 }) {
 
 /*
  * Fairy lights: a sagging wire with glass bulbs on sockets, each with a soft
- * halo that dims and brightens on its own slow timer, and every few seconds
- * a gentle wave of light running along the string. On the
+ * glow that dims and brightens on its own slow timer. On the
  * main screens the string starts behind the sidebar card (so it seems to come
  * from it) and runs off the right edge; on a phone, or `contained`, it spans
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
-const SWAG = 140, SAG = 18, TOP = 10, PER_SWAG = 4;
+const SWAG = 140, SAG = 18, TOP = 3, PER_SWAG = 4;
 const GLASS = "M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z";
 
 function navEdge() {
   if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
   const nav = document.getElementById("app-nav");
   const r = nav?.getBoundingClientRect();
-  return r && r.right > 0 ? Math.max(0, r.right / appScale() + 16) : 0;
+  return r && r.right > 0 ? Math.max(0, r.right / appScale()) : 0;
 }
 
 /* Fixed per bulb, so a re-render never reshuffles colours or timings. */
@@ -201,7 +200,9 @@ export function FairyLights({ contained = false }) {
      wire in shallow, equal swags, bulbs evenly spaced, the same size and
      hanging straight down, colours in a steady order. Irregular spacing and
      sizes were tried the same day and rejected. */
-  const from = start, to = w + 10, len = Math.max(0, to - from);
+  /* Beside the sidebar the wire runs out from behind the card, and the
+     first bulb hangs clear of it: no bulb half hidden at the edge. */
+  const from = start > 0 ? start - 40 : start, to = w + 10, len = Math.max(0, to - from);
   const swags = Math.max(2, Math.round(len / SWAG));
   const span = len / swags;
   let d = `M${from.toFixed(1)} ${TOP}`;
@@ -212,19 +213,19 @@ export function FairyLights({ contained = false }) {
     for (let b = 0; b < PER_SWAG; b++) {
       const t = (b + 0.5) / PER_SWAG;
       const x = x0 + span * t;
+      if (start > 0 && x < start + 16) continue;
       const y = TOP + 2 * (1 - t) * t * 2 * SAG;
       const n = bulbs.length;
       const slope = (2 * (1 - 2 * t) * 2 * SAG) / span;
       bulbs.push({
         x, y, tilt: (Math.atan(slope) * 180 / Math.PI) * 0.5, c: n % BULBS.length, size: 1.45,
         dur: 2.6 + seeded(n + 50) * 3.6, delay: -seeded(n + 99) * 7,
-        wave: ((x - from) / Math.max(1, len)) * 2.6,
       });
     }
   }
   return (
     <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
-      width={w} height="88" viewBox={`0 0 ${w} 88`} style={{ width: w, height: 88 }} aria-hidden="true">
+      width={w} height="80" viewBox={`0 0 ${w} 80`} style={{ width: w, height: 80 }} aria-hidden="true">
       <defs>
         {BULBS.map((c, i) => (
           <radialGradient key={c} id={`${uid}g${i}`}>
@@ -246,19 +247,6 @@ export function FairyLights({ contained = false }) {
         </filter>
       </defs>
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Where the string starts beside the sidebar it is tied off with a
-         small bow, rather than a bulb half hidden behind the card. */}
-      {from > 0 && (
-        <g className="xmas-bow" transform={`translate(${from.toFixed(1)} ${TOP + 1}) scale(1.25)`}>
-          <path className="xmas-bow__tail" d="M-0.6 0.8 C -1.6 3.4, -3 6, -4.6 8.4 L -2.6 8 L -1.6 9.6 C -0.6 7, 0 4, 0.4 1.2 Z" />
-          <path className="xmas-bow__tail" d="M0.6 0.8 C 1.8 3.2, 3.4 5.6, 5 7.8 L 3 7.6 L 2.2 9.2 C 1 6.8, 0.2 4, -0.2 1.2 Z" />
-          <path className="xmas-bow__loop" d="M0 0 C -2.4 -4.4, -8 -5.4, -8.4 -1.4 C -8.6 2.4, -3.4 2.6, 0 0 Z" />
-          <path className="xmas-bow__loop" d="M0 0 C 2.4 -4.4, 8 -5.4, 8.4 -1.4 C 8.6 2.4, 3.4 2.6, 0 0 Z" />
-          <path className="xmas-bow__fold" d="M-0.6 -0.2 C -2.6 -2.6, -5.6 -3.2, -6.4 -1.6 C -4.6 -2, -2.6 -1.4, -0.6 -0.2 Z" />
-          <path className="xmas-bow__fold" d="M0.6 -0.2 C 2.6 -2.6, 5.6 -3.2, 6.4 -1.6 C 4.6 -2, 2.6 -1.4, 0.6 -0.2 Z" />
-          <ellipse className="xmas-bow__knot" cx="0" cy="0" rx="1.9" ry="2.3" />
-        </g>
-      )}
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
@@ -267,47 +255,12 @@ export function FairyLights({ contained = false }) {
             <path d={GLASS} fill={BULBS[b.c]} opacity={glow.bloom} filter={`url(#${uid}bl)`}
               transform="translate(0 7) scale(1.7 1.9) translate(0 -6.6)" />
           </g>
-          {/* A soft wave of light that runs along the string every few seconds. */}
-          <path className="xmas-bulb__wave" d={GLASS} fill={BULBS[b.c]} filter={`url(#${uid}bl)`}
-            transform="translate(0 7) scale(2 2.2) translate(0 -6.6)" style={{ animationDelay: `${b.wave.toFixed(2)}s` }} />
           <rect className="xmas-bulb__socket" x="-2.3" y="-0.6" width="4.6" height="4" rx="0.9" />
           <path className="xmas-bulb__glass" d={GLASS} fill={`url(#${uid}b${b.c})`}
             style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
           <ellipse cx="-1.3" cy="5.9" rx="0.7" ry="1.5" fill="#ffffff" opacity="0.55" />
         </g>
       ))}
-    </svg>
-  );
-}
-
-/* Sits on the final e of the wordmark, leaning out to the right: a shaded
-   body that folds over to a bobble, and a fluffy brim. */
-export function LogoHat() {
-  const uid = useId().replace(/:/g, "");
-  const dark = useDark();
-  const red = dark ? ["#e04848", "#c43636", "#8e2121"] : ["#ef4b4b", "#d93636", "#a82525"];
-  const fur = dark ? ["#eef2f9", "#c9d1e0"] : ["#ffffff", "#e6ebf5"];
-  return (
-    <svg className="xmas-hat" viewBox="0 0 40 32" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${uid}r`} x1="0" y1="0" x2="1" y2="0.4">
-          <stop offset="0" stopColor={red[0]} />
-          <stop offset="0.6" stopColor={red[1]} />
-          <stop offset="1" stopColor={red[2]} />
-        </linearGradient>
-        <radialGradient id={`${uid}f`} cx="0.4" cy="0.35" r="0.7">
-          <stop offset="0" stopColor={fur[0]} />
-          <stop offset="1" stopColor={fur[1]} />
-        </radialGradient>
-      </defs>
-      <path d="M6 24 C 7 14, 13 5.5, 21 4.2 C 27.5 3.4, 32.6 7.4, 34.6 13.4 C 31.2 10.8, 27.6 11.6, 26.8 16.2 L 30 24 Z" fill={`url(#${uid}r)`} />
-      <path d="M21 4.2 C 27.5 3.4, 32.6 7.4, 34.6 13.4 C 31.2 10.8, 27.6 11.6, 26.8 16.2 L 30 24 L 24.6 24 C 25.6 16, 24.6 9, 21 4.2 Z" fill="#7d1a1a" opacity="0.28" />
-      <path d="M8.2 21 C 9.4 13.6, 13.6 7.4, 19.6 5.6" fill="none" stroke="#ffffff" strokeOpacity={dark ? 0.2 : 0.35} strokeWidth="1" strokeLinecap="round" />
-      <g className="xmas-hat__fur" fill={`url(#${uid}f)`}>
-        <path d="M3.6 24.2 c 0 -2, 1.6 -3, 3.2 -2.6 c 1 -1.4, 3 -1.4, 4 -0.2 c 1.2 -1.2, 3.2 -1.2, 4.2 0 c 1.2 -1.2, 3.2 -1.2, 4.2 0 c 1.2 -1.2, 3.2 -1.2, 4.2 0 c 1.2 -1.2, 3.4 -1, 4.2 0.4 c 1.8 -0.2, 3.2 1, 3.2 2.6 c 0 1.8, -1.2 3.2, -3 3.4 c -0.8 1.2, -2.8 1.4, -4 0.4 c -1.2 1, -3.2 1, -4.2 0 c -1.2 1, -3.2 1, -4.2 0 c -1.2 1, -3.2 1, -4.2 0 c -1.2 1, -3.2 0.8, -4 -0.4 c -1.8 -0.2, -3.2 -1.6, -3.2 -3.6 Z" />
-        <circle cx="35" cy="14.4" r="3.9" />
-      </g>
-      <circle cx="33.8" cy="13.2" r="1.2" fill="#ffffff" opacity={dark ? 0.6 : 0.9} />
     </svg>
   );
 }
