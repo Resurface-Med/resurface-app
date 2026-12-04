@@ -41,6 +41,9 @@ export function report() {
   mark("shown");
   const phases = { ...marks, ...flags };
   console.info("[load]", phases);
+  /* One load in four is stored (2026-12-04): every insert is a line of
+     Supabase logs, and four times fewer still shows the same medians. */
+  if (Math.random() >= 0.25) return;
   const standalone = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
   supabase.from("load_timings").insert({
     total_ms: marks.shown,

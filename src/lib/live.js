@@ -22,8 +22,8 @@ import { avatarSrc } from "./avatar";
  * request is a line of Supabase logs, and the free plan's 1 GB of log
  * ingestion ran out.
  */
-const EVERY_MS = 90_000;
-const STALE_MS = 4 * 60_000;
+const EVERY_MS = 180_000;   // 90 s until 2026-12-04; each poll is a line of Supabase logs
+const STALE_MS = 7 * 60_000;
 const REFOCUS_MIN_MS = 30_000;     // no answer from the server this long: show no one
 const TIMEOUT_MS = 10_000;
 

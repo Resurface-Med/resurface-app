@@ -128,7 +128,10 @@ async function sendOne(op) {
  * will. Not reached at all: each is parked in the queue, as a failed write
  * always was.
  */
-const BATCH_MS = 250;
+/* 15 s, not 250 ms (2026-12-04): each batch is a request and a line of
+   Supabase logs, and an answer a tap sent one each. Hidden or closed pages
+   still send at once. */
+const BATCH_MS = 15000;
 const LAZY_MS = 30000;
 let held = [];
 let holdTimer = null;
@@ -509,6 +512,24 @@ export async function loadGenerated(userId) {
   return { data: rows, error: null, at: data.at };
 }
 
+/* The admin check and resolved reports come inside load_me (0129). Their own
+   readers wait a little for it, then ask the server themselves as before. */
+let meExtras = null;
+let meWaiters = [];
+function gotMe(m) {
+  meExtras = { admin: Boolean(m.admin), resolved: Array.isArray(m.resolved) ? m.resolved : [] };
+  meWaiters.forEach(f => f(meExtras));
+  meWaiters = [];
+}
+function waitMe(ms = 8000) {
+  if (meExtras) return Promise.resolve(meExtras);
+  return new Promise(resolve => {
+    const t = setTimeout(() => { meWaiters = meWaiters.filter(f => f !== done); resolve(null); }, ms);
+    const done = x => { clearTimeout(t); resolve(x); };
+    meWaiters.push(done);
+  });
+}
+
 /** One read per table, on sign-in. Shapes match what App.jsx already holds. */
 /* How long the rest of the load waits for the featured decks before going on
    without them. They are the biggest thing fetched; a first sign-in should
@@ -530,6 +551,7 @@ export async function loadAll(userId) {
     featuredSoon,
   ]);
   const m = !mine.error && mine.data && typeof mine.data === "object" ? mine.data : null;
+  if (m && "admin" in m) gotMe(m);
   const ok = data => ({ data, error: null });
   const [practice, sr, bookmarks, activity, streak, profile, edits, deckRes, announcements, sessions, notes] = m
     ? [ok(m.practice), ok(m.sr), ok(m.bookmarks), ok(m.activity), ok(m.streak ?? null), ok(m.profile ?? null), ok(m.edits),
@@ -966,6 +988,8 @@ function decksFromRows(rows) {
  * this is the part that actually holds.
  */
 export async function fetchIsAdmin() {
+  const me = await waitMe();
+  if (me) return me.admin;
   const { data, error } = await supabase.rpc("is_admin");
   if (error) return false;
   return Boolean(data);
@@ -1260,6 +1284,8 @@ export async function fetchFlags() {
 /* This person's reports that have been resolved and not yet shown to them
    (migration 0091), for ReportResolved. App ids, as the flags hold them. */
 export async function fetchResolvedReports() {
+  const me = await waitMe();
+  if (me) { const rows = me.resolved; me.resolved = []; return rows.map(r => ({ questionId: r.question_id, reason: r.reason, stem: r.stem })); }
   const { data, error } = await supabase.rpc("my_resolved_reports");
   if (error) throw new Error(error.message);
   return (data ?? []).map(r => ({ questionId: r.question_id, reason: r.reason, stem: r.stem }));
@@ -1324,12 +1350,20 @@ export async function fetchStreakRarity(n) {
   return data == null ? null : Number(data);
 }
 
+/* Kept for 5 minutes: Home, the nudges and the leaderboard each asked for
+   the same week, ~900 requests a day. */
+const boardCache = new Map();
+const BOARD_MS = 5 * 60_000;
 export async function fetchLeaderboardWeek(year = null, day = null) {
   const args = {};
   if (year) args.yr = year;
   if (day) args.on_day = day;
+  const key = JSON.stringify(args);
+  const hit = boardCache.get(key);
+  if (hit && Date.now() - hit.at < BOARD_MS) return hit.rows;
   const { data, error } = await supabase.rpc("leaderboard_week", args);
   if (error) throw error;
+  boardCache.set(key, { at: Date.now(), rows: data ?? [] });
   return data ?? [];
 }
 
@@ -1340,9 +1374,13 @@ export async function fetchLeaderboardFriends(day = null) {
   return data ?? [];
 }
 
+/* A person's code never changes, so it is asked for once per page. */
+let friendCode = null;
 export async function fetchMyFriendCode() {
+  if (friendCode) return friendCode;
   const { data, error } = await supabase.rpc("my_friend_code");
   if (error) throw error;
+  friendCode = data;
   return data;
 }
 
@@ -1517,3 +1555,18 @@ export const remote = {
   },
 
 };
+
+/* Another account signing in on the same page must not see the last one's
+   admin flag, reports, friend code or board. The first event only records
+   who is signed in. */
+let cacheUser;
+supabase?.auth?.onAuthStateChange?.((_e, session) => {
+  const id = session?.user?.id ?? null;
+  if (cacheUser !== undefined && id !== cacheUser) {
+    meExtras = null;
+    meWaiters = [];
+    friendCode = null;
+    boardCache.clear();
+  }
+  cacheUser = id;
+});
