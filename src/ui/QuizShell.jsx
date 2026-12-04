@@ -331,7 +331,7 @@ export default function QuizShell({
       <SideVideos videos={videos} railOpen={railOpen} aiOpen={showAi} />
       {clock && createPortal(<SessionClock clock={clock} />, document.body)}
       <header className={`quiz-shell__header${christmas ? " is-xmas" : ""}`}>
-        {christmas && <><Snow contained density={9} /><FairyLights contained /></>}
+        {christmas && <><Snow contained fine /><FairyLights contained /></>}
         <button
           type="button"
           className="quiz-shell__close btn-press"

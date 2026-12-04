@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState } from "react";
 /*
  * December theme (2026-12-04, Rafil picked these from mockups): snow on the
  * blue, fairy lights along the top, and /logo-wordmark-xmas*.png in Nav.
- * Session header gets its own snow and lights (QuizShell).
+ * Session header gets its own snow and lights (QuizShell). Glass baubles hang
+ * from a few swags; Wave paints a static snow lip on sheet edges.
  *
  * Reverting after the season — no git revert needed:
  *   1. Flip CHRISTMAS_THEME to false below (instant kill switch), or
@@ -75,18 +76,26 @@ function useBox(ref, contained) {
  * brighter and quicker, all swaying with one slow breeze. It sits behind the
  * sidebar and the white sheets (index.css), so it only shows on the blue.
  * `contained` draws it inside its parent instead of over the window.
+ * `fine` is for the quiz header: pinpricks only, no star flakes, so the
+ * card stays the focus (2026-12-04).
  */
 const LAYERS = [
   { share: 0.5, r: [0.6, 1.1], v: [10, 18], a: 0.42, sway: 5 },
   { share: 0.35, r: [1.1, 1.8], v: [18, 30], a: 0.68, sway: 8 },
   { share: 0.15, r: [1.8, 2.7], v: [30, 46], a: 0.92, sway: 12 },
 ];
+const LAYERS_FINE = [
+  { share: 0.65, r: [0.35, 0.55], v: [7, 12], a: 0.2, sway: 2 },
+  { share: 0.28, r: [0.5, 0.75], v: [10, 16], a: 0.28, sway: 3 },
+  { share: 0.07, r: [0.7, 0.95], v: [14, 20], a: 0.36, sway: 4 },
+];
 
-export function Snow({ contained = false, density = 14 }) {
+export function Snow({ contained = false, density, fine = false }) {
   const ref = useRef(null);
   const [off] = useState(() => reduceMotion());
   const { w, h } = useBox(ref, contained);
   const dark = useDark();
+  const dens = density ?? (fine ? 36 : 14);
   useEffect(() => {
     if (off || !w || !h) return;
     const canvas = ref.current;
@@ -95,12 +104,15 @@ export function Snow({ contained = false, density = 14 }) {
     const dpr = (window.devicePixelRatio || 1) * appScale();
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const total = Math.round(Math.min(90, Math.max(14, (w * Math.min(h, 900)) / (density * 900))));
+    const layers = fine ? LAYERS_FINE : LAYERS;
+    const floor = fine ? 8 : 14;
+    const ceil = fine ? 40 : 90;
+    const total = Math.round(Math.min(ceil, Math.max(floor, (w * Math.min(h, 900)) / (dens * 900))));
     const rand = ([a, b]) => a + Math.random() * (b - a);
     const flakes = [];
-    LAYERS.forEach(L => {
+    layers.forEach(L => {
       for (let i = 0; i < Math.round(total * L.share); i++) {
-        const star = L === LAYERS[2] && Math.random() < 0.45;
+        const star = !fine && L === layers[2] && Math.random() < 0.45;
         flakes.push({ L, star, x: Math.random() * w, y: Math.random() * h, r: star ? rand(L.r) * 2.2 : rand(L.r), v: rand(L.v), s: Math.random() * 6.28, k: 0.6 + Math.random() * 0.8, a: Math.random() * 6.28, spin: (Math.random() - 0.5) * 1.2 });
       }
     });
@@ -110,7 +122,7 @@ export function Snow({ contained = false, density = 14 }) {
     const frame = now => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const breeze = Math.sin(now / 7000) * 6;
+      const breeze = Math.sin(now / 7000) * (fine ? 2.5 : 6);
       ctx.clearRect(0, 0, w, h);
       let layer = null;
       for (const f of flakes) {
@@ -118,8 +130,9 @@ export function Snow({ contained = false, density = 14 }) {
           layer = f.L;
           ctx.fillStyle = ctx.strokeStyle = `rgba(${rgb},${(layer.a * fade).toFixed(2)})`;
           ctx.lineWidth = 0.9; ctx.lineCap = "round";
-          /* At night the nearest flakes catch the light. */
-          ctx.shadowBlur = dark && layer === LAYERS[2] ? 6 : 0;
+          /* At night the nearest flakes catch the light — skip on fine so
+             the quiz header doesn't sparkle. */
+          ctx.shadowBlur = !fine && dark && layer === layers[2] ? 6 : 0;
           ctx.shadowColor = "rgba(170,200,255,0.7)";
         }
         f.y += f.v * dt; f.s += dt * f.k;
@@ -147,7 +160,7 @@ export function Snow({ contained = false, density = 14 }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [off, w, h, density, dark]);
+  }, [off, w, h, dens, dark, fine]);
   if (off) return null;
   return <canvas ref={ref} className={`xmas-snow${contained ? " is-contained" : ""}`} style={{ width: w, height: h }} aria-hidden="true" />;
 }
@@ -160,6 +173,13 @@ export function Snow({ contained = false, density = 14 }) {
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
+/* Glass baubles: deep red, antique gold, clear ice — not lit, just hanging
+   from a few swag bottoms so the string isn't only bulbs (2026-12-04). */
+const BAUBLES = [
+  { fill: ["#fff0f0", "#c43c3c", "#8e1f24"], stroke: "rgba(80,20,24,0.35)" },
+  { fill: ["#fff8e6", "#d4a84b", "#9a7420"], stroke: "rgba(80,55,10,0.35)" },
+  { fill: ["#f4f8ff", "#c5d0e4", "#7a8aa8"], stroke: "rgba(40,50,70,0.3)" },
+];
 const SWAG = 140, SAG = 18, TOP = 3, PER_SWAG = 4;
 const GLASS = "M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z";
 
@@ -220,6 +240,7 @@ export function FairyLights({ contained = false }) {
   const span = len / swags;
   let d = `M${from.toFixed(1)} ${TOP}`;
   const bulbs = [];
+  const baubles = [];
   for (let k = 0; k < swags; k++) {
     const x0 = from + k * span;
     d += ` Q ${(x0 + span / 2).toFixed(1)} ${TOP + 2 * SAG} ${(x0 + span).toFixed(1)} ${TOP}`;
@@ -234,6 +255,15 @@ export function FairyLights({ contained = false }) {
         x, y, tilt: (Math.atan(slope) * 180 / Math.PI) * 0.5, c: n % BULBS.length, size: 1.45,
         dur: 2.6 + seeded(n + 50) * 3.6, delay: -seeded(n + 99) * 7,
       });
+    }
+    /* Every other swag, at the lowest point of the wire — sparse so they
+       read as ornaments, not another string of lights. */
+    if (k % 2 === 1) {
+      const x = x0 + span * 0.5;
+      if (!(start > 0 && x < start + 20)) {
+        const y = TOP + SAG;
+        baubles.push({ x, y, c: baubles.length % BAUBLES.length, r: 4.2 + seeded(k + 7) * 1.4 });
+      }
     }
   }
   return (
@@ -255,12 +285,27 @@ export function FairyLights({ contained = false }) {
             <stop offset="1" stopColor={c} />
           </radialGradient>
         ))}
+        {BAUBLES.map((b, i) => (
+          <radialGradient key={i} id={`${uid}o${i}`} cx="0.32" cy="0.28" r="0.78">
+            <stop offset="0" stopColor={b.fill[0]} />
+            <stop offset="0.45" stopColor={b.fill[1]} />
+            <stop offset="1" stopColor={b.fill[2]} />
+          </radialGradient>
+        ))}
         <filter id={`${uid}bl`} x="-150%" y="-150%" width="400%" height="400%">
           <feGaussianBlur stdDeviation="2" />
         </filter>
       </defs>
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
+      {baubles.map((o, i) => (
+        <g key={`o${i}`} className="xmas-bauble" transform={`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})`}>
+          <line x1="0" y1="0" x2="0" y2="5.5" className="xmas-bauble__string" strokeWidth="0.9" />
+          <rect className="xmas-bauble__cap" x="-1.6" y="4.2" width="3.2" height="2.4" rx="0.5" />
+          <circle cx="0" cy={5.5 + o.r} r={o.r} fill={`url(#${uid}o${o.c})`} stroke={BAUBLES[o.c].stroke} strokeWidth="0.5" />
+          <ellipse cx={-o.r * 0.32} cy={5.5 + o.r * 0.55} rx={o.r * 0.28} ry={o.r * 0.42} fill="#ffffff" opacity="0.45" />
+        </g>
+      ))}
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
           <g className="xmas-bulb__glow" style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }}>

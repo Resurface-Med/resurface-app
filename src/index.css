@@ -12999,9 +12999,49 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-lights__wire { stroke: rgba(15, 27, 61, 0.5); }
 .xmas-lights__wire-hi { stroke: rgba(255, 255, 255, 0.22); }
 .xmas-bulb__socket { fill: #26304a; }
+.xmas-bauble__string { stroke: rgba(15, 27, 61, 0.45); }
+.xmas-bauble__cap { fill: #c9a227; }
 [data-theme="dark"] .xmas-lights__wire { stroke: rgba(150, 168, 210, 0.3); }
 [data-theme="dark"] .xmas-lights__wire-hi { stroke: none; }
 [data-theme="dark"] .xmas-bulb__socket { fill: #3a465f; }
+[data-theme="dark"] .xmas-bauble__string { stroke: rgba(180, 195, 230, 0.4); }
+[data-theme="dark"] .xmas-bauble__cap { fill: #b8962a; }
+
+/* Settled snow on the wave crest (Wave.jsx) and on the sidebar's top edge —
+   static, so it doesn't compete with falling flakes or the question. */
+.is-xmas-wave .xmas-snow-lip { color: #ffffff; }
+[data-theme="dark"] .is-xmas-wave .xmas-snow-lip { color: #e8eef8; }
+.app-shell.is-xmas:not(.is-session) > .app-nav {
+  overflow: visible;
+}
+.app-shell.is-xmas:not(.is-session) > .app-nav::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: -7px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 28px 11px at 8% 100%, #fff 62%, transparent 63%),
+    radial-gradient(ellipse 36px 13px at 22% 100%, #fff 60%, transparent 61%),
+    radial-gradient(ellipse 24px 10px at 36% 100%, #fff 62%, transparent 63%),
+    radial-gradient(ellipse 40px 14px at 52% 100%, #fff 58%, transparent 59%),
+    radial-gradient(ellipse 30px 11px at 68% 100%, #fff 62%, transparent 63%),
+    radial-gradient(ellipse 34px 12px at 84% 100%, #fff 60%, transparent 61%),
+    radial-gradient(ellipse 22px 9px at 96% 100%, #fff 62%, transparent 63%);
+}
+[data-theme="dark"] .app-shell.is-xmas:not(.is-session) > .app-nav::before {
+  background:
+    radial-gradient(ellipse 28px 11px at 8% 100%, #e8eef8 62%, transparent 63%),
+    radial-gradient(ellipse 36px 13px at 22% 100%, #e8eef8 60%, transparent 61%),
+    radial-gradient(ellipse 24px 10px at 36% 100%, #e8eef8 62%, transparent 63%),
+    radial-gradient(ellipse 40px 14px at 52% 100%, #e8eef8 58%, transparent 59%),
+    radial-gradient(ellipse 30px 11px at 68% 100%, #e8eef8 62%, transparent 63%),
+    radial-gradient(ellipse 34px 12px at 84% 100%, #e8eef8 60%, transparent 61%),
+    radial-gradient(ellipse 22px 9px at 96% 100%, #e8eef8 62%, transparent 63%);
+}
 
 /* A very slight twinkle: each bulb's glow eases down and back on its own
    slow timer (set inline), the glass a touch less. Not a pulse. */
