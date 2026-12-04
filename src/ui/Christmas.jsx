@@ -148,7 +148,8 @@ export function Snow({ contained = false, density = 14 }) {
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
-const SWAG = 132, SAG = 11, TOP = 3, PER_SWAG = 4;
+const SWAG = 140, SAG = 18, TOP = 3, PER_SWAG = 4;
+const GLASS = "M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z";
 
 function navEdge() {
   if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
@@ -176,12 +177,25 @@ export function FairyLights({ contained = false }) {
     const ro = nav && typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
     ro?.observe(nav);
     window.addEventListener("resize", read);
-    return () => { window.removeEventListener("resize", read); ro?.disconnect(); };
+    /* Back from a session the sidebar slides in with a transform, which no
+       ResizeObserver sees, so the string kept the session's full width.
+       Read again as that settles and whenever the sidebar's motion ends. */
+    const timers = [60, 200, 450, 800, 1300].map(t => setTimeout(read, t));
+    nav?.addEventListener("transitionend", read);
+    nav?.addEventListener("animationend", read);
+    return () => {
+      window.removeEventListener("resize", read); ro?.disconnect();
+      timers.forEach(clearTimeout);
+      nav?.removeEventListener("transitionend", read);
+      nav?.removeEventListener("animationend", read);
+    };
   }, [contained]);
   const twinkle = !reduceMotion();
   const dark = useDark();
-  /* Night: a wider, stronger glow. Day: a small one, or it reads as a smudge. */
-  const glow = dark ? { a: 0.62, r: 19 } : { a: 0.42, r: 13 };
+  /* Each bulb's light is a blurred bloom in the bulb's own shape, not a
+     disc, plus a faint haze cast further down than up, as light falls on a
+     wall. Gentle at night so it glows without pulling the eye. */
+  const glow = dark ? { bloom: 0.42, haze: 0.16 } : { bloom: 0.36, haze: 0.14 };
 
   /* An even string, as in Rafil's reference (2026-12-04): a nearly straight
      wire in shallow, equal swags, bulbs evenly spaced, the same size and
@@ -202,7 +216,7 @@ export function FairyLights({ contained = false }) {
       const n = bulbs.length;
       const slope = (2 * (1 - 2 * t) * 2 * SAG) / span;
       bulbs.push({
-        x, y, tilt: (Math.atan(slope) * 180 / Math.PI) * 0.5, c: n % BULBS.length, size: 1.18,
+        x, y, tilt: (Math.atan(slope) * 180 / Math.PI) * 0.5, c: n % BULBS.length, size: 1.45,
         dur: 2.6 + seeded(n + 50) * 3.6, delay: -seeded(n + 99) * 7,
         wave: ((x - from) / Math.max(1, len)) * 2.6,
       });
@@ -210,13 +224,13 @@ export function FairyLights({ contained = false }) {
   }
   return (
     <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
-      width={w} height="60" viewBox={`0 0 ${w} 60`} style={{ width: w, height: 60 }} aria-hidden="true">
+      width={w} height="80" viewBox={`0 0 ${w} 80`} style={{ width: w, height: 80 }} aria-hidden="true">
       <defs>
         {BULBS.map((c, i) => (
           <radialGradient key={c} id={`${uid}g${i}`}>
             {/* A long, eased falloff so the halo has no visible edge. */}
             {[0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map(o => (
-              <stop key={o} offset={o} stopColor={c} stopOpacity={(glow.a * Math.pow(1 - o, 2.2)).toFixed(3)} />
+              <stop key={o} offset={o} stopColor={c} stopOpacity={Math.pow(1 - o, 2.2).toFixed(3)} />
             ))}
           </radialGradient>
         ))}
@@ -227,18 +241,24 @@ export function FairyLights({ contained = false }) {
             <stop offset="1" stopColor={c} />
           </radialGradient>
         ))}
+        <filter id={`${uid}bl`} x="-150%" y="-150%" width="400%" height="400%">
+          <feGaussianBlur stdDeviation="2.4" />
+        </filter>
       </defs>
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
-          <circle className="xmas-bulb__glow" cx="0" cy="7" r={glow.r} fill={`url(#${uid}g${b.c})`}
-            style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
+          <g className="xmas-bulb__glow" style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }}>
+            <ellipse cx="0" cy="10" rx="10" ry="13" fill={`url(#${uid}g${b.c})`} opacity={glow.haze} />
+            <path d={GLASS} fill={BULBS[b.c]} opacity={glow.bloom} filter={`url(#${uid}bl)`}
+              transform="translate(0 7) scale(1.7 1.9) translate(0 -6.6)" />
+          </g>
           {/* A soft wave of light that runs along the string every few seconds. */}
-          <circle className="xmas-bulb__wave" cx="0" cy="7" r={glow.r * 1.1} fill={`url(#${uid}g${b.c})`}
-            style={{ animationDelay: `${b.wave.toFixed(2)}s` }} />
+          <path className="xmas-bulb__wave" d={GLASS} fill={BULBS[b.c]} filter={`url(#${uid}bl)`}
+            transform="translate(0 7) scale(2 2.2) translate(0 -6.6)" style={{ animationDelay: `${b.wave.toFixed(2)}s` }} />
           <rect className="xmas-bulb__socket" x="-2.3" y="-0.6" width="4.6" height="4" rx="0.9" />
-          <path className="xmas-bulb__glass" d="M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z" fill={`url(#${uid}b${b.c})`}
+          <path className="xmas-bulb__glass" d={GLASS} fill={`url(#${uid}b${b.c})`}
             style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
           <ellipse cx="-1.3" cy="5.9" rx="0.7" ry="1.5" fill="#ffffff" opacity="0.55" />
         </g>
