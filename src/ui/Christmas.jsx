@@ -3,8 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 /*
  * December theme (2026-12-04, Rafil picked these from mockups): snow on the
  * blue, fairy lights along the top, and /logo-wordmark-xmas*.png in Nav.
- * Session header gets its own snow and lights (QuizShell). Glass baubles hang
- * from a few swags; Wave paints a static snow lip on sheet edges.
+ * Session header gets its own snow and lights (QuizShell).
  *
  * Reverting after the season — no git revert needed:
  *   1. Flip CHRISTMAS_THEME to false below (instant kill switch), or
@@ -173,13 +172,6 @@ export function Snow({ contained = false, density, fine = false }) {
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
-/* Glass baubles: deep red, antique gold, clear ice — not lit, just hanging
-   from a few swag bottoms so the string isn't only bulbs (2026-12-04). */
-const BAUBLES = [
-  { fill: ["#fff0f0", "#c43c3c", "#8e1f24"], stroke: "rgba(80,20,24,0.35)" },
-  { fill: ["#fff8e6", "#d4a84b", "#9a7420"], stroke: "rgba(80,55,10,0.35)" },
-  { fill: ["#f4f8ff", "#c5d0e4", "#7a8aa8"], stroke: "rgba(40,50,70,0.3)" },
-];
 const SWAG = 140, SAG = 18, TOP = 3, PER_SWAG = 4;
 const GLASS = "M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z";
 
@@ -240,7 +232,6 @@ export function FairyLights({ contained = false }) {
   const span = len / swags;
   let d = `M${from.toFixed(1)} ${TOP}`;
   const bulbs = [];
-  const baubles = [];
   for (let k = 0; k < swags; k++) {
     const x0 = from + k * span;
     d += ` Q ${(x0 + span / 2).toFixed(1)} ${TOP + 2 * SAG} ${(x0 + span).toFixed(1)} ${TOP}`;
@@ -255,15 +246,6 @@ export function FairyLights({ contained = false }) {
         x, y, tilt: (Math.atan(slope) * 180 / Math.PI) * 0.5, c: n % BULBS.length, size: 1.45,
         dur: 2.6 + seeded(n + 50) * 3.6, delay: -seeded(n + 99) * 7,
       });
-    }
-    /* Every other swag, at the lowest point of the wire — sparse so they
-       read as ornaments, not another string of lights. */
-    if (k % 2 === 1) {
-      const x = x0 + span * 0.5;
-      if (!(start > 0 && x < start + 20)) {
-        const y = TOP + SAG;
-        baubles.push({ x, y, c: baubles.length % BAUBLES.length, r: 4.2 + seeded(k + 7) * 1.4 });
-      }
     }
   }
   return (
@@ -285,27 +267,12 @@ export function FairyLights({ contained = false }) {
             <stop offset="1" stopColor={c} />
           </radialGradient>
         ))}
-        {BAUBLES.map((b, i) => (
-          <radialGradient key={i} id={`${uid}o${i}`} cx="0.32" cy="0.28" r="0.78">
-            <stop offset="0" stopColor={b.fill[0]} />
-            <stop offset="0.45" stopColor={b.fill[1]} />
-            <stop offset="1" stopColor={b.fill[2]} />
-          </radialGradient>
-        ))}
         <filter id={`${uid}bl`} x="-150%" y="-150%" width="400%" height="400%">
           <feGaussianBlur stdDeviation="2" />
         </filter>
       </defs>
       <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
-      {baubles.map((o, i) => (
-        <g key={`o${i}`} className="xmas-bauble" transform={`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})`}>
-          <line x1="0" y1="0" x2="0" y2="5.5" className="xmas-bauble__string" strokeWidth="0.9" />
-          <rect className="xmas-bauble__cap" x="-1.6" y="4.2" width="3.2" height="2.4" rx="0.5" />
-          <circle cx="0" cy={5.5 + o.r} r={o.r} fill={`url(#${uid}o${o.c})`} stroke={BAUBLES[o.c].stroke} strokeWidth="0.5" />
-          <ellipse cx={-o.r * 0.32} cy={5.5 + o.r * 0.55} rx={o.r * 0.28} ry={o.r * 0.42} fill="#ffffff" opacity="0.45" />
-        </g>
-      ))}
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
           <g className="xmas-bulb__glow" style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }}>
