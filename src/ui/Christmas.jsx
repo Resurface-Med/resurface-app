@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /*
- * December only (2026-12-04, Rafil picked these from mockups): snow for a few
- * seconds when the app opens, fairy lights along the top, and a hat on the
+ * December only (2026-12-04, Rafil picked these from mockups): snow falling
+ * on the blue behind the cards, fairy lights along the top, and a hat on the
  * logo (Nav.jsx). Nothing pulses or blinks. `?xmas` shows it in any month.
  */
 export function isChristmas(now = new Date()) {
@@ -13,46 +13,46 @@ export function isChristmas(now = new Date()) {
 const reduceMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/* Sparse, slow, white, over everything but taking no clicks. Runs once per
-   page load for SNOW_S seconds, fades over the last 1.5, then removes itself. */
-const SNOW_S = 8;
-
+/* Sparse, slow, white, falling all the time. It sits behind the sidebar and
+   the white sheets (index.css), so it only shows on the blue and never over a
+   question. Skipped with reduced motion. */
 export function Snow() {
   const ref = useRef(null);
-  const [done, setDone] = useState(() => reduceMotion());
+  const [off] = useState(() => reduceMotion());
   useEffect(() => {
-    if (done) return;
+    if (off) return;
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
-    if (!ctx) { setDone(true); return; }
-    const dpr = window.devicePixelRatio || 1;
-    const w = window.innerWidth, h = window.innerHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(90, w / 14));
-    const flakes = Array.from({ length: n }, () => ({
-      x: Math.random() * w, y: -Math.random() * h * 0.6,
-      r: 1 + Math.random() * 2.2, v: 22 + Math.random() * 34, s: Math.random() * 6.28,
-    }));
-    const start = performance.now();
-    let last = start, raf;
+    if (!ctx) return;
+    let w = 0, h = 0, flakes = [];
+    const size = () => {
+      const dpr = window.devicePixelRatio || 1;
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(70, w / 18));
+      while (flakes.length < n) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2, v: 16 + Math.random() * 26, s: Math.random() * 6.28 });
+      flakes.length = n;
+    };
+    size();
+    window.addEventListener("resize", size);
+    let last = performance.now(), raf;
     const frame = now => {
-      const dt = Math.min(0.05, (now - last) / 1000), el = (now - start) / 1000;
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const fade = el < SNOW_S - 1.5 ? 1 : Math.max(0, (SNOW_S - el) / 1.5);
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = `rgba(255,255,255,${0.85 * fade})`;
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
       for (const f of flakes) {
-        f.y += f.v * dt; f.s += dt;
+        f.y += f.v * dt; f.s += dt * 0.8;
         if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
         ctx.beginPath(); ctx.arc(f.x + Math.sin(f.s) * 8, f.y, f.r, 0, 6.283); ctx.fill();
       }
-      if (fade > 0) raf = requestAnimationFrame(frame); else setDone(true);
+      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [done]);
-  if (done) return null;
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); };
+  }, [off]);
+  if (off) return null;
   return <canvas ref={ref} className="xmas-snow" aria-hidden="true" />;
 }
 

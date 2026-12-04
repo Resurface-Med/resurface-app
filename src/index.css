@@ -12976,8 +12976,13 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-hat { position: absolute; left: -1%; top: -12%; width: 22%; height: auto; transform: rotate(-9deg); transform-origin: 40% 80%; pointer-events: none; overflow: visible; }
 .xmas-hat__fur { fill: #ffffff; stroke: rgba(15, 27, 61, 0.22); stroke-width: 0.8; }
 [data-theme="dark"] .xmas-hat__fur { stroke: none; }
-.xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
-.xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 40; }
+/* Snow and lights sit on the blue, behind the sidebar and the sheets: they
+   are z-index 0 and the sidebar and content are lifted to 1. */
+.xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+.xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 0; }
+.app-shell > .app-content { z-index: 1; }
+@media (min-width: 901px) { .app-shell > .app-nav { z-index: 1; } }
+[data-theme="dark"] .xmas-snow { opacity: 0.7; }
 .xmas-lights__wire { stroke: rgba(15, 27, 61, 0.45); }
 .xmas-lights__cap { fill: rgba(15, 27, 61, 0.55); }
 [data-theme="dark"] .xmas-lights__wire { stroke: rgba(255, 255, 255, 0.32); }
