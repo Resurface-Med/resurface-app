@@ -83,10 +83,11 @@ const LAYERS = [
   { share: 0.35, r: [1.1, 1.8], v: [18, 30], a: 0.68, sway: 8 },
   { share: 0.15, r: [1.8, 2.7], v: [30, 46], a: 0.92, sway: 12 },
 ];
+/* Quiz: a notch under the home snow — same idea, just smaller and no stars. */
 const LAYERS_FINE = [
-  { share: 0.65, r: [0.35, 0.55], v: [7, 12], a: 0.2, sway: 2 },
-  { share: 0.28, r: [0.5, 0.75], v: [10, 16], a: 0.28, sway: 3 },
-  { share: 0.07, r: [0.7, 0.95], v: [14, 20], a: 0.36, sway: 4 },
+  { share: 0.5, r: [0.55, 1.0], v: [10, 18], a: 0.4, sway: 4 },
+  { share: 0.35, r: [1.0, 1.55], v: [16, 26], a: 0.62, sway: 6 },
+  { share: 0.15, r: [1.5, 2.2], v: [26, 40], a: 0.82, sway: 9 },
 ];
 
 export function Snow({ contained = false, density, fine = false }) {
@@ -94,7 +95,7 @@ export function Snow({ contained = false, density, fine = false }) {
   const [off] = useState(() => reduceMotion());
   const { w, h } = useBox(ref, contained);
   const dark = useDark();
-  const dens = density ?? (fine ? 36 : 14);
+  const dens = density ?? (fine ? 16 : 14);
   useEffect(() => {
     if (off || !w || !h) return;
     const canvas = ref.current;
@@ -104,8 +105,8 @@ export function Snow({ contained = false, density, fine = false }) {
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const layers = fine ? LAYERS_FINE : LAYERS;
-    const floor = fine ? 8 : 14;
-    const ceil = fine ? 40 : 90;
+    const floor = fine ? 14 : 14;
+    const ceil = fine ? 75 : 90;
     const total = Math.round(Math.min(ceil, Math.max(floor, (w * Math.min(h, 900)) / (dens * 900))));
     const rand = ([a, b]) => a + Math.random() * (b - a);
     const flakes = [];
