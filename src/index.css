@@ -12973,19 +12973,37 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 
 /* Christmas, December only (src/ui/Christmas.jsx). */
 .app-nav__logo-wrap { position: relative; display: block; width: 100%; max-width: 128px; }
-.xmas-hat { position: absolute; left: -1%; top: -12%; width: 22%; height: auto; transform: rotate(-9deg); transform-origin: 40% 80%; pointer-events: none; overflow: visible; }
-.xmas-hat__fur { fill: #ffffff; stroke: rgba(15, 27, 61, 0.22); stroke-width: 0.8; }
-[data-theme="dark"] .xmas-hat__fur { stroke: none; }
+@media (max-width: 900px) { .app-nav__logo-wrap { max-width: 168px; } }
+/* On the final e of the wordmark, leaning out to the right. */
+.xmas-hat { position: absolute; left: 83.5%; top: 0%; width: 20%; height: auto; transform: rotate(8deg); transform-origin: 45% 87%; pointer-events: none; overflow: visible; }
+.xmas-hat__fur { stroke: rgba(15, 27, 61, 0.16); stroke-width: 0.6; }
+[data-theme="dark"] .xmas-hat__fur { stroke: rgba(0, 0, 0, 0.25); }
+
 /* Snow and lights sit on the blue, behind the sidebar and the sheets: they
    are z-index 0 and the sidebar and content are lifted to 1. */
-.xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
-.xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 0; }
+.xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.xmas-lights { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); pointer-events: none; z-index: 0; overflow: visible; max-width: none; flex: none; }
 .app-shell > .app-content { z-index: 1; }
 @media (min-width: 901px) { .app-shell > .app-nav { z-index: 1; } }
-[data-theme="dark"] .xmas-snow { opacity: 0.7; }
-.xmas-lights__wire { stroke: rgba(15, 27, 61, 0.45); }
-.xmas-lights__cap { fill: rgba(15, 27, 61, 0.55); }
-[data-theme="dark"] .xmas-lights__wire { stroke: rgba(255, 255, 255, 0.32); }
-[data-theme="dark"] .xmas-lights__cap { fill: rgba(255, 255, 255, 0.4); }
-.app-shell.is-session .xmas-lights { display: none; }
-@media (max-width: 900px) { .app-nav__logo-wrap { max-width: 168px; } }
+
+.xmas-lights__wire { stroke: rgba(15, 27, 61, 0.5); }
+.xmas-lights__wire-hi { stroke: rgba(255, 255, 255, 0.22); }
+.xmas-bulb__socket { fill: #26304a; }
+[data-theme="dark"] .xmas-lights__wire { stroke: rgba(150, 168, 210, 0.3); }
+[data-theme="dark"] .xmas-lights__wire-hi { stroke: none; }
+[data-theme="dark"] .xmas-bulb__socket { fill: #3a465f; }
+
+/* A very slight twinkle: each bulb's glow eases down and back on its own
+   slow timer (set inline), the glass a touch less. Not a pulse. */
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes xmas-glass { 0%, 100% { opacity: 1; } 50% { opacity: 0.84; } }
+.xmas-lights.is-twinkling .xmas-bulb__glow { animation-name: xmas-glow; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.xmas-lights.is-twinkling .xmas-bulb__glass { animation-name: xmas-glass; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) { .xmas-lights .xmas-bulb__glow, .xmas-lights .xmas-bulb__glass { animation: none; } }
+
+/* The session screen's blue header: its own snow and a string of lights,
+   with a little more room above the controls for the bulbs to hang in. */
+.xmas-snow.is-contained, .xmas-lights.is-contained { position: absolute; left: 0; top: 0; }
+.xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
+.quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 30px); }
+.quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }

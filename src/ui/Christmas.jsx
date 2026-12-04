@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 /*
  * December only (2026-12-04, Rafil picked these from mockups): snow falling
  * on the blue behind the cards, fairy lights along the top, and a hat on the
- * logo (Nav.jsx). Nothing pulses or blinks. `?xmas` shows it in any month.
+ * logo (Nav.jsx). The session screen's blue header gets its own snow and
+ * lights (QuizShell.jsx). `?xmas` shows it in any month.
  */
 export function isChristmas(now = new Date()) {
   if (typeof window !== "undefined" && /[?&]xmas\b/.test(window.location.search)) return true;
@@ -13,92 +14,237 @@ export function isChristmas(now = new Date()) {
 const reduceMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/* Sparse, slow, white, falling all the time. It sits behind the sidebar and
-   the white sheets (index.css), so it only shows on the blue and never over a
-   question. Skipped with reduced motion. */
-export function Snow() {
+/* Dark mode gets its own look, not the light one dimmed: lights that glow
+   against a wire you barely see, cool blue-white snow with a soft halo, and a
+   deeper red hat whose fur doesn't glare off the dark card. */
+function useDark() {
+  const read = () => typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
+  const [dark, setDark] = useState(read);
+  useEffect(() => {
+    const mo = new MutationObserver(() => setDark(read()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
+  return dark;
+}
+
+/* #root carries a zoom on short laptop screens (--app-scale, index.css), so
+   the window measured in its units is larger than innerWidth says. */
+function appScale() {
+  if (typeof window === "undefined") return 1;
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-scale"));
+  return v > 0 ? v : 1;
+}
+
+/* The size of the box a contained piece is drawn into, or the window. */
+function useBox(ref, contained) {
+  const [box, setBox] = useState(() => ({
+    w: typeof window === "undefined" ? 1200 : window.innerWidth,
+    h: typeof window === "undefined" ? 800 : window.innerHeight,
+  }));
+  useEffect(() => {
+    const el = contained ? ref.current?.parentElement : null;
+    const read = () => {
+      const k = appScale();
+      setBox(el ? { w: el.clientWidth, h: el.clientHeight } : { w: Math.ceil(window.innerWidth / k), h: Math.ceil(window.innerHeight / k) });
+    };
+    read();
+    window.addEventListener("resize", read);
+    const ro = el && typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
+    ro?.observe(el);
+    return () => { window.removeEventListener("resize", read); ro?.disconnect(); };
+  }, [ref, contained]);
+  return box;
+}
+
+/*
+ * Snow in three depths: far flakes small, faint and slow, near ones larger,
+ * brighter and quicker, all swaying with one slow breeze. It sits behind the
+ * sidebar and the white sheets (index.css), so it only shows on the blue.
+ * `contained` draws it inside its parent instead of over the window.
+ */
+const LAYERS = [
+  { share: 0.5, r: [0.6, 1.1], v: [10, 18], a: 0.42, sway: 5 },
+  { share: 0.35, r: [1.1, 1.8], v: [18, 30], a: 0.68, sway: 8 },
+  { share: 0.15, r: [1.8, 2.7], v: [30, 46], a: 0.92, sway: 12 },
+];
+
+export function Snow({ contained = false, density = 18 }) {
   const ref = useRef(null);
   const [off] = useState(() => reduceMotion());
+  const { w, h } = useBox(ref, contained);
+  const dark = useDark();
   useEffect(() => {
-    if (off) return;
+    if (off || !w || !h) return;
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!ctx) return;
-    let w = 0, h = 0, flakes = [];
-    const size = () => {
-      const dpr = window.devicePixelRatio || 1;
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(70, w / 18));
-      while (flakes.length < n) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2, v: 16 + Math.random() * 26, s: Math.random() * 6.28 });
-      flakes.length = n;
-    };
-    size();
-    window.addEventListener("resize", size);
+    const dpr = (window.devicePixelRatio || 1) * appScale();
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const total = Math.round(Math.min(90, Math.max(14, (w * Math.min(h, 900)) / (density * 900))));
+    const rand = ([a, b]) => a + Math.random() * (b - a);
+    const flakes = [];
+    LAYERS.forEach(L => {
+      for (let i = 0; i < Math.round(total * L.share); i++) {
+        flakes.push({ L, x: Math.random() * w, y: Math.random() * h, r: rand(L.r), v: rand(L.v), s: Math.random() * 6.28, k: 0.6 + Math.random() * 0.8 });
+      }
+    });
+    const rgb = dark ? "222,233,255" : "255,255,255";
+    const fade = dark ? 0.85 : 1;
     let last = performance.now(), raf;
     const frame = now => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      const breeze = Math.sin(now / 7000) * 6;
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      let layer = null;
       for (const f of flakes) {
-        f.y += f.v * dt; f.s += dt * 0.8;
+        if (f.L !== layer) {
+          layer = f.L;
+          ctx.fillStyle = `rgba(${rgb},${(layer.a * fade).toFixed(2)})`;
+          /* At night the nearest flakes catch the light. */
+          ctx.shadowBlur = dark && layer === LAYERS[2] ? 6 : 0;
+          ctx.shadowColor = "rgba(170,200,255,0.7)";
+        }
+        f.y += f.v * dt; f.s += dt * f.k;
+        f.x += breeze * dt * (f.v / 30);
         if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        ctx.beginPath(); ctx.arc(f.x + Math.sin(f.s) * 8, f.y, f.r, 0, 6.283); ctx.fill();
+        if (f.x > w + 6) f.x = -6; else if (f.x < -6) f.x = w + 6;
+        ctx.beginPath(); ctx.arc(f.x + Math.sin(f.s) * f.L.sway, f.y, f.r, 0, 6.283); ctx.fill();
       }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); };
-  }, [off]);
+    return () => cancelAnimationFrame(raf);
+  }, [off, w, h, density, dark]);
   if (off) return null;
-  return <canvas ref={ref} className="xmas-snow" aria-hidden="true" />;
+  return <canvas ref={ref} className={`xmas-snow${contained ? " is-contained" : ""}`} style={{ width: w, height: h }} aria-hidden="true" />;
 }
 
-/* A string of still bulbs sagging across the top of the screen, one swag
-   about every 110 px. Drawn to the real width so the bulbs stay round. */
-const COLOURS = ["#ff6b6b", "#ffd166", "#7ee0a6"];
+/*
+ * Fairy lights: a sagging wire with glass bulbs on sockets, each with a soft
+ * glow that dims and brightens very slightly on its own slow timer. On the
+ * main screens the string starts behind the sidebar card (so it seems to come
+ * from it) and runs off the right edge; on a phone, or `contained`, it spans
+ * the full width.
+ */
+const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
+const SWAG = 124, SAG = 13, TOP = 2;
 
-export function FairyLights() {
-  const [w, setW] = useState(() => (typeof window === "undefined" ? 1200 : window.innerWidth));
+function navEdge() {
+  if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
+  const nav = document.getElementById("app-nav");
+  const r = nav?.getBoundingClientRect();
+  return r && r.right > 0 ? Math.max(0, r.right / appScale() - 24) : 0;
+}
+
+/* Fixed per bulb, so a re-render never reshuffles colours or timings. */
+const seeded = i => {
+  const x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+export function FairyLights({ contained = false }) {
+  const uid = useId().replace(/:/g, "");
+  const ref = useRef(null);
+  const { w } = useBox(ref, contained);
+  const [start, setStart] = useState(0);
   useEffect(() => {
-    const on = () => setW(window.innerWidth);
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  const swags = Math.max(3, Math.round(w / 110));
-  const span = w / swags, top = 3, sag = 15;
-  let d = `M0 ${top}`;
+    if (contained) return;
+    const read = () => setStart(navEdge());
+    read();
+    const nav = document.getElementById("app-nav");
+    const ro = nav && typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
+    ro?.observe(nav);
+    window.addEventListener("resize", read);
+    return () => { window.removeEventListener("resize", read); ro?.disconnect(); };
+  }, [contained]);
+  const twinkle = !reduceMotion();
+  const dark = useDark();
+  /* Night: a wider, stronger glow. Day: a small one, or it reads as a smudge. */
+  const glow = dark ? [0.95, 0.38, 13] : [0.6, 0.18, 9];
+
+  const from = start, to = w + 10, len = Math.max(0, to - from);
+  const swags = Math.max(2, Math.round(len / SWAG));
+  const span = len / swags;
+  let d = `M${from} ${TOP}`;
   const bulbs = [];
   for (let s = 0; s < swags; s++) {
-    const x0 = s * span;
-    d += ` Q ${x0 + span / 2} ${top + 2 * sag} ${x0 + span} ${top}`;
-    for (let k = 1; k <= 3; k++) {
-      const t = k / 4;
-      bulbs.push([x0 + span * t, top + 2 * (1 - t) * t * 2 * sag]);
+    const x0 = from + s * span;
+    d += ` Q ${x0 + span / 2} ${TOP + 2 * SAG} ${x0 + span} ${TOP}`;
+    for (const t of [0.2, 0.5, 0.8]) {
+      const x = x0 + span * t;
+      const y = TOP + 2 * (1 - t) * t * 2 * SAG;
+      const slope = (2 * (1 - 2 * t) * 2 * SAG) / span;           // dy/dx of the swag
+      const n = bulbs.length;
+      const tilt = (Math.atan(slope) * 180 / Math.PI) * 0.35 + (seeded(n) - 0.5) * 10;
+      bulbs.push({ x, y, tilt, c: n % BULBS.length, dur: 2.8 + seeded(n + 50) * 3.4, delay: -seeded(n + 99) * 6 });
     }
   }
   return (
-    <svg className="xmas-lights" width={w} height="34" viewBox={`0 0 ${w} 34`} aria-hidden="true">
-      <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.2" />
-      {bulbs.map(([x, y], i) => (
-        <g key={i}>
-          <rect x={x - 1.6} y={y} width="3.2" height="2.6" rx="0.6" className="xmas-lights__cap" />
-          <ellipse cx={x} cy={y + 6.2} rx="2.7" ry="4.1" fill={COLOURS[i % COLOURS.length]} />
+    <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
+      width={w} height="46" viewBox={`0 0 ${w} 46`} style={{ width: w, height: 46 }} aria-hidden="true">
+      <defs>
+        {BULBS.map((c, i) => (
+          <radialGradient key={c} id={`${uid}g${i}`}>
+            <stop offset="0" stopColor={c} stopOpacity={glow[0]} />
+            <stop offset="0.45" stopColor={c} stopOpacity={glow[1]} />
+            <stop offset="1" stopColor={c} stopOpacity="0" />
+          </radialGradient>
+        ))}
+        {BULBS.map((c, i) => (
+          <radialGradient key={c} id={`${uid}b${i}`} cx="0.38" cy="0.4" r="0.75">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
+            <stop offset="0.35" stopColor={c} />
+            <stop offset="1" stopColor={c} />
+          </radialGradient>
+        ))}
+      </defs>
+      <path d={d} fill="none" className="xmas-lights__wire" strokeWidth="1.5" strokeLinecap="round" />
+      <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
+      {bulbs.map((b, i) => (
+        <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)})`}>
+          <circle className="xmas-bulb__glow" cx="0" cy="8" r={glow[2]} fill={`url(#${uid}g${b.c})`}
+            style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
+          <rect className="xmas-bulb__socket" x="-2.3" y="-0.6" width="4.6" height="4" rx="0.9" />
+          <path className="xmas-bulb__glass" d="M-2.1 3.2 C -4.1 5.6, -4 10.6, 0 12 C 4 10.6, 4.1 5.6, 2.1 3.2 Z" fill={`url(#${uid}b${b.c})`}
+            style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
+          <ellipse cx="-1.2" cy="6.4" rx="0.6" ry="1.7" fill="#ffffff" opacity="0.6" />
         </g>
       ))}
     </svg>
   );
 }
 
-/* Sits on the R of the wordmark. */
+/* Sits on the final e of the wordmark, leaning out to the right: a shaded
+   body that folds over to a bobble, and a fluffy brim. */
 export function LogoHat() {
+  const uid = useId().replace(/:/g, "");
+  const dark = useDark();
+  const red = dark ? ["#e04848", "#c43636", "#8e2121"] : ["#ef4b4b", "#d93636", "#a82525"];
+  const fur = dark ? ["#eef2f9", "#c9d1e0"] : ["#ffffff", "#e6ebf5"];
   return (
-    <svg className="xmas-hat" viewBox="0 0 26 20" aria-hidden="true">
-      <path d="M3 15 C 6 5, 14 1, 21 4 C 18 6, 17 10, 18 15 Z" fill="#d64545" />
-      <circle cx="21.5" cy="4" r="2.6" className="xmas-hat__fur" />
-      <rect x="1" y="14" width="19" height="5" rx="2.5" className="xmas-hat__fur" />
+    <svg className="xmas-hat" viewBox="0 0 40 32" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${uid}r`} x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0" stopColor={red[0]} />
+          <stop offset="0.6" stopColor={red[1]} />
+          <stop offset="1" stopColor={red[2]} />
+        </linearGradient>
+        <radialGradient id={`${uid}f`} cx="0.4" cy="0.35" r="0.7">
+          <stop offset="0" stopColor={fur[0]} />
+          <stop offset="1" stopColor={fur[1]} />
+        </radialGradient>
+      </defs>
+      <path d="M6 24 C 7 14, 13 5.5, 21 4.2 C 27.5 3.4, 32.6 7.4, 34.6 13.4 C 31.2 10.8, 27.6 11.6, 26.8 16.2 L 30 24 Z" fill={`url(#${uid}r)`} />
+      <path d="M21 4.2 C 27.5 3.4, 32.6 7.4, 34.6 13.4 C 31.2 10.8, 27.6 11.6, 26.8 16.2 L 30 24 L 24.6 24 C 25.6 16, 24.6 9, 21 4.2 Z" fill="#7d1a1a" opacity="0.28" />
+      <path d="M8.2 21 C 9.4 13.6, 13.6 7.4, 19.6 5.6" fill="none" stroke="#ffffff" strokeOpacity={dark ? 0.2 : 0.35} strokeWidth="1" strokeLinecap="round" />
+      <g className="xmas-hat__fur" fill={`url(#${uid}f)`}>
+        <path d="M3.6 24.2 c 0 -2, 1.6 -3, 3.2 -2.6 c 1 -1.4, 3 -1.4, 4 -0.2 c 1.2 -1.2, 3.2 -1.2, 4.2 0 c 1.2 -1.2, 3.2 -1.2, 4.2 0 c 1.2 -1.2, 3.2 -1.2, 4.2 0 c 1.2 -1.2, 3.4 -1, 4.2 0.4 c 1.8 -0.2, 3.2 1, 3.2 2.6 c 0 1.8, -1.2 3.2, -3 3.4 c -0.8 1.2, -2.8 1.4, -4 0.4 c -1.2 1, -3.2 1, -4.2 0 c -1.2 1, -3.2 1, -4.2 0 c -1.2 1, -3.2 1, -4.2 0 c -1.2 1, -3.2 0.8, -4 -0.4 c -1.8 -0.2, -3.2 -1.6, -3.2 -3.6 Z" />
+        <circle cx="35" cy="14.4" r="3.9" />
+      </g>
+      <circle cx="33.8" cy="13.2" r="1.2" fill="#ffffff" opacity={dark ? 0.6 : 0.9} />
     </svg>
   );
 }
