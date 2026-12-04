@@ -1,13 +1,26 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 /*
- * December only (2026-12-04, Rafil picked these from mockups): snow falling
- * on the blue behind the cards, fairy lights along the top, and a hat on the
- * logo (Nav.jsx swaps in /logo-wordmark-xmas*.png). The session screen's blue header gets its own snow and
- * lights (QuizShell.jsx). `?xmas` shows it in any month.
+ * December theme (2026-12-04, Rafil picked these from mockups): snow on the
+ * blue, fairy lights along the top, and /logo-wordmark-xmas*.png in Nav.
+ * Session header gets its own snow and lights (QuizShell).
+ *
+ * Reverting after the season — no git revert needed:
+ *   1. Flip CHRISTMAS_THEME to false below (instant kill switch), or
+ *   2. Do nothing: isChristmas() is false outside December, so the plain
+ *      site returns on its own from 1 January.
+ * Every Christmas class and asset is gated on isChristmas(); CSS for .xmas-*
+ * and .is-xmas is inert when those classes are absent. `?xmas` forces it on
+ * for checks in any month; `?xmas=0` forces it off even in December.
  */
+export const CHRISTMAS_THEME = true;
+
 export function isChristmas(now = new Date()) {
-  if (typeof window !== "undefined" && /[?&]xmas\b/.test(window.location.search)) return true;
+  if (!CHRISTMAS_THEME) return false;
+  if (typeof window !== "undefined") {
+    if (/[?&]xmas=0\b/.test(window.location.search)) return false;
+    if (/[?&]xmas\b/.test(window.location.search)) return true;
+  }
   return now.getMonth() === 11;
 }
 

@@ -12971,7 +12971,8 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .pv-deck--untouched .topic-name, .pv-deck--untouched .pv-deck__fig { color: var(--c-muted); }
 .pv-deck__key { margin: 14px 0 0; font-size: 13px; color: var(--c-muted); }
 
-/* Christmas, December only (src/ui/Christmas.jsx). */
+/* Christmas — only applies when isChristmas() adds .is-xmas / mounts .xmas-*
+   (src/ui/Christmas.jsx). Flip CHRISTMAS_THEME there, or wait for January. */
 .app-nav__logo-wrap { position: relative; display: block; width: 100%; max-width: 128px; }
 @media (max-width: 900px) { .app-nav__logo-wrap { max-width: 168px; } }
 /* The December logo: the wrap keeps the plain wordmark's box (441 x 131) so
