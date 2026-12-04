@@ -141,13 +141,14 @@ export function Snow({ contained = false, density = 14 }) {
 
 /*
  * Fairy lights: a sagging wire with glass bulbs on sockets, each with a soft
- * glow that dims and brightens on its own slow timer, and every few seconds
+ * halo that dims and brightens on its own slow timer, and every few seconds
  * a gentle wave of light running along the string. On the
  * main screens the string starts behind the sidebar card (so it seems to come
  * from it) and runs off the right edge; on a phone, or `contained`, it spans
  * the full width.
  */
 const BULBS = ["#ff5a5f", "#ffc94a", "#4fd68a", "#fff1c9"];
+const SWAG = 132, SAG = 5, TOP = 3, PER_SWAG = 4;
 
 function navEdge() {
   if (typeof window === "undefined" || window.innerWidth <= 900) return 0;
@@ -180,51 +181,43 @@ export function FairyLights({ contained = false }) {
   const twinkle = !reduceMotion();
   const dark = useDark();
   /* Night: a wider, stronger glow. Day: a small one, or it reads as a smudge. */
-  const glow = dark ? [0.95, 0.38, 13] : [0.6, 0.18, 9];
+  const glow = dark ? { a: 0.62, r: 19 } : { a: 0.42, r: 13 };
 
-  /* Hung by hand: every swag its own width, depth and hook height, bulbs
-     spaced unevenly, a little different in size, colours shuffled with no
-     two alike side by side. Seeded, so a re-render keeps the same string. */
-  const from = start, to = w + 10;
-  let x0 = from, y0 = 2 + seeded(1) * 4, k = 0, prevC = -1;
-  let d = `M${x0.toFixed(1)} ${y0.toFixed(1)}`;
+  /* An even string, as in Rafil's reference (2026-12-04): a nearly straight
+     wire in shallow, equal swags, bulbs evenly spaced, the same size and
+     hanging straight down, colours in a steady order. Irregular spacing and
+     sizes were tried the same day and rejected. */
+  const from = start, to = w + 10, len = Math.max(0, to - from);
+  const swags = Math.max(2, Math.round(len / SWAG));
+  const span = len / swags;
+  let d = `M${from.toFixed(1)} ${TOP}`;
   const bulbs = [];
-  while (x0 < to) {
-    k++;
-    const span = 92 + seeded(k * 7) * 86;
-    const sag = 8 + seeded(k * 11) * 13;
-    const x1 = x0 + span, y1 = 1 + seeded(k * 13) * 6;
-    const cx = x0 + span * (0.42 + seeded(k * 17) * 0.16), cy = Math.max(y0, y1) + 2 * sag;
-    d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-    const count = Math.max(2, Math.round(span / 40));
-    for (let b = 1; b <= count; b++) {
-      const n = bulbs.length + 1;
-      const t = Math.min(0.92, Math.max(0.08, b / (count + 1) + (seeded(n * 3) - 0.5) * 0.12));
-      const u = 1 - t;
-      const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
-      const y = u * u * y0 + 2 * u * t * cy + t * t * y1;
-      const dx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), dy = 2 * u * (cy - y0) + 2 * t * (y1 - cy);
-      const tilt = (Math.atan2(dy, dx) * 180 / Math.PI) * 0.35 + (seeded(n * 5) - 0.5) * 14;
-      let c = Math.floor(seeded(n * 19) * BULBS.length);
-      if (c === prevC) c = (c + 1 + Math.floor(seeded(n * 23) * (BULBS.length - 1))) % BULBS.length;
-      prevC = c;
+  for (let k = 0; k < swags; k++) {
+    const x0 = from + k * span;
+    d += ` Q ${(x0 + span / 2).toFixed(1)} ${TOP + 2 * SAG} ${(x0 + span).toFixed(1)} ${TOP}`;
+    for (let b = 0; b < PER_SWAG; b++) {
+      const t = (b + 0.5) / PER_SWAG;
+      const x = x0 + span * t;
+      const y = TOP + 2 * (1 - t) * t * 2 * SAG;
+      const n = bulbs.length;
+      const slope = (2 * (1 - 2 * t) * 2 * SAG) / span;
       bulbs.push({
-        x, y, tilt, c, size: 1.02 + seeded(n * 29) * 0.3,
-        dur: 2.2 + seeded(n + 50) * 4.3, delay: -seeded(n + 99) * 7,
-        wave: ((x - from) / Math.max(1, to - from)) * 2.6,
+        x, y, tilt: (Math.atan(slope) * 180 / Math.PI) * 0.5, c: n % BULBS.length, size: 1.18,
+        dur: 2.6 + seeded(n + 50) * 3.6, delay: -seeded(n + 99) * 7,
+        wave: ((x - from) / Math.max(1, len)) * 2.6,
       });
     }
-    x0 = x1; y0 = y1;
   }
   return (
     <svg ref={ref} className={`xmas-lights${contained ? " is-contained" : ""}${twinkle ? " is-twinkling" : ""}`}
-      width={w} height="60" viewBox={`0 0 ${w} 60`} style={{ width: w, height: 60 }} aria-hidden="true">
+      width={w} height="52" viewBox={`0 0 ${w} 52`} style={{ width: w, height: 52 }} aria-hidden="true">
       <defs>
         {BULBS.map((c, i) => (
           <radialGradient key={c} id={`${uid}g${i}`}>
-            <stop offset="0" stopColor={c} stopOpacity={glow[0]} />
-            <stop offset="0.45" stopColor={c} stopOpacity={glow[1]} />
-            <stop offset="1" stopColor={c} stopOpacity="0" />
+            {/* A long, eased falloff so the halo has no visible edge. */}
+            {[0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map(o => (
+              <stop key={o} offset={o} stopColor={c} stopOpacity={(glow.a * Math.pow(1 - o, 2.2)).toFixed(3)} />
+            ))}
           </radialGradient>
         ))}
         {BULBS.map((c, i) => (
@@ -239,15 +232,15 @@ export function FairyLights({ contained = false }) {
       <path d={d} fill="none" className="xmas-lights__wire-hi" strokeWidth="0.5" transform="translate(0 -0.5)" />
       {bulbs.map((b, i) => (
         <g key={i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.tilt.toFixed(1)}) scale(${b.size.toFixed(2)})`}>
-          <circle className="xmas-bulb__glow" cx="0" cy="8" r={glow[2]} fill={`url(#${uid}g${b.c})`}
+          <circle className="xmas-bulb__glow" cx="0" cy="7" r={glow.r} fill={`url(#${uid}g${b.c})`}
             style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
           {/* A soft wave of light that runs along the string every few seconds. */}
-          <circle className="xmas-bulb__wave" cx="0" cy="8" r={glow[2] * 1.15} fill={`url(#${uid}g${b.c})`}
+          <circle className="xmas-bulb__wave" cx="0" cy="7" r={glow.r * 1.1} fill={`url(#${uid}g${b.c})`}
             style={{ animationDelay: `${b.wave.toFixed(2)}s` }} />
           <rect className="xmas-bulb__socket" x="-2.3" y="-0.6" width="4.6" height="4" rx="0.9" />
-          <path className="xmas-bulb__glass" d="M-2.1 3.2 C -4.1 5.6, -4 10.6, 0 12 C 4 10.6, 4.1 5.6, 2.1 3.2 Z" fill={`url(#${uid}b${b.c})`}
+          <path className="xmas-bulb__glass" d="M-2 3.1 C -4.2 4.6, -4.3 9.6, 0 10.8 C 4.3 9.6, 4.2 4.6, 2 3.1 Z" fill={`url(#${uid}b${b.c})`}
             style={{ animationDuration: `${b.dur.toFixed(2)}s`, animationDelay: `${b.delay.toFixed(2)}s` }} />
-          <ellipse cx="-1.2" cy="6.4" rx="0.6" ry="1.7" fill="#ffffff" opacity="0.6" />
+          <ellipse cx="-1.3" cy="5.9" rx="0.7" ry="1.5" fill="#ffffff" opacity="0.55" />
         </g>
       ))}
     </svg>
