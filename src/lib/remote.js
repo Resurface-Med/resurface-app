@@ -128,11 +128,11 @@ async function sendOne(op) {
  * will. Not reached at all: each is parked in the queue, as a failed write
  * always was.
  */
-/* 15 s, not 250 ms (2026-12-04): each batch is a request and a line of
-   Supabase logs, and an answer a tap sent one each. Hidden or closed pages
-   still send at once. */
-const BATCH_MS = 15000;
-const LAZY_MS = 30000;
+/* 60 s, not 250 ms (2026-12-04): each batch is a request and a line of
+   Supabase logs, and a question takes 30–60 s to answer, so anything shorter
+   still sent one per answer. Hidden or closed pages still send at once. */
+const BATCH_MS = 60000;
+const LAZY_MS = 120000;
 let held = [];
 let holdTimer = null;
 let batchChain = Promise.resolve();
@@ -1361,6 +1361,7 @@ export async function fetchLeaderboardWeek(year = null, day = null) {
   const key = JSON.stringify(args);
   const hit = boardCache.get(key);
   if (hit && Date.now() - hit.at < BOARD_MS) return hit.rows;
+  await flushBatch();   // your own answers held for the batch count too
   const { data, error } = await supabase.rpc("leaderboard_week", args);
   if (error) throw error;
   boardCache.set(key, { at: Date.now(), rows: data ?? [] });
@@ -1369,6 +1370,7 @@ export async function fetchLeaderboardWeek(year = null, day = null) {
 
 /* Friends (migration 0080). Mutual, made only by opening someone's link. */
 export async function fetchLeaderboardFriends(day = null) {
+  await flushBatch();
   const { data, error } = await supabase.rpc("leaderboard_friends", day ? { on_day: day } : {});
   if (error) throw error;
   return data ?? [];
