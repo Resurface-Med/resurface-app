@@ -270,9 +270,11 @@ export default function QuizShell({
    */
   const total = queue?.length ?? 0;
   const position = Math.min(idx + 1, total);
-  /* Questions behind you, so the bar is empty on the first and fills as the
-     last one is answered rather than arriving full before it. */
-  const progress = total > 0 ? idx / total : 0;
+  /* Questions answered, the same count the rail's bar uses. It fills the
+     moment you answer, so it agrees with the number beside it once the
+     question in front of you is done, and is full only after the last. */
+  const answered = Object.keys(sels).length;
+  const progress = total > 0 ? Math.min(1, answered / total) : 0;
   /* Right answers in a row (2026-10-27): back from the furthest one
      answered, counting until a wrong one. A session only moves forwards,
      so queue order is answer order. Skipped questions don't break it. */
@@ -294,7 +296,6 @@ export default function QuizShell({
     const t = setTimeout(() => setComboPop(null), COMBO_POP_MS);
     return () => clearTimeout(t);
   }, [comboPop]);
-  const answered = Object.keys(sels).length;
   const answeredThis = sel !== null;
   /* The dock is a window you keep open, not a reaction to being wrong: it
      stays across questions and asks about whichever one is in front of
