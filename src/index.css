@@ -13017,3 +13017,103 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
 .quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
 .quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }
+
+/* ── Question card glow-up (2026-12-11, Rafil's picks from mockups:
+   "split fills" for the options, "clean cross" for ruling out) ──────────
+   White rows with a fine outline instead of pale filled ones. After
+   answering, each row fills from the left to the share of people who chose
+   it, green for the answer and red for a wrong pick; the slim bar is gone.
+   Selectors are doubled so they beat the quiz-shell overrides above. */
+.q-opts > .q-opt.q-opt {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--c-card-solid);
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 14%, transparent);
+}
+.q-opts > .q-opt.q-opt.is-idle.option-btn:hover {
+  background: var(--c-card-solid);
+  border-color: var(--c-accent);
+  box-shadow: none;
+}
+.q-opts > .q-opt.q-opt.is-idle.option-btn:hover .q-opt-letter {
+  background: var(--c-accent);
+  color: #fff;
+}
+.q-opts > .q-opt.q-opt.is-pending {
+  background: var(--c-accent-dim);
+  border-color: var(--c-accent);
+}
+.q-opts > .q-opt.q-opt.is-correct {
+  background: var(--c-card-solid);
+  border-color: var(--c-success);
+}
+.q-opts > .q-opt.q-opt.is-wrong {
+  background: var(--c-card-solid);
+  border-color: var(--c-danger-brd);
+  box-shadow: none;
+}
+.q-opts > .q-opt.q-opt.is-correct .q-opt-text,
+.q-opts > .q-opt.q-opt.is-wrong .q-opt-text {
+  color: var(--c-text);
+  font-weight: 500;
+}
+.q-opts > .q-opt.q-opt.is-faded .q-opt-text {
+  color: var(--c-sub);
+}
+.q-opt-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: calc(var(--share) * 100%);
+  background: var(--c-surface2);
+  transform-origin: left center;
+  animation: q-fill-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.q-opt.is-correct .q-opt-fill { background: var(--c-success-dim); }
+.q-opt.is-wrong .q-opt-fill { background: var(--c-danger-dim); }
+@keyframes q-fill-in {
+  from { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-opt-fill { animation: none; }
+}
+.q-opts > .q-opt.q-opt .q-opt-pct { font-size: 14px; }
+.q-opts > .q-opt.q-opt.is-faded .q-opt-pct { color: var(--c-sub); }
+
+/* Rule out: a drawn cross in a soft square, not a typed ✕ or a red pill;
+   ruled out, it becomes an undo arrow. The row keeps full opacity, struck
+   through behind a dashed outline, so it can still be read. */
+.q-opts > .q-opt .q-elim {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--c-muted);
+}
+.q-opts > .q-opt:hover .q-elim,
+.q-opts > .q-opt:focus-within .q-elim {
+  background: var(--c-surface2);
+  color: var(--c-text);
+}
+.q-opts > .q-opt .q-elim:hover {
+  background: var(--c-surface3);
+  color: var(--c-text);
+  border: 0;
+}
+.q-opts > .q-opt .q-elim.is-on {
+  background: transparent;
+  color: var(--c-sub);
+  border: 0;
+}
+.q-opts > .q-opt.q-opt.is-elim {
+  opacity: 1;
+  border-style: dashed;
+}
+.q-opts > .q-opt.q-opt.is-elim .q-opt-letter {
+  color: var(--c-muted-dim);
+}

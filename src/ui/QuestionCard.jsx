@@ -497,6 +497,9 @@ export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPre
               hidden={hidden}
               className={`q-opt is-${state} ${animClass}`.trim()}
             >
+              {/* After answering, the row fills from the left to the share of
+                  people who chose it (2026-12-11, "split fills"). */}
+              {pct != null && <span className="q-opt-fill" style={{ "--share": pct / 100 }} aria-hidden="true" />}
               <div className="q-opt-row">
                 <span className="q-opt-letter" aria-hidden="true">{"ABCDE"[i]}</span>
                 <Highlighter
@@ -509,7 +512,6 @@ export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPre
                   <span className="q-opt-end">
                     {pct != null && (
                       <span className="q-opt-share">
-                        <span className="q-opt-track" style={{ "--share": pct / 100 }} aria-hidden="true"><span /></span>
                         <span className="q-opt-pct" title={`${pct}% of ${peerSplit.total} people chose this`}>{pct}%</span>
                       </span>
                     )}
@@ -527,7 +529,15 @@ export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPre
                     aria-label={isElim ? "Restore option" : "Rule out option"}
                     aria-pressed={isElim}
                   >
-                    ✕
+                    {isElim ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9 7L5 11l4 4" /><path d="M5 11h9a5 5 0 0 1 0 10h-2" />
+                      </svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <path d="M7 7l10 10M17 7L7 17" />
+                      </svg>
+                    )}
                   </button>
                 )}
               </div>
