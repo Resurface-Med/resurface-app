@@ -136,33 +136,8 @@ export default function MocksView() {
             years.map(([year, papers]) => (
               <section key={year} className="mocks-year">
                 <h2 className="mocks-year__title">Year {year}</h2>
-                <ul className="mocks-list">
-                  {papers.map((p, i) => {
-                    return (
-                      <li key={p.id} className="mock-row" data-in="rise" style={{ "--i": i }}>
-                        <div className="mock-row__main">
-                          <span className="mock-row__title">
-                            {p.title}
-                            {!p.published && <span className="mock-row__draft">Draft, admins only</span>}
-                          </span>
-                          <span className="mock-row__meta">{p.questions} questions · {p.minutes} minutes</span>
-                        </div>
-                        <div className="mock-row__stat">
-                          {p.best != null ? <span className="mock-row__state">Best <b>{pct(p.best)}</b></span>
-                            : <span className="mock-row__state is-new">Not sat yet</span>}
-                          {p.cohort?.n > 0 && <span className="mock-row__cohort">Year average {pct(p.cohort.mean)} · {p.cohort.n} sat</span>}
-                        </div>
-                        <div className="mock-row__acts">
-                          {p.attempts > 0 && (
-                            <button type="button" className="gen-link" onClick={() => openReview(p)}>Review</button>
-                          )}
-                          <button type="button" className="mock-row__go btn-press" onClick={() => start(p)} disabled={!p.questions}>
-                            {p.attempts > 0 ? "Sit again" : "Start"}
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
+                <ul className="mocks-grid">
+                  {papers.map((p, i) => <MockCard key={p.id} p={p} i={i} onStart={() => start(p)} onResults={() => openReview(p)} />)}
                 </ul>
               </section>
             ))
@@ -180,6 +155,51 @@ export default function MocksView() {
       )}
       {result && review && <MockReview result={result} {...review} onClose={() => setReview(null)} />}
     </div>
+  );
+}
+
+/* A paper on the list (2026-12-14, from LeetCode's profile tiles): name
+   and length, your best in a small ring (dashed and empty until you've sat
+   it), then when you last sat it. Once sat, Results is as prominent as Sit
+   again (Rafil), and the ring opens it too. */
+function MockCard({ p, i, onStart, onResults }) {
+  const sat = p.attempts > 0 && p.best != null;
+  const r = 25.5, c = 2 * Math.PI * r;
+  const ring = (
+    <span className={`mock-card__ring${sat ? "" : " is-empty"}`}>
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <circle cx="28" cy="28" r={r} className="mock-card__track" />
+        {sat && p.best > 0 && <circle cx="28" cy="28" r={r} className="mock-card__fill" strokeDasharray={`${(c * p.best).toFixed(1)} ${c.toFixed(1)}`} />}
+      </svg>
+      <b>{sat ? pct(p.best) : "–"}</b>
+    </span>
+  );
+  const last = p.last_at ? new Date(p.last_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
+  return (
+    <li className="mock-card" data-in="rise" style={{ "--i": i }}>
+      <div className="mock-card__top">
+        <div className="mock-card__main">
+          <span className="mock-card__title">
+            {p.title}
+            {!p.published && <span className="mock-card__draft">Draft</span>}
+          </span>
+          <span className="mock-card__meta">{p.questions} questions · {p.minutes} min</span>
+          {sat && last && <span className="mock-card__when">Last sat {last}</span>}
+        </div>
+        {sat ? <button type="button" className="mock-card__ringbtn" onClick={onResults} aria-label={`Best ${pct(p.best)}. See results`}>{ring}</button> : ring}
+      </div>
+      {sat ? (
+        <div className="mock-card__foot is-split">
+          <button type="button" className="mock-card__btn is-primary btn-press" onClick={onResults}>Results</button>
+          <button type="button" className="mock-card__btn btn-press" onClick={onStart} disabled={!p.questions}>Sit again</button>
+        </div>
+      ) : (
+        <div className="mock-card__foot">
+          <span className="mock-card__when">Not sat yet</span>
+          <button type="button" className="mock-card__btn is-primary btn-press" onClick={onStart} disabled={!p.questions}>Start</button>
+        </div>
+      )}
+    </li>
   );
 }
 
