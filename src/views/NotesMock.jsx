@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Wave from "../ui/Wave";
-import { NOTES } from "./notesMockData";
+import { NOTES, searchNotes, looksLikeQuestion, answerFromNotes } from "./notesMockData";
 import { NOTE_FOLDERS } from "./notesMockFolders";
-import { buildForest, shelve } from "../lib/decks";
 import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
@@ -16,33 +15,25 @@ const qs = new URLSearchParams(location.search);
 const GUEST = qs.has("guest");
 const MARK = qs.get("mark") || "underline";
 
-/* [title, score or null] */
-const RENAL = [
-  { name: "Medicine", topics: [
-    ["Acute kidney injury", 0.67], ["Chronic kidney disease", 0.8], ["Dialysis", null], ["Kidney transplant", null],
-    ["Glomerulonephritis", 0.33], ["Nephrotic syndrome", 0.5], ["Renal tubular acidosis", null], ["Haemolytic uraemic syndrome", 1],
-    ["Rhabdomyolysis", 0.75], ["Hyperkalaemia", 0.4], ["Polycystic kidney disease", null],
-  ] },
-  { name: "Physiology", topics: [
-    ["The nephron and filtration", 0.9], ["Renin, angiotensin and aldosterone", 0.6], ["Acid–base balance", 0.25],
-    ["Concentrating the urine", null], ["Potassium handling", 0.5],
-  ] },
-  { name: "Pharmacology", topics: [
-    ["Loop and thiazide diuretics", 0.83], ["Drugs to stop in AKI", null], ["Dosing in renal impairment", 0.5],
-  ] },
-];
-const YEARS = [
-  { year: 1, name: "Year 1", topics: [
-    { name: "Principles", groups: [{ name: "Foundations", topics: [["Inflammation", null], ["Pharmacokinetics", null]] }] },
-  ] },
-  { year: 2, name: "Year 2", topics: [
-    { name: "Respiratory", groups: [{ name: "Airways", topics: [["Asthma", null]] }] },
-    { name: "Cardiology", groups: [{ name: "Medicine", topics: [["Heart failure", null]] }] },
-    { name: "Renal", mine: true, groups: RENAL },
-    { name: "Gastrointestinal", groups: [{ name: "Medicine", topics: [["Coeliac disease", null]] }] },
-    { name: "Neurology", groups: [{ name: "Medicine", topics: [["Stroke", null]] }] },
-  ] },
-];
+function lectureNames(node) {
+  if (!node.children?.length) return [node.name];
+  return node.children.flatMap(lectureNames);
+}
+
+const YEARS = [...NOTE_FOLDERS]
+  .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))
+  .map(y => ({
+    year: Number(y.name.replace(/\D/g, "")),
+    name: y.name,
+    topics: (y.children || []).map(b => ({
+      name: b.name,
+      mine: b.name === "Renal",
+      groups: (b.children || []).map(g => ({
+        name: g.name,
+        topics: lectureNames(g).map(t => [t, null]),
+      })),
+    })),
+  }));
 const ORDER = YEARS.flatMap(y => y.topics.flatMap(b => (b.groups || []).flatMap(g => g.topics.map(([t]) => t))));
 
 const Tick = ({ on }) => (
@@ -50,111 +41,129 @@ const Tick = ({ on }) => (
     <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
   </span>
 );
-function withDepth(nodes, depth = 0) {
-  return nodes.map(n => ({ ...n, depth, children: withDepth(n.children || [], depth + 1) }));
+const Go = () => <svg className="nm-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
+const Chev = ({ open }) => <svg className={`nm-chev${open ? " is-open" : ""}`} viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
+const words = q => q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+function snippet(line, q) {
+  if (line.length <= 190) return line;
+  const w = words(q)[0] || "";
+  const i = Math.max(0, line.toLowerCase().indexOf(w));
+  const start = Math.max(0, i - 70);
+  return `${start ? "…" : ""}${line.slice(start, start + 190)}${start + 190 < line.length ? "…" : ""}`;
+}
+function Hi({ text, q }) {
+  const ws = words(q);
+  if (!ws.length) return text;
+  const re = new RegExp(`(${ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "ig");
+  return text.split(re).map((part, i) => i % 2 ? <b key={i} className="nm-hit">{part}</b> : part);
 }
 
-function fallbackFolders(studyYear) {
-  const years = withDepth(NOTE_FOLDERS);
-  if (!studyYear) return years;
-  const i = years.findIndex(n => n.name === `Year ${studyYear}`);
-  if (i > 0) years.unshift(years.splice(i, 1)[0]);
-  return years;
-}
-
-function liveFolders(decks, featuredDecks) {
-  const list = [...shelve(decks ?? [], featuredDecks ?? []), ...(featuredDecks ?? [])];
-  if (!list.length) return null;
-  const forest = buildForest({ questions: [], decks: list, pStats: {}, eligible: new Set() });
-  return { own: withDepth(forest.filter(n => !n.featured)), ready: withDepth(forest.filter(n => n.featured)) };
-}
-
-function pruneFolders(nodes, q) {
-  return nodes.flatMap(n => {
-    if (n.name.toLowerCase().includes(q)) return [n];
-    const kids = pruneFolders(n.children || [], q);
-    return kids.length ? [{ ...n, children: kids }] : [];
-  });
-}
-
-function FolderChevron({ open }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" style={{ display: "block", transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.15s ease" }}>
-      <path d="M6.5 3.5L12 9l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function FolderRows({ nodes, open, toggle, searching }) {
-  return nodes.map(n => {
-    const kids = n.children || [];
-    const isOpen = searching || open.has(n.id);
-    const depth = n.depth ?? 0;
-    return (
-      <div key={n.id} className={`tree-node${depth === 0 ? " topic-block" : " is-nested"}`}>
-        <div
-          className={["topic-row", depth <= 1 ? "topic-row-roomy" : "is-child", depth === 0 ? "is-block" : ""].filter(Boolean).join(" ")}
-          style={{ paddingLeft: 14 + depth * 26, "--depth": depth }}
-        >
-          <span className="topic-twist">
-            {kids.length > 0 && (
-              <button type="button" className={`topic-expand${isOpen ? " is-open" : ""}`} aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} ${n.name}`} onClick={() => toggle(n.id)}>
-                <FolderChevron open={isOpen} />
-              </button>
-            )}
-          </span>
-          <button type="button" className="topic-hit" onClick={() => kids.length ? toggle(n.id) : null}>
-            <span className={`topic-name${depth === 0 ? " is-block" : depth >= 2 ? " is-child" : ""}`}>
-              {n.name}
-              {n.byline && <span className="topic-by">by {n.byline}</span>}
-              {n.yours && <span className="topic-by">Yours</span>}
-            </span>
-          </button>
-        </div>
-        {isOpen && kids.length > 0 && (
-          <div className="tree-kids">
-            <FolderRows nodes={kids} open={open} toggle={toggle} searching={searching} />
-          </div>
-        )}
-      </div>
-    );
-  });
-}
-
-function Library({ studyYear, decks, featuredDecks }) {
+function Library({ onOpen, done, studyYear }) {
   const [q, setQ] = useState(() => qs.get("q") || "");
-  const [open, setOpen] = useState(() => new Set());
-  const toggle = id => setOpen(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const live = liveFolders(decks, featuredDecks);
-  const ready = live ? live.ready : fallbackFolders(studyYear);
-  const own = live?.own ?? [];
-  const query = q.trim().toLowerCase();
-  const ownShown = query ? pruneFolders(own, query) : own;
-  const readyShown = query ? pruneFolders(ready, query) : ready;
+  const [open, setOpen] = useState(null);
+  const mine = YEARS.some(y => y.year === studyYear) ? studyYear : 2;
+  const first = YEARS.find(y => y.year === mine)?.topics[0]?.name;
+  const shown = open ?? new Set([`Year ${mine}`, `${mine}:${first}`]);
+  const toggle = n => setOpen(() => { const s = new Set(shown); if (s.has(n)) s.delete(n); else s.add(n); return s; });
   return (
     <>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <h1 className="nm-title">Notes</h1>
         <label className="nm-search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
-          <input placeholder="Search folders" value={q} onChange={e => setQ(e.target.value)} />
+          <input placeholder="Search a topic, a phrase, or ask a question" value={q} onChange={e => setQ(e.target.value)} />
         </label>
       </div>
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 56 }}>
-          <div className="nm-folders">
-            {ownShown.length > 0 && <>
-              <h3 className="deck-section-h">Your decks</h3>
-              <FolderRows nodes={ownShown} open={open} toggle={toggle} searching={!!query} />
-            </>}
-            {readyShown.length > 0 && <>
-              {own.length > 0 && <div className="feat-tree"><h3 className="deck-section-h">Ready-made decks</h3></div>}
-              {own.length === 0 && <h3 className="deck-section-h">Ready-made decks</h3>}
-              <FolderRows nodes={readyShown} open={open} toggle={toggle} searching={!!query} />
-            </>}
-            {query && !ownShown.length && !readyShown.length && <p className="nm-results__none">No folder matches that.</p>}
-          </div>
+          {q.trim() ? (() => {
+            const asked = looksLikeQuestion(q.trim());
+            const answered = asked ? answerFromNotes(q.trim()) : null;
+            const found = asked && answered.lines.length ? { lines: answered.lines, topics: [] } : searchNotes(q.trim());
+            return (
+            <section className="nm-results">
+              {asked && answered.answer && (
+                <div className="nm-answer">
+                  <h2 className="nm-h2">Answer from the notes</h2>
+                  <p>{answered.answer}</p>
+                </div>
+              )}
+              <h2 className="nm-h2">{asked ? "Lines that answer this" : `Lines that mention "${q.trim()}"`}</h2>
+              {found.lines.length ? <ul>
+                {found.lines.map(([t, sec, line], i) => (
+                  <li key={i}>
+                    <button type="button" onClick={() => onOpen(t, line)}>
+                      <span className="nm-results__line"><Hi text={snippet(line, q.trim())} q={q.trim()} /></span>
+                      <span className="nm-results__where">{t}, {sec}</span>
+                      <Go />
+                    </button>
+                  </li>
+                ))}
+              </ul> : <p className="nm-results__none">{asked ? "The notes do not answer that." : "No line matches that."}</p>}
+              {!!found.topics.length && <>
+              <h2 className="nm-h2 nm-results__h2">Topics</h2>
+              <ul>
+                {found.topics.map(([t, block, group]) => (
+                  <li key={t}><button type="button" onClick={() => onOpen(t)}><span className="nm-results__line"><Hi text={t} q={q.trim()} /></span><span className="nm-results__where">{block}, {group}</span><Go /></button></li>
+                ))}
+              </ul>
+              </>}
+            </section>
+            );
+          })() : <>
+          {YEARS.map(y => {
+            const yearOpen = shown.has(y.name);
+            return (
+              <section key={y.name} className={`nm-year${yearOpen ? " is-open" : ""}`}>
+                <button type="button" className="nm-year__btn" aria-expanded={yearOpen} onClick={() => toggle(y.name)}>
+                  <Chev open={yearOpen} />
+                  <span className="nm-year__name">{y.name}</span>
+                  {!GUEST && y.year === studyYear && <span className="nm-block__mine">Your year</span>}
+                </button>
+                <div className="nm-fold" aria-hidden={!yearOpen}>
+                  <div className="nm-year__topics">
+                    {y.topics.map(b => {
+                      const key = `${y.year}:${b.name}`;
+                      const isOpen = yearOpen && shown.has(key) && !!b.groups;
+                      return (
+                        <section key={key} className={`nm-block${isOpen ? " is-open" : ""}`}>
+                          <button type="button" className="nm-block__btn" aria-expanded={isOpen} tabIndex={yearOpen ? 0 : -1} onClick={() => b.groups ? toggle(key) : null}>
+                            <Chev open={isOpen} />
+                            <span className="nm-block__name">{b.name}</span>
+                            {b.mine && !GUEST && <span className="nm-block__mine">Your block</span>}
+                          </button>
+                          {b.groups && (
+                            <div className="nm-fold" aria-hidden={!isOpen}>
+                              <div className="nm-groups">
+                                {b.groups.map(g => (
+                                  <div key={g.name} className="nm-group">
+                                    <h3 className="nm-group__name">{g.name}</h3>
+                                    <ul className="nm-topics">
+                                      {g.topics.map(([t], i) => (
+                                        <li key={`${g.name}:${t}:${i}`} style={{ "--i": i }}>
+                                          <button type="button" className="nm-topic" tabIndex={isOpen ? 0 : -1} onClick={() => NOTES[t] ? onOpen(t) : null}>
+                                            {!GUEST && <Tick on={done.has(t)} />}
+                                            <span>{t}</span>
+                                            <Go />
+                                          </button>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+          </>}
         </div>
       </div>
     </>
@@ -763,7 +772,7 @@ function Results({ onOpen }) {
   );
 }
 
-export default function NotesMock({ studyYear, decks, featuredDecks }) {
+export default function NotesMock({ studyYear }) {
   const view = qs.get("view");
   const [topic, setTopic] = useState(() => qs.get("topic"));
   const [done, setDone] = useState(() => new Set(["Chronic kidney disease", "Haemolytic uraemic syndrome", "The nephron and filtration", "Loop and thiazide diuretics"]));
@@ -778,7 +787,7 @@ export default function NotesMock({ studyYear, decks, featuredDecks }) {
       {topic ? <Topic onBack={() => setTopic(null)} onOpen={open} done={done} onToggleDone={toggleDone} name={topic} land={land} />
         : screen === "wrong" ? <WrongAnswer onRead={() => { history.replaceState(null, "", "?topic=aki&from=q2"); setTopic("aki"); setScreen(null); }} />
         : screen === "results" ? <Results onOpen={open} />
-        : <Library studyYear={studyYear} decks={decks} featuredDecks={featuredDecks} />}
+        : <Library onOpen={open} done={done} studyYear={studyYear} />}
       </div>
     </div>
   );
@@ -802,8 +811,6 @@ const CSS = `
 .nm-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: #0f1b3d; }
 .nm-h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--c-sub); }
 
-.nm-folders { max-width: 1040px; }
-.nm-folders .topic-hit { cursor: pointer; }
 .nm-year { border-top: 1px solid var(--c-border); }
 .nm-year.is-open > .nm-fold { grid-template-rows: 1fr; }
 .nm-year__btn { display: flex; align-items: center; gap: 14px; width: calc(100% + 24px); margin: 0 -12px; padding: 22px 12px; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
