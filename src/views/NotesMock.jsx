@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Wave from "../ui/Wave";
 
 /* Throwaway mockup of a Notes library, calm pass (not for committing). Fake content. */
@@ -181,7 +182,7 @@ function useCurrent() {
       for (const [k] of SECTIONS) {
         const el = document.getElementById(k);
         const head = el?.querySelector("h2") || el;
-        if (head && head.getBoundingClientRect().top <= 96) id = k;
+        if (head && head.getBoundingClientRect().top <= 116) id = k;
       }
       const root = document.scrollingElement || document.documentElement;
       if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) id = SECTIONS.at(-1)[0];
@@ -206,20 +207,38 @@ function Topic({ onBack, done, onToggleDone, name }) {
   const go = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const from = qs.get("from");
   const topicName = !name || name === "aki" ? "Acute kidney injury" : name;
+  const titleRef = useRef(null);
+  const [bar, setBar] = useState(false);
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setBar(!entry.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     if (!from) return;
     const t = setTimeout(() => document.querySelector(".nm-miss")?.scrollIntoView({ block: "center" }), 400);
     return () => clearTimeout(t);
   }, [from]);
   return (
-    <>
+    <div className={`nm-page${bar ? " is-bar" : ""}`}>
+      {createPortal(
+        <div className={`nm-bar${bar ? " is-on" : ""}`} aria-hidden={!bar}>
+          <div className="nm-bar__pill">
+            <span className="nm-bar__title">Acute kidney injury</span>
+            <button type="button" className="nm-bar__cta btn-press" tabIndex={bar ? 0 : -1}>Test yourself</button>
+          </div>
+        </div>,
+        document.body
+      )}
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(20px, 3vh, 30px)" }}>
         <div className="nm-head">
           <nav className="nm-crumbs">
             <button type="button" onClick={onBack}>Notes</button><span>/</span>
             <button type="button" onClick={onBack}>Renal</button>
           </nav>
-          <h1 className="nm-title nm-title--topic">Acute kidney injury</h1>
+          <h1 ref={titleRef} className="nm-title nm-title--topic">Acute kidney injury</h1>
           <div className="nm-actions">
             <button type="button" className="nm-test btn-press">Test yourself</button>
           </div>
@@ -352,7 +371,7 @@ function Topic({ onBack, done, onToggleDone, name }) {
           </article>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -512,14 +531,24 @@ const CSS = `
 .nm-frame { display: grid; grid-template-columns: 280px minmax(0, 760px); gap: 56px; justify-content: start; align-items: start; }
 .nm-frame > .nm-note { grid-column: 2; }
 @media (max-width: 1240px) { .nm-frame { grid-template-columns: minmax(0, 760px); } .nm-frame > .nm-note { grid-column: 1; } .nm-toc { display: none !important; } }
-.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; padding-top: 4px; margin-left: -8px; }
+.nm-page { display: flex; flex-direction: column; flex: 1; }
+.nm-bar { position: fixed; z-index: 80; top: 12px; left: 276px; right: 24px; display: flex; justify-content: center; pointer-events: none; }
+.nm-bar__pill { pointer-events: none; display: flex; align-items: center; gap: 18px; width: min(100%, 920px); padding: 8px 8px 8px 22px; background: var(--c-card-solid); border: 1px solid rgba(15, 27, 61, 0.08); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(15, 27, 61, 0.05), 0 10px 30px rgba(15, 30, 90, 0.16);  opacity: 0; transform: translateY(-22px) scale(.97); transition: opacity .22s ease, transform .28s cubic-bezier(.22, 1, .36, 1); }
+.nm-bar.is-on .nm-bar__pill { pointer-events: auto; opacity: 1; transform: none; transition: opacity .28s ease, transform .55s cubic-bezier(.34, 1.32, .5, 1); }
+.nm-bar__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 600; letter-spacing: -.02em; color: var(--c-text); }
+.nm-bar__cta { flex: none; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--c-accent); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: filter .16s ease, transform .16s ease; }
+@media (hover: hover) { .nm-bar__cta:hover { filter: brightness(1.06); transform: translateY(-1px); } }
+.nm-bar__cta:active { transform: scale(.98); }
+.nm-page.is-bar .nm-toc { top: 84px; }
+.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; padding-top: 4px; margin-left: -8px; transition: top .28s ease; }
 .nm-toc__h { margin-bottom: 14px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--c-text); }
 .nm-toc a { padding: 11px 0 11px 16px; border-left: 2.5px solid var(--c-border); font-size: 18.5px; line-height: 1.4; color: var(--c-sub); text-decoration: none; transition: color .18s ease, border-color .18s ease; }
 .nm-toc a.is-on { border-left-color: var(--c-accent); color: var(--c-text); font-weight: 600; }
 @media (hover: hover) { .nm-toc a:hover { color: var(--c-text); border-left-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-border)); } }
 .nm-chips { display: none; }
 @media (max-width: 1240px) {
-  .nm-chips { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px clamp(20px, 3vw, 40px); overflow-x: auto; scrollbar-width: none; background: var(--c-card-solid); border-bottom: 1px solid var(--c-border); }
+  .nm-chips { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px clamp(20px, 3vw, 40px); overflow-x: auto; scrollbar-width: none; background: var(--c-card-solid); border-bottom: 1px solid var(--c-border); transition: top .28s ease; }
+  .nm-page.is-bar .nm-chips { top: 84px; }
   .nm-chips a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--c-surface2); font-size: 14.5px; color: var(--c-text); text-decoration: none; transition: background .18s ease, color .18s ease; }
   .nm-chips a.is-on { background: var(--c-text); color: var(--c-card-solid); }
 }
@@ -534,13 +563,13 @@ const CSS = `
 .nm-score { font-size: 15px; color: rgba(255,255,255,.85); }
 
 .nm-note { width: 100%; max-width: 760px; margin: 0; color: var(--c-text); font-size: 18px; line-height: 1.72; }
-.nm-note h2 { margin: 42px 0 10px; font-size: 24px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; scroll-margin-top: 72px; }
+.nm-note h2 { margin: 42px 0 10px; font-size: 24px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; scroll-margin-top: 104px; }
 .nm-note p { margin: 0 0 12px; }
 .nm-note ul { margin: 0 0 12px; padding-left: 22px; }
 .nm-note li { margin: 6px 0; }
 .nm-note li::marker { color: var(--c-muted); }
 .nm-key { padding: 18px 24px 10px; border-radius: 18px; background: var(--c-surface2); }
-.nm-key { scroll-margin-top: 72px; }
+.nm-key { scroll-margin-top: 104px; }
 .nm-key h2 { margin: 0 0 6px; font-size: 18px; }
 .nm-key ul { margin: 0 0 8px; }
 .nm-causes { margin: 0; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px 22px; }
@@ -624,5 +653,12 @@ const CSS = `
 .nm-read__n { font-size: 14.5px; font-weight: 500; color: var(--c-danger); white-space: nowrap; }
 .nm-read .nm-end__btn { margin-top: 4px; }
 @media (max-width: 700px) { .nm-read button:not(.nm-end__btn) { grid-template-columns: 1fr auto; } .nm-read__lines { grid-column: 1 / -1; } }
-@media (prefers-reduced-motion: reduce) { .nm-enter, .nm-topics li, .nm-qa__opt, .nm-qa__why { animation: none; } .nm-fold, .nm-go, .nm-chev, .nm-topic, .nm-link { transition: none; } }
+@media (max-width: 900px) {
+  .nm-bar { left: 12px; right: 12px; top: calc(var(--safe-t, 0px) + 66px); }
+  .nm-bar__pill { gap: 10px; padding: 6px 6px 6px 16px; }
+  .nm-bar__title { font-size: 15px; }
+  .nm-bar__cta { padding: 9px 14px; font-size: 14px; }
+  .nm-page.is-bar .nm-chips { top: 124px; }
+}
+@media (prefers-reduced-motion: reduce) { .nm-enter, .nm-topics li, .nm-qa__opt, .nm-qa__why { animation: none; } .nm-fold, .nm-go, .nm-chev, .nm-topic, .nm-link, .nm-bar__pill, .nm-toc, .nm-chips { transition: none; } }
 `;
