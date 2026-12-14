@@ -17,7 +17,9 @@ import { confirm } from "../ui/Confirm";
  * A paper is sat like the exam: one question at a time, nothing marked
  * until it's handed in, a countdown you can hide (the real exam shows none,
  * the invigilator calls the time), flags, and a list to jump around in.
- * Progress is kept on this device, so closing the tab doesn't lose it.
+ * It can't be paused or resumed (Rafil, 2026-12-14): the clock is real
+ * time, leaving hands it in, and a paper left open when the tab closed is
+ * handed in as it was the next time Mocks opens.
  * Marking happens in the database (mock_submit, 0131): the answers aren't
  * sent until the paper is handed in. Then a score, how the year did, and a
  * review of every question with its explanation.
@@ -57,20 +59,48 @@ function toQ(p, i) {
 export default function MocksView() {
   const [list, setList] = useState(null);
   const [error, setError] = useState("");
-  const [sitting, setSitting] = useState(null);    // { paper, saved }
-  const [result, setResult] = useState(null);      // { paper, data, picks, seconds }
-  const [review, setReview] = useState(null);      // { paper, data, picks, at }
+  const [sitting, setSitting] = useState(null);    // { paper, startedAt }
+  const [result, setResult] = useState(null);      // { paper, data, picks, seconds, note }
+  const [report, setReport] = useState(false);     // the in-depth review is open
+  const [review, setReview] = useState(null);      // { at } — one question in full
 
   const load = useCallback(() => {
     rpc("mock_list").then(d => { setList(d ?? []); setError(""); }, e => setError(e.message || "Couldn't load the mocks."));
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  /* A paper still open from last time (the tab closed mid-way) is handed
+     in as it was, not resumed. */
+  const handling = useRef(false);
+  useEffect(() => {
+    if (!list || handling.current) return;
+    const left = list.find(p => readSaved(p.id));
+    if (!left) return;
+    handling.current = true;
+    const saved = readSaved(left.id);
+    const limit = left.minutes * 60_000;
+    const secs = Math.round(Math.min(limit, Math.max(0, Date.now() - (saved.startedAt ?? Date.now()))) / 1000);
+    rpc("mock_submit", { pid: left.id, picks: saved.picks, secs })
+      .then(data => {
+        writeSaved(left.id, null);
+        setResult({ paper: left, data, picks: saved.picks, seconds: secs, note: "You left this paper part-way through, so it was handed in as it was." });
+        load();
+      }, e => setError(e.message))
+      .finally(() => { handling.current = false; });
+  }, [list, load]);
+
   async function start(p) {
+    const go = await confirm({
+      title: `Start ${p.title}?`,
+      body: `${p.questions} questions in ${p.minutes} minutes. Like the real exam, the clock can't be paused and you can't come back to it later: leaving hands it in.`,
+      action: "Start",
+      cancel: "Not now",
+    });
+    if (!go) return;
     try {
       const paper = await rpc("mock_paper", { pid: p.id });
       if (!paper) throw new Error("That paper isn't available.");
-      setSitting({ paper, saved: readSaved(p.id) });
+      setSitting({ paper, startedAt: Date.now() });
     } catch (e) { setError(e.message); }
   }
 
@@ -79,6 +109,7 @@ export default function MocksView() {
       const d = await rpc("mock_review", { pid: p.id });
       if (!d) return;
       setResult({ paper: p, data: { ...d, cohort: null }, picks: d.answers, seconds: d.seconds });
+      setReport(true);
     } catch (e) { setError(e.message); }
   }
 
@@ -109,7 +140,6 @@ export default function MocksView() {
                 <h2 className="mocks-year__title">Year {year}</h2>
                 <ul className="mocks-list">
                   {papers.map((p, i) => {
-                    const saved = readSaved(p.id);
                     return (
                       <li key={p.id} className="mock-row" data-in="rise" style={{ "--i": i }}>
                         <div className="mock-row__main">
@@ -120,17 +150,16 @@ export default function MocksView() {
                           <span className="mock-row__meta">{p.questions} questions · {p.minutes} minutes</span>
                         </div>
                         <div className="mock-row__stat">
-                          {saved ? <span className="mock-row__state">In progress</span>
-                            : p.best != null ? <span className="mock-row__state">Best <b>{pct(p.best)}</b></span>
+                          {p.best != null ? <span className="mock-row__state">Best <b>{pct(p.best)}</b></span>
                             : <span className="mock-row__state is-new">Not sat yet</span>}
                           {p.cohort?.n > 0 && <span className="mock-row__cohort">Year average {pct(p.cohort.mean)} · {p.cohort.n} sat</span>}
                         </div>
                         <div className="mock-row__acts">
-                          {p.attempts > 0 && !saved && (
+                          {p.attempts > 0 && (
                             <button type="button" className="gen-link" onClick={() => openReview(p)}>Review</button>
                           )}
                           <button type="button" className="mock-row__go btn-press" onClick={() => start(p)} disabled={!p.questions}>
-                            {saved ? "Resume" : p.attempts > 0 ? "Sit again" : "Start"}
+                            {p.attempts > 0 ? "Sit again" : "Start"}
                           </button>
                         </div>
                       </li>
@@ -144,48 +173,55 @@ export default function MocksView() {
       </div>
 
       {sitting && (
-        <MockExam paper={sitting.paper} saved={sitting.saved}
-          onExit={() => { setSitting(null); load(); }}
+        <MockExam paper={sitting.paper} startedAt={sitting.startedAt}
           onSubmitted={(data, picks, seconds) => { setSitting(null); setResult({ paper: sitting.paper, data, picks, seconds }); load(); }} />
       )}
-      {result && !review && (
-        <MockResult result={result} onReview={at => setReview({ ...result, at })} onClose={() => setResult(null)} />
+      {result && !report && (
+        <MockResult result={result} onReport={() => setReport(true)} onClose={() => setResult(null)} />
       )}
-      {review && <MockReview review={review} onClose={() => setReview(null)} />}
+      {result && report && !review && (
+        <MockReport result={result} onOpen={at => setReview({ at })} onClose={() => { setReport(false); setResult(null); }} />
+      )}
+      {result && review && <MockReview review={{ ...result, at: review.at }} onClose={() => setReview(null)} />}
     </div>
   );
 }
 
 /* ── Sitting a paper ─────────────────────────────────────────────── */
 
-function MockExam({ paper, saved, onExit, onSubmitted }) {
+function MockExam({ paper, startedAt, onSubmitted }) {
   const qs = paper.questions;
   const n = qs.length;
   const limitMs = paper.minutes * 60_000;
-  const [picks, setPicks] = useState(() => saved?.picks ?? Array(n).fill(null));
-  const [flags, setFlags] = useState(() => new Set(saved?.flags ?? []));
-  const [idx, setIdx] = useState(() => Math.min(saved?.idx ?? 0, n - 1));
-  /* The clock runs on time actually spent in the paper, so closing the tab
-     pauses it; it's stored as elapsed ms, not a start time. */
-  const [elapsed, setElapsed] = useState(() => saved?.elapsed ?? 0);
+  const [picks, setPicks] = useState(() => Array(n).fill(null));
+  const [flags, setFlags] = useState(() => new Set());
+  const [idx, setIdx] = useState(0);
+  /* Real time from the start, like an exam room: it keeps running if the
+     tab is hidden. */
+  const [now, setNow] = useState(() => Date.now());
+  const elapsed = now - startedAt;
   const [showClock, setShowClock] = useState(true);
   const [railOpen, setRailOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const sent = useRef(false);
 
   useEffect(() => {
-    let last = Date.now();
-    const t = setInterval(() => {
-      const now = Date.now();
-      if (!document.hidden) setElapsed(e => e + (now - last));
-      last = now;
-    }, 500);
+    const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, []);
 
+  /* Kept on the device only so a paper left open when the tab closed can be
+     handed in as it was next time, never to resume it. */
   useEffect(() => {
-    if (!sent.current) writeSaved(paper.id, { picks, flags: [...flags], idx, elapsed });
-  }, [paper.id, picks, flags, idx, elapsed]);
+    if (!sent.current) writeSaved(paper.id, { picks, startedAt });
+  }, [paper.id, picks, startedAt]);
+
+  /* Closing or reloading the tab asks first. */
+  useEffect(() => {
+    const warn = e => { if (!sent.current) { e.preventDefault(); e.returnValue = ""; } };
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, []);
 
   const submit = useCallback(async () => {
     if (sent.current) return;
@@ -207,6 +243,16 @@ function MockExam({ paper, saved, onExit, onSubmitted }) {
   useEffect(() => { if (left <= 0) submit(); }, [left, submit]);
 
   const answered = picks.filter(p => p !== null).length;
+  async function leave() {
+    const blank = n - answered;
+    const ok = await confirm({
+      title: "Leave and hand in?",
+      body: `Mocks can't be paused or picked up later, just like the real exam, so leaving hands in your paper as it is${blank ? `, with ${blank} question${blank === 1 ? "" : "s"} unanswered` : ""}.`,
+      action: "Hand in and leave",
+      cancel: "Keep going",
+    });
+    if (ok) submit();
+  }
   async function finish() {
     const blank = n - answered;
     const flagged = flags.size;
@@ -246,7 +292,7 @@ function MockExam({ paper, saved, onExit, onSubmitted }) {
   return (
     <div className={`quiz-shell mock-shell${railOpen ? " is-rail" : ""}`} role="dialog" aria-modal="true" aria-label={paper.title}>
       <header className="quiz-shell__header">
-        <button type="button" className="quiz-shell__close btn-press" onClick={onExit} aria-label="Leave the paper (your answers are kept)" title="Leave (your answers are kept)">
+        <button type="button" className="quiz-shell__close btn-press" onClick={leave} aria-label="Leave and hand in" title="Leave and hand in">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -342,7 +388,7 @@ function MockExam({ paper, saved, onExit, onSubmitted }) {
 
 /* ── The score ───────────────────────────────────────────────────── */
 
-function MockResult({ result, onReview, onClose }) {
+function MockResult({ result, onReport, onClose }) {
   const { paper, data, picks, seconds } = result;
   const total = data.total || 1;
   const score = data.correct / total;
@@ -351,6 +397,7 @@ function MockResult({ result, onReview, onClose }) {
   return (
     <div className="mock-result" role="dialog" aria-modal="true" aria-label={`${paper.title} result`}>
       <div className="mock-result__card anim-scale-in">
+        {result.note && <p className="mock-result__note">{result.note}</p>}
         <p className="mock-result__paper">{paper.title}</p>
         <p className="mock-result__score">{pct(score)}</p>
         <p className="mock-result__line">{data.correct} of {data.total} right{blank ? ` · ${blank} left blank` : ""}{seconds ? ` · ${clock(seconds * 1000)} taken` : ""}</p>
@@ -360,9 +407,112 @@ function MockResult({ result, onReview, onClose }) {
           </p>
         )}
         <div className="mock-result__acts">
-          <button type="button" className="quiz-shell__foot-btn quiz-shell__foot-btn--primary btn-press" onClick={() => onReview(0)}>Review answers</button>
+          <button type="button" className="quiz-shell__foot-btn quiz-shell__foot-btn--primary btn-press" onClick={onReport}>Go through it</button>
           <button type="button" className="np__skip" onClick={onClose}>Back to mocks</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── The in-depth review ─────────────────────────────────────────────
+   Straight after the score (Rafil, 2026-12-14): how each topic went,
+   weakest first, then every question you got wrong or left, each saying
+   what you picked, why that's wrong, what the answer is and why. Any one
+   opens in full, with its topic note, from here. */
+
+function MockReport({ result, onOpen, onClose }) {
+  const qs = result.data.questions;
+  const picks = result.picks;
+  const items = useMemo(() => qs.map((q, i) => {
+    const pick = picks?.[i] ?? null;
+    return {
+      i, q, pick,
+      state: pick === null ? "blank" : pick === q.ans ? "right" : "wrong",
+      section: q.section || q.topic?.title || "Other",
+    };
+  }), [qs, picks]);
+  const counts = { wrong: 0, blank: 0, right: 0 };
+  items.forEach(it => { counts[it.state] += 1; });
+  const [show, setShow] = useState(counts.wrong ? "wrong" : counts.blank ? "blank" : "all");
+  const sections = useMemo(() => {
+    const by = new Map();
+    items.forEach(it => {
+      const s = by.get(it.section) ?? { name: it.section, right: 0, total: 0 };
+      s.total += 1; if (it.state === "right") s.right += 1;
+      by.set(it.section, s);
+    });
+    return [...by.values()].sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total);
+  }, [items]);
+  const shown = show === "all" ? items : items.filter(it => it.state === show);
+  const total = result.data.total || items.length || 1;
+
+  return (
+    <div className="mock-report" role="dialog" aria-modal="true" aria-label={`${result.paper.title}: going through it`}>
+      <div className="mock-report__top">
+        <div className="mock-report__bar">
+          <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Back to mocks">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+          <span className="mock-report__paper">{result.paper.title}</span>
+        </div>
+        <p className="mock-report__score"><b>{pct(result.data.correct / total)}</b> {result.data.correct} of {total} right</p>
+      </div>
+      <Wave from="var(--c-bg)" to="var(--c-card-solid)" height="clamp(16px, min(3.2vw, 4.2vh), 46px)" />
+      <div className="mock-report__body">
+        <section className="mock-report__sec">
+          <h2 className="mock-report__h">By topic</h2>
+          <ul className="mock-topics">
+            {sections.map(s => (
+              <li key={s.name} className="mock-topic">
+                <span className="mock-topic__name">{s.name}</span>
+                <span className="mock-topic__track" aria-hidden="true"><span style={{ width: `${(s.right / s.total) * 100}%` }} /></span>
+                <span className="mock-topic__n">{s.right}/{s.total}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mock-report__sec">
+          <div className="ax-filters" role="tablist" aria-label="Show">
+            {[["wrong", `Wrong · ${counts.wrong}`], ["blank", `Not answered · ${counts.blank}`], ["right", `Right · ${counts.right}`], ["all", "All"]]
+              .filter(([k]) => k === "all" || counts[k] > 0)
+              .map(([k, label]) => (
+                <button key={k} type="button" role="tab" aria-selected={show === k}
+                  className={`ax-filter${show === k ? " is-on" : ""}`} onClick={() => setShow(k)}>{label}</button>
+              ))}
+          </div>
+          <ol className="mock-items">
+            {shown.map(it => {
+              const { q, pick } = it;
+              const why = pick !== null && pick !== q.ans ? q.optExp?.[pick] : null;
+              return (
+                <li key={it.i} className={`mock-item is-${it.state}`}>
+                  <p className="mock-item__head">Question {it.i + 1} · {it.section}</p>
+                  <p className="mock-item__stem">{q.q}</p>
+                  {it.state === "wrong" && (
+                    <div className="mock-item__line is-bad">
+                      <span className="mock-item__tag">You picked {LETTERS[pick]}</span>
+                      <span className="mock-item__opt">{q.opts[pick]}</span>
+                      {why && <span className="mock-item__why">{why}</span>}
+                    </div>
+                  )}
+                  {it.state === "blank" && (
+                    <div className="mock-item__line is-blank"><span className="mock-item__tag">Not answered</span></div>
+                  )}
+                  <div className="mock-item__line is-ok">
+                    <span className="mock-item__tag">{it.state === "right" ? `You picked ${LETTERS[q.ans]}, the answer` : `Answer ${LETTERS[q.ans]}`}</span>
+                    <span className="mock-item__opt">{q.opts[q.ans]}</span>
+                    {q.exp && <span className="mock-item__why">{q.exp}</span>}
+                  </div>
+                  <button type="button" className="gen-link mock-item__open" onClick={() => onOpen(it.i)}>Open the full question</button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       </div>
     </div>
   );

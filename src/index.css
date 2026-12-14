@@ -13095,3 +13095,53 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mock-result__acts .quiz-shell__foot-btn--primary { margin-left: 0; }
 .mock-shell .quiz-rail__head { flex-wrap: wrap; row-gap: 2px; }
 .mock-shell .mock-rail__count { flex-basis: 100%; }
+
+/* The in-depth review after a mock (MockReport). */
+.mock-result__note { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--c-surface2); font-size: 13.5px; line-height: 1.45; color: var(--c-sub); }
+.mock-report {
+  position: fixed; inset: 0; z-index: 55;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  background: var(--c-card-solid);
+}
+.mock-report__top {
+  background: var(--c-bg); color: #fff;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) max(clamp(16px, 3vw, 28px), calc((100% - 860px) / 2)) 4px;
+}
+.mock-report__bar { display: flex; align-items: center; gap: 14px; }
+.mock-report__paper { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.mock-report__score { margin: 14px 0 0; font-size: 16px; color: rgba(255, 255, 255, 0.85); }
+.mock-report__score b { display: block; font-size: clamp(40px, 6vw, 56px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: #fff; }
+.mock-report__body {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 3vw, 28px) calc(env(safe-area-inset-bottom, 0px) + 48px);
+  box-sizing: border-box;
+}
+.mock-report__sec + .mock-report__sec { margin-top: 30px; }
+.mock-report__h { margin: 0 0 12px; font-size: 18px; font-weight: 600; color: var(--c-text); }
+.mock-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mock-topic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 34%) 44px; align-items: center; gap: 14px; font-size: 14.5px; }
+.mock-topic__name { color: var(--c-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mock-topic__track { height: 8px; border-radius: 4px; background: var(--c-surface2); overflow: hidden; }
+.mock-topic__track > span { display: block; height: 100%; border-radius: inherit; background: var(--c-accent); }
+.mock-topic__n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--c-sub); }
+.mock-items { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.mock-item {
+  padding: 18px 18px 14px;
+  border-radius: 18px;
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.mock-item__head { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--c-muted); }
+.mock-item__stem { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--c-text); }
+.mock-item__line { display: flex; flex-direction: column; gap: 3px; padding-left: 12px; border-left: 3px solid var(--c-border); }
+.mock-item__line.is-bad { border-left-color: var(--c-danger); }
+.mock-item__line.is-ok { border-left-color: var(--c-success); }
+.mock-item__tag { font-size: 12.5px; font-weight: 600; color: var(--c-sub); }
+.mock-item__line.is-bad .mock-item__tag { color: var(--c-danger); }
+.mock-item__line.is-ok .mock-item__tag { color: var(--c-success); }
+.mock-item__opt { font-size: 15px; font-weight: 600; color: var(--c-text); }
+.mock-item__why { font-size: 14px; line-height: 1.5; color: var(--c-sub); }
+.mock-item__open { align-self: flex-start; margin-top: 2px; }
