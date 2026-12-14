@@ -596,16 +596,14 @@ const CSS = `
 .nm-table td { padding: 14px 16px 14px 0; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--c-border) 70%, transparent); }
 .nm-table td:first-child { width: 60px; font-weight: 600; }
 .nm-report { margin-left: 4px; }
-.nm-pager { display: flex; align-items: stretch; gap: 14px; margin-top: 28px; }
-.nm-prev, .nm-next { flex: 1; }
-.nm-prev, .nm-next { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 18px; border: 1.5px solid var(--c-border); border-radius: 14px; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; color: var(--c-text); cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .12s ease; }
+.nm-pager { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-top: 32px; }
+.nm-prev, .nm-next { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; color: var(--c-text); cursor: pointer; transition: color .16s ease; }
 .nm-prev { align-items: flex-start; }
-.nm-next { align-items: flex-end; text-align: right; }
+.nm-next { align-items: flex-end; text-align: right; margin-left: auto; }
 .nm-prev::before { content: "Previous"; font-size: 13px; font-weight: 500; color: var(--c-muted); }
 .nm-next::before { content: "Next"; font-size: 13px; font-weight: 500; color: var(--c-muted); }
 .nm-prev::after, .nm-next::after { content: none; }
-.nm-prev:active, .nm-next:active { transform: scale(.985); }
-@media (hover: hover) { .nm-prev:hover, .nm-next:hover { border-color: var(--c-accent); background: var(--c-surface2); } }
+@media (hover: hover) { .nm-prev:hover, .nm-next:hover { color: var(--c-accent); } }
 .nm-said ul { list-style: none; padding: 0 !important; margin: 0 !important; }
 .nm-said li { margin: 0 0 12px !important; font-size: 16.5px; color: var(--c-sub); }
 .nm-cmp td:first-child { width: auto; font-weight: 500; color: var(--c-sub); white-space: nowrap; }
