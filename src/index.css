@@ -13132,11 +13132,17 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mres-subj { margin-top: 4px; }
 .mres-subj__grp + .mres-subj__grp { border-top: 1px solid var(--c-border); }
 .mres-sr {
-  display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; gap: 14px; align-items: center;
   width: 100%; padding: 14px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text);
 }
-.mres-sr__chev { width: 12px; height: 12px; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.18s ease; }
-.mres-sr[aria-expanded="true"] .mres-sr__chev { transform: rotate(90deg); }
+.mres-sr__chev {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-surface2); color: var(--c-sub); transition: background 0.15s ease, color 0.15s ease;
+}
+.mres-sr__chev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.mres-sr[aria-expanded="true"] .mres-sr__chev { background: var(--c-accent-dim); color: var(--c-accent); }
+.mres-sr[aria-expanded="true"] .mres-sr__chev svg { transform: rotate(180deg); }
+@media (hover: hover) { .mres-sr:hover .mres-sr__chev { color: var(--c-accent); } }
 .mres-sr__main { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .mres-sr__name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mres-sr__bar { display: block; max-width: 220px; height: 4px; border-radius: 2px; background: var(--c-surface3); overflow: hidden; }
@@ -13148,8 +13154,10 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mres-sr.is-l1 { padding: 11px 0; border-top: 1px solid var(--c-border); }
 .mres-sr.is-l1 .mres-sr__name { font-size: 14px; font-weight: 500; }
 .mres-sr.is-l1 .mres-sr__bar { max-width: 160px; height: 3px; }
-.mres-subj__kids { padding-left: 26px; padding-bottom: 6px; }
-.mres-subj__qs { padding-left: 26px; border-top: 1px solid var(--c-border); }
+.mres-sr.is-l1 { grid-template-columns: minmax(0, 1fr) auto 24px; }
+.mres-sr.is-l1 .mres-sr__chev { width: 24px; height: 24px; }
+.mres-subj__kids { padding-left: 18px; padding-bottom: 6px; }
+.mres-subj__qs { padding-left: 18px; border-top: 1px solid var(--c-border); }
 
 .mres-btn {
   border: 0; border-radius: 12px; padding: 12px 20px; cursor: pointer;

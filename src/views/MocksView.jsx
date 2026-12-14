@@ -421,12 +421,12 @@ function SubjectRow({ r, level, open, onToggle }) {
   const p = r.right / r.total;
   return (
     <button type="button" className={`mres-sr is-l${level}${p < 0.6 ? " is-low" : ""}`} aria-expanded={open} onClick={onToggle}>
-      <svg className="mres-sr__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
       <span className="mres-sr__main">
         <span className="mres-sr__name">{r.name}</span>
         <span className="mres-sr__bar" aria-hidden="true"><i style={{ width: `${p * 100}%` }} /></span>
       </span>
       <span className="mres-sr__n"><b>{r.right} of {r.total}</b>{pct(p)}</span>
+      <span className="mres-sr__chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 4.5L6 7.5l3-3" /></svg></span>
     </button>
   );
 }
