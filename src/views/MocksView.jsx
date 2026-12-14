@@ -145,7 +145,6 @@ export default function MocksView({ studyYear }) {
           ) : (
             years.map(([year, papers]) => {
               const isOpen = shownOpen.has(year);
-              const sat = papers.filter(p => p.attempts > 0).length;
               return (
                 <section key={year} className={`mocks-year${isOpen ? " is-open" : ""}`}>
                   <h2 className="mocks-year__head">
@@ -153,9 +152,6 @@ export default function MocksView({ studyYear }) {
                       <svg className="mocks-year__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
                       <span className="mocks-year__title">Year {year}</span>
                       {year === studyYear && <span className="mocks-year__mine">Your year</span>}
-                      <span className="mocks-year__meta">
-                        {papers.length} paper{papers.length === 1 ? "" : "s"}{sat ? ` · ${sat} sat` : ""}
-                      </span>
                     </button>
                   </h2>
                   {isOpen && (
@@ -184,21 +180,12 @@ export default function MocksView({ studyYear }) {
 }
 
 /* A paper on the list (2026-12-14, from LeetCode's profile tiles): name
-   and length, your best in a small ring (dashed and empty until you've sat
-   it), then when you last sat it. Once sat, Results is as prominent as Sit
-   again (Rafil), and the ring opens it too. */
+   and length, and Start. Once sat, your best in a small ring, when you last
+   sat it, and Results as prominent as Sit again (Rafil); the ring opens
+   Results too. */
 function MockCard({ p, i, onStart, onResults }) {
   const sat = p.attempts > 0 && p.best != null;
   const r = 25.5, c = 2 * Math.PI * r;
-  const ring = (
-    <span className={`mock-card__ring${sat ? "" : " is-empty"}`}>
-      <svg viewBox="0 0 56 56" aria-hidden="true">
-        <circle cx="28" cy="28" r={r} className="mock-card__track" />
-        {sat && p.best > 0 && <circle cx="28" cy="28" r={r} className="mock-card__fill" strokeDasharray={`${(c * p.best).toFixed(1)} ${c.toFixed(1)}`} />}
-      </svg>
-      <b>{sat ? pct(p.best) : "–"}</b>
-    </span>
-  );
   const last = p.last_at ? new Date(p.last_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
   return (
     <li className="mock-card" data-in="rise" style={{ "--i": i }}>
@@ -208,10 +195,20 @@ function MockCard({ p, i, onStart, onResults }) {
             {p.title}
             {!p.published && <span className="mock-card__draft">Draft</span>}
           </span>
-          <span className="mock-card__meta">{p.questions} questions · {p.minutes} min</span>
+          <span className="mock-card__meta">{p.questions} questions in {p.minutes} minutes</span>
           {sat && last && <span className="mock-card__when">Last sat {last}</span>}
         </div>
-        {sat ? <button type="button" className="mock-card__ringbtn" onClick={onResults} aria-label={`Best ${pct(p.best)}. See results`}>{ring}</button> : ring}
+        {sat && (
+          <button type="button" className="mock-card__ringbtn" onClick={onResults} aria-label={`Best ${pct(p.best)}. See results`}>
+            <span className="mock-card__ring">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <circle cx="28" cy="28" r={r} className="mock-card__track" />
+                {p.best > 0 && <circle cx="28" cy="28" r={r} className="mock-card__fill" strokeDasharray={`${(c * p.best).toFixed(1)} ${c.toFixed(1)}`} />}
+              </svg>
+              <b>{pct(p.best)}</b>
+            </span>
+          </button>
+        )}
       </div>
       {sat ? (
         <div className="mock-card__foot is-split">
@@ -220,7 +217,6 @@ function MockCard({ p, i, onStart, onResults }) {
         </div>
       ) : (
         <div className="mock-card__foot">
-          <span className="mock-card__when">Not sat yet</span>
           <button type="button" className="mock-card__btn is-primary btn-press" onClick={onStart} disabled={!p.questions}>Start</button>
         </div>
       )}

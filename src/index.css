@@ -13032,9 +13032,7 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mocks-year__chev { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.18s ease; }
 .mocks-year__btn[aria-expanded="true"] .mocks-year__chev { transform: rotate(90deg); }
 .mocks-year__title { font-size: 20px; font-weight: 600; }
-.mocks-year__mine { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--c-accent); white-space: nowrap; }
-.mocks-year__mine::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.mocks-year__meta { margin-left: auto; font-size: 14px; color: var(--c-muted); white-space: nowrap; }
+.mocks-year__mine { font-size: 14px; color: var(--c-muted); white-space: nowrap; }
 @media (hover: hover) { .mocks-year__btn:hover .mocks-year__chev { stroke: var(--c-text); } }
 /* Paper cards (MockCard), from LeetCode's profile tiles. A fixed three
    across: auto-fill left an empty fourth track that pushed them left. */
@@ -13058,12 +13056,10 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mock-card__ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .mock-card__ring circle { fill: none; stroke-width: 5; }
 .mock-card__track { stroke: var(--c-surface3); }
-.mock-card__ring.is-empty .mock-card__track { stroke-dasharray: 3 4; }
 .mock-card__fill { stroke: var(--c-success); stroke-linecap: round; }
 .mock-card__ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums; }
-.mock-card__ring.is-empty b { font-weight: 500; color: var(--c-muted); }
 @media (hover: hover) { .mock-card__ringbtn:hover .mock-card__track { stroke: var(--c-accent-dim); } }
-.mock-card__foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--c-border); }
+.mock-card__foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; }
 .mock-card__when { font-size: 13.5px; color: var(--c-muted); white-space: nowrap; }
 .mock-card__foot.is-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mock-card__main .mock-card__when { margin-top: 2px; }
@@ -13074,12 +13070,6 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 }
 .mock-card__btn.is-primary { background: var(--c-accent); color: #fff; }
 .mock-card__btn:disabled { opacity: 0.5; cursor: default; }
-@media (max-width: 640px) {
-  .mock-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .mock-row__stat { grid-column: 1; grid-row: 2; align-items: flex-start; text-align: left; }
-  .mock-row__acts { grid-column: 2; grid-row: 1 / span 2; }
-}
-
 /* The clock in the exam header: hideable, as the real paper shows none. */
 .mock-clock {
   display: inline-flex; align-items: center; gap: 6px;
