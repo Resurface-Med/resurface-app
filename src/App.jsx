@@ -23,6 +23,7 @@ class ErrorBoundary extends Component {
   }
 }
 import { V, C, NAV, card } from "./ui/theme";
+import NotesMock from "./views/NotesMock";
 import { NotesContext } from "./lib/notes";
 import { GEN_ID_BASE, QUESTIONS, loadDecks, setUserQuestions, setQuestionEdits, getQuestionEdits } from "./data";
 import { sm2Review, isReviewDue } from "./lib/sm2";
@@ -1523,7 +1524,7 @@ export default function App() {
     /* My notes only gets its tab once you've written one (Rafil,
        2026-10-30); still shown while you're on it, so deleting your last
        note doesn't pull the page out from under you. */
-    showNotes: Object.values(notes).some(n => n?.body?.trim()) || view === V.NOTES,
+    showNotes: true,
     email: user?.email,
     displayName,
     avatar: avatarSrc(user?.id, ownAvatar(avatarV)),
@@ -1809,7 +1810,7 @@ export default function App() {
 
           {v === V.LEADERBOARD && <LeaderboardView userId={user.id} />}
 
-          {v === V.NOTES && <NotesView onStudy={() => go(V.STUDY)} />}
+          {v === V.NOTES && <NotesMock />}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}
 
