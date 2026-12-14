@@ -640,7 +640,7 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
         <div className="nm-head">
           <nav className="nm-crumbs">
             <button type="button" onClick={onBack}>Notes</button><span>/</span>
-            <button type="button" onClick={onBack}>{meta ? `Year ${meta.year}, ${meta.block}` : "Notes"}</button>
+            {meta && <><button type="button" onClick={onBack}>Year {meta.year}</button><span>/</span><button type="button" onClick={onBack}>{meta.block}</button></>}
           </nav>
           <h1 ref={titleRef} className="nm-title nm-title--topic">{title}</h1>
           {meta?.deck_id && <div className="nm-actions">{testBtn("nm-test")}</div>}
