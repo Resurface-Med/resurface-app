@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Wave from "../ui/Wave";
 import { NOTES, searchNotes, looksLikeQuestion, answerFromNotes } from "./notesMockData";
+import { apiFetch } from "../lib/api";
+import { supabase } from "../lib/supabase";
+import { isOnline } from "../lib/online";
+import { splitMarks, parseBlocks } from "../lib/formatExplain";
 
 /* Throwaway mockup of a Notes library, calm pass (not for committing). Fake content. */
 
@@ -170,75 +174,33 @@ const MISSED = {
   q5: { q: "A catheterised man has blood on his urine dip. What does it tell you?", you: "Glomerulonephritis", right: "Very little: catheters cause it" },
 };
 
-const TERMS = [
-  ["creatinine", "Creatinine is a waste product made by muscle. The kidneys clear it by filtration, so the blood level rises when filtration falls."],
-  ["filtration", "Filtration is the kidney passing water and small substances out of the blood and into the tubule."],
-  ["pre-renal", "Pre-renal means the problem starts before the kidney. Too little blood is reaching a kidney that can still work."],
-  ["hyperkalaemia", "Hyperkalaemia is a high potassium level in the blood. It is dangerous because it can change the heart rhythm."],
-  ["aki", "Acute kidney injury is a fall in kidney function over hours to days."],
-  ["egfr", "eGFR is an estimate of how much blood the kidneys filter, worked out from creatinine, age and sex."],
-  ["albumin", "Albumin is a protein in the blood. It helps hold fluid in the vessels, and a damaged filter can let it leak into the urine."],
-  ["aldosterone", "Aldosterone tells the collecting duct to keep sodium and pass potassium into the urine."],
-  ["glomerul", "The glomerulus is the filter at the start of the nephron. Inflammation there lets blood or protein leak into the urine."],
-  ["nephron", "A nephron is one filtering unit of the kidney: a glomerulus and the tubule that adjusts the fluid it makes."],
-  ["potassium", "Potassium is mostly inside cells. The small amount in the blood has to stay in a narrow range, because it affects nerve and heart muscle."],
-  ["bicarbonate", "Bicarbonate buffers acid in the blood. The kidneys keep it steady, and the lungs change acid-base balance by clearing carbon dioxide."],
-  ["bioavailability", "Bioavailability is the share of a dose that reaches the circulation unchanged."],
-  ["half-life", "Half-life is the time for the plasma level of a drug to fall by half."],
-];
-
-function sentencesOf(passage) {
-  return (passage.replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]?/g) || [passage]).map(s => s.trim()).filter(Boolean);
-}
-
-function explainPassage(passage) {
-  const text = passage.replace(/\s+/g, " ").trim();
-  const lines = sentencesOf(text).map(s => {
-    const because = s.split(/\bbecause\b/i);
-    if (because.length > 1) return `${because[0].trim().replace(/[,;:]$/, "")}. The reason is ${because.slice(1).join("because").trim()}`;
-    return s;
-  });
-  const hits = TERMS.filter(([term]) => text.toLowerCase().includes(term)).map(([, meaning]) => meaning);
-  if (hits.length) lines.push(hits.join(" "));
-  const figure = text.match(/\d+(?:\.\d+)?%?/);
-  if (figure) lines.push(`The figure ${figure[0]} belongs with the condition in this line, so a nearby number is not the same rule.`);
-  return lines;
-}
-
-function answerAsk(question, passage) {
-  const q = question.trim();
-  const sentences = sentencesOf(passage);
-  if (/^why\b/i.test(q)) {
-    const reason = sentences.find(s => /\b(because|why|so that|so )\b/i.test(s)) || sentences[sentences.length - 1];
-    return [reason, ...explainPassage(passage).filter(line => line !== reason)];
-  }
-  return explainPassage(passage);
-}
-
-function makeTest(passage) {
-  const text = passage.replace(/\s+/g, " ").trim();
-  const figure = text.match(/\d+(?:\.\d+)?%?/);
-  if (figure) {
-    return { prompt: `What figure belongs in this line? ${text.replace(figure[0], "______")}`, answer: figure[0] };
-  }
-  const words = text.split(" ").filter(w => w.length > 5);
-  const key = words[0] || text.split(" ")[0];
-  return { prompt: `Which word from this line is missing? ${text.replace(key, "______")}`, answer: key.replace(/[.,;:]$/, "") };
-}
-
-function sameish(given, want) {
-  const clean = s => s.toLowerCase().replace(/[^a-z0-9%]+/g, "");
-  const a = clean(given), b = clean(want);
-  return !!a && (a === b || b.includes(a) || a.includes(b));
-}
-
 const NOTE_PILLS = [
   ["Explain this", "explain"],
   ["Test me on this", "test"],
   ["Explain in simpler terms", "explain"],
 ];
 
-function NoteChat({ passage, partial, onClose, onShow }) {
+function NoteRich({ text }) {
+  return (
+    <div className="ai-md">
+      {parseBlocks(text).map((b, i) => (
+        b.type === "p" ? <p key={i}><NoteMarks text={b.text} /></p>
+          : b.type === "ul" ? <ul key={i}>{b.items.map((t, j) => <li key={j}><NoteMarks text={t} /></li>)}</ul>
+          : <ol key={i}>{b.items.map((t, j) => <li key={j}><NoteMarks text={t} /></li>)}</ol>
+      ))}
+    </div>
+  );
+}
+
+function NoteMarks({ text }) {
+  return splitMarks(text).map((part, i) => {
+    if (part.kind === "strong") return <strong key={i}>{part.text}</strong>;
+    if (part.kind === "em") return <em key={i}>{part.text}</em>;
+    return <span key={i}>{part.text}</span>;
+  });
+}
+
+function NoteChat({ passage, partial, topic, onClose, onShow }) {
   const [draft, setDraft] = useState("");
   const [msgs, setMsgs] = useState([]);
   const [test, setTest] = useState(null);
@@ -271,41 +233,78 @@ function NoteChat({ passage, partial, onClose, onShow }) {
     }
     asked.current = asks.length;
   }, [msgs, waiting]);
-  const reply = (lines, after) => {
-    setWaiting(true);
-    setTimeout(() => {
-      setMsgs(m => [...m, { id: `a-${Date.now()}`, role: "assistant", lines, rating: null }]);
-      setWaiting(false);
-      after?.();
-      if (!phone()) inputRef.current?.focus();
-    }, 700);
-  };
-  const say = (label, kind) => {
-    if (waiting) return;
-    setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: label }]);
-    setDraft("");
-    if (kind === "test") {
-      const next = makeTest(passage);
-      setTest(next);
-      reply([next.prompt]);
+  const askModel = async (label, history) => {
+    if (!isOnline() || navigator.onLine === false) {
+      setMsgs(m => [...m, { id: `e-${Date.now()}`, role: "assistant", text: "You’re offline. Resurface AI needs a connection.", rating: null }]);
       return;
     }
-    setTest(null);
-    reply(explainPassage(passage));
+    setWaiting(true);
+    const replyId = `a-${Date.now()}`;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await apiFetch("/api/explain", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${session?.access_token ?? ""}`,
+        },
+        body: JSON.stringify({
+          notes: { passage, topic },
+          message: label,
+          history,
+          stream: true,
+        }),
+      });
+      const streamed = res.ok && (res.headers.get("content-type") || "").startsWith("text/plain");
+      if (!res.ok || !streamed) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error || "Couldn't get a reply.");
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let text = "";
+      let shown = false;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+        if (!text.trim()) continue;
+        const draftMsg = { id: replyId, role: "assistant", text, rating: null };
+        if (!shown) {
+          shown = true;
+          setWaiting(false);
+          setMsgs(m => [...m, draftMsg]);
+        } else {
+          setMsgs(m => m.map(msg => msg.id === replyId ? draftMsg : msg));
+        }
+      }
+      text = (text + dec.decode()).trim() || "Couldn't put that into words. Try again.";
+      const reply = { id: replyId, role: "assistant", text, rating: null };
+      setMsgs(m => m.some(msg => msg.id === replyId) ? m.map(msg => msg.id === replyId ? reply : msg) : [...m, reply]);
+    } catch (e) {
+      setMsgs(m => [...m.filter(msg => msg.id !== replyId), { id: `e-${Date.now()}`, role: "assistant", text: e.message || "Couldn't get a reply.", rating: null }]);
+    } finally {
+      setWaiting(false);
+      if (!phone()) inputRef.current?.focus();
+    }
+  };
+  const say = (label) => {
+    if (waiting) return;
+    const history = msgs.filter(m => m.role === "user" || m.role === "assistant").map(m => ({ role: m.role, text: m.text || (m.lines || []).join("\n") }));
+    setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: label }]);
+    setDraft("");
+    if (label === "Test me on this") setTest(true);
+    else setTest(null);
+    void askModel(label, history);
   };
   const send = text => {
     const q = text.trim();
     if (!q || waiting) return;
+    const history = msgs.filter(m => m.role === "user" || m.role === "assistant").map(m => ({ role: m.role, text: m.text || "" }));
     setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: q }]);
     setDraft("");
-    if (test) {
-      const ok = sameish(q, test.answer);
-      const answer = test.answer;
-      setTest(null);
-      reply([ok ? `That matches this line. The answer is ${answer}.` : `That does not match this line. The answer is ${answer}.`]);
-      return;
-    }
-    reply(answerAsk(q, passage));
+    if (test) setTest(null);
+    void askModel(q, history);
   };
   const rate = (id, value) => setMsgs(m => m.map(msg => msg.id === id ? { ...msg, rating: msg.rating === value ? null : value } : msg));
   return createPortal(
@@ -334,7 +333,7 @@ function NoteChat({ passage, partial, onClose, onShow }) {
             {msg.role === "assistant" ? (
               <div className="ai-dock__reply">
                 <div className="ai-dock__bubble">
-                  <div className="ai-md">{msg.lines.map((line, i) => <p key={i}>{line}</p>)}</div>
+                  <NoteRich text={msg.text || ""} />
                 </div>
                 <div className="ai-dock__rate">
                   <button type="button" className={`ai-dock__rate-btn${msg.rating === "up" ? " is-on" : ""}`} aria-label="Helpful" aria-pressed={msg.rating === "up"} onClick={() => rate(msg.id, "up")}>
@@ -364,8 +363,8 @@ function NoteChat({ passage, partial, onClose, onShow }) {
       <footer className="ai-dock__foot">
         {msgs.length === 0 && !waiting && (
           <div className="ai-dock__pills is-in">
-            {NOTE_PILLS.map(([label, kind]) => (
-              <button key={label} type="button" className="ai-dock__pill btn-press" onClick={() => say(label, kind)}>{label}</button>
+            {NOTE_PILLS.map(([label]) => (
+              <button key={label} type="button" className="ai-dock__pill btn-press" onClick={() => say(label)}>{label}</button>
             ))}
           </div>
         )}
@@ -692,7 +691,7 @@ function Topic({ onBack, onOpen, done, onToggleDone, name, land }) {
             )}
             {note && <p className="nm-sources">Reviewed by Dr Amara Okafor, 2 December 2026. Based on {note.sources}. <a href="#" className="nm-report" onClick={e => e.preventDefault()}>Spot a mistake?</a></p>}
           </article>
-      {spot && <NoteChat key={spot.passage} passage={spot.passage} partial={spot.partial} onClose={ai.close} onShow={showLine} />}
+      {spot && <NoteChat key={spot.passage} passage={spot.passage} partial={spot.partial} topic={topicName} onClose={ai.close} onShow={showLine} />}
         </div>
       </div>
     </div>
