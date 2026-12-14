@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Wave from "../ui/Wave";
+import { NOTES, searchNotes } from "./notesMockData";
 
 /* Throwaway mockup of a Notes library, calm pass (not for committing). Fake content. */
 
@@ -25,13 +26,14 @@ const RENAL = [
   ] },
 ];
 const BLOCKS = [
-  { name: "Principles" },
-  { name: "Respiratory" },
-  { name: "Cardiology" },
+  { name: "Principles", groups: [{ name: "Foundations", topics: [["Inflammation", null], ["Pharmacokinetics", null]] }] },
+  { name: "Respiratory", groups: [{ name: "Airways", topics: [["Asthma", null]] }] },
+  { name: "Cardiology", groups: [{ name: "Medicine", topics: [["Heart failure", null]] }] },
   { name: "Renal", mine: true, groups: RENAL },
-  { name: "Gastrointestinal" },
-  { name: "Neurology" },
+  { name: "Gastrointestinal", groups: [{ name: "Medicine", topics: [["Coeliac disease", null]] }] },
+  { name: "Neurology", groups: [{ name: "Medicine", topics: [["Stroke", null]] }] },
 ];
+const ORDER = BLOCKS.flatMap(b => (b.groups || []).flatMap(g => g.topics.map(([t]) => t)));
 const FOCUS = [
   ["Acid–base balance", "Missed 3 in Mock A"],
   ["Glomerulonephritis", "3 questions due"],
@@ -45,12 +47,14 @@ const Tick = ({ on }) => (
 );
 const Go = () => <svg className="nm-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
 const Chev = ({ open }) => <svg className={`nm-chev${open ? " is-open" : ""}`} viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
-const RESULTS = [
-  ["Acute kidney injury", "Diagnosis", "Creatinine up by 50% or more within 7 days"],
-  ["Chronic kidney disease", "Diagnosis", "Lasting 3 months or more, unlike the rise over days in acute injury"],
-  ["Acute kidney injury", "Staging", "Stage 1: 1.5 to 1.9 times baseline, or up 26 micromol/L"],
-];
 const words = q => q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+function snippet(line, q) {
+  if (line.length <= 190) return line;
+  const w = words(q)[0] || "";
+  const i = Math.max(0, line.toLowerCase().indexOf(w));
+  const start = Math.max(0, i - 70);
+  return `${start ? "…" : ""}${line.slice(start, start + 190)}${start + 190 < line.length ? "…" : ""}`;
+}
 function Hi({ text, q }) {
   const ws = words(q);
   if (!ws.length) return text;
@@ -74,26 +78,33 @@ function Library({ onOpen, done }) {
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 56 }}>
-          {q.trim() ? (
+          {q.trim() ? (() => {
+            const found = searchNotes(q.trim());
+            return (
             <section className="nm-results">
               <h2 className="nm-h2">Lines that mention "{q.trim()}"</h2>
-              <ul>
-                {RESULTS.filter(([, , line]) => words(q).some(w => line.toLowerCase().includes(w))).map(([t, sec, line], i) => (
+              {found.lines.length ? <ul>
+                {found.lines.map(([t, sec, line], i) => (
                   <li key={i}>
                     <button type="button" onClick={() => onOpen(t)}>
-                      <span className="nm-results__line"><Hi text={line} q={q.trim()} /></span>
+                      <span className="nm-results__line"><Hi text={snippet(line, q.trim())} q={q.trim()} /></span>
                       <span className="nm-results__where">{t}, {sec}</span>
                       <Go />
                     </button>
                   </li>
                 ))}
-              </ul>
+              </ul> : <p className="nm-results__none">No line matches that.</p>}
+              {!!found.topics.length && <>
               <h2 className="nm-h2 nm-results__h2">Topics</h2>
               <ul>
-                <li><button type="button" onClick={() => onOpen("Acute kidney injury")}><span className="nm-results__line">Acute kidney injury</span><span className="nm-results__where">Renal, Medicine</span><Go /></button></li>
+                {found.topics.map(([t, block, group]) => (
+                  <li key={t}><button type="button" onClick={() => onOpen(t)}><span className="nm-results__line"><Hi text={t} q={q.trim()} /></span><span className="nm-results__where">{block}, {group}</span><Go /></button></li>
+                ))}
               </ul>
+              </>}
             </section>
-          ) : <>
+            );
+          })() : <>
           {!GUEST && (
             <section className="nm-focus">
               <h2 className="nm-h2">Worth another read</h2>
@@ -152,9 +163,9 @@ const MISSED = {
 };
 
 /* A line behind a question you got wrong. Tapping it shows the question. */
-function Miss({ id, open, onToggle, children }) {
+function Miss({ id, open, onToggle, children, misses }) {
   if (GUEST) return <li>{children}</li>;
-  const m = MISSED[id];
+  const m = (misses || MISSED)[id];
   return (
     <li className={`nm-miss is-${MARK}`}>
       <span role="button" tabIndex={0} className="nm-miss__line" aria-expanded={open} onClick={onToggle} onKeyDown={e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onToggle())}><span>{children}</span></span>
@@ -170,76 +181,136 @@ function Miss({ id, open, onToggle, children }) {
   );
 }
 
-const SECTIONS = [["key", "Key points"], ["diagnosis", "Diagnosis"], ["staging", "Staging"], ["causes", "Causes"], ["investigations", "Investigations"], ["management", "Management"], ["marks", "Where marks are lost"], ["vs", "AKI or CKD?"]];
-
-function useCurrent() {
-  const [cur, setCur] = useState(SECTIONS[0][0]);
+function useCurrent(sections) {
+  const [cur, setCur] = useState(sections[0][0]);
   const lock = useRef(0);
+  const key = sections.map(s => s[0]).join("|");
   useEffect(() => {
+    const list = key.split("|");
     const on = () => {
       if (Date.now() < lock.current) return;
-      let id = SECTIONS[0][0];
-      for (const [k] of SECTIONS) {
+      let id = list[0];
+      for (const k of list) {
         const el = document.getElementById(k);
         const head = el?.querySelector("h2") || el;
         const line = innerWidth <= 900 ? 208 : innerWidth <= 1240 ? 162 : 116;
         if (head && head.getBoundingClientRect().top <= line) id = k;
       }
       const root = document.scrollingElement || document.documentElement;
-      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) id = SECTIONS.at(-1)[0];
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) id = list.at(-1);
       setCur(id);
     };
     on(); addEventListener("scroll", on, { passive: true });
     return () => removeEventListener("scroll", on);
-  }, []);
+  }, [key]);
   const pick = k => { lock.current = Date.now() + 1000; setCur(k); };
   return [cur, pick];
 }
 
-const Topic_ = ({ children }) => <a href="#" className="nm-link" onClick={e => e.preventDefault()}>{children}</a>;
+function Rich({ text, onOpen }) {
+  const parts = [];
+  const re = /\*\*(.+?)\*\*|\[\[(.+?)\]\]/g;
+  let last = 0, m, i = 0;
+  const src = String(text || "");
+  while ((m = re.exec(src))) {
+    if (m.index > last) parts.push(src.slice(last, m.index));
+    if (m[1]) parts.push(<b key={i++}>{m[1]}</b>);
+    else {
+      const linked = m[2];
+      if (NOTES[linked] && onOpen) parts.push(<button key={i++} type="button" className="nm-link" onClick={() => onOpen(linked)}>{linked}</button>);
+      else parts.push(linked);
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < src.length) parts.push(src.slice(last));
+  return parts;
+}
+
+function Blocks({ blocks, shown, tog, misses, onOpen }) {
+  return blocks.map((b, i) => {
+    if (b.p) return <p key={i}><Rich text={b.p} onOpen={onOpen} /></p>;
+    if (b.h3) return <h3 key={i}>{b.h3}</h3>;
+    if (b.ul) return (
+      <ul key={i}>
+        {b.ul.map((item, j) => {
+          if (item && item.miss && misses?.[item.miss]) {
+            return <Miss key={j} id={item.miss} misses={misses} open={shown === item.miss} onToggle={() => tog(item.miss)}><Rich text={item.text} onOpen={onOpen} /></Miss>;
+          }
+          const text = typeof item === "string" ? item : item.text;
+          return <li key={j}><Rich text={text} onOpen={onOpen} /></li>;
+        })}
+      </ul>
+    );
+    if (b.table) return (
+      <div key={i} className={`nm-table${b.table.cmp ? " nm-cmp" : ""}`}>
+        <table className={b.table.wide ? "is-wide" : undefined}>
+          <thead><tr>{b.table.head.map((h, k) => <th key={k}>{h}</th>)}</tr></thead>
+          <tbody>
+            {b.table.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+    );
+    return null;
+  });
+}
 
 
 const WORD = { underline: "underlined", margin: "marked in the margin", tint: "highlighted" };
 
-function Topic({ onBack, done, onToggleDone, name }) {
+function Topic({ onBack, onOpen, done, onToggleDone, name }) {
   const [shown, setShown] = useState(() => qs.get("open") || qs.get("from"));
   const tog = id => setShown(s => s === id ? null : id);
-  const [cur, pick] = useCurrent();
-  const go = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const from = qs.get("from");
   const topicName = !name || name === "aki" ? "Acute kidney injury" : name;
+  const note = NOTES[topicName];
+  const sections = note
+    ? [["key", "Key points"], ...note.sections.map(s => [s.id, s.title]), ...(note.said?.length ? [["said", "What others got wrong"]] : [])]
+    : [["key", "Key points"]];
+  const [cur, pick] = useCurrent(sections);
+  const go = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const titleRef = useRef(null);
   const [bar, setBar] = useState(false);
+  const idx = ORDER.indexOf(topicName);
+  const prev = idx > 0 ? ORDER[idx - 1] : null;
+  const next = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1] : null;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.scrollingElement?.scrollTo(0, 0);
+    document.querySelector(".app-main")?.scrollTo(0, 0);
+  }, [topicName]);
   useEffect(() => {
     const el = titleRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => setBar(!entry.isIntersecting), { threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [topicName]);
   useEffect(() => {
     const place = () => {
-      const note = document.querySelector(".nm-note");
-      if (!note) return;
-      const r = note.getBoundingClientRect();
+      const noteEl = document.querySelector(".nm-note");
+      if (!noteEl) return;
+      const r = noteEl.getBoundingClientRect();
       document.documentElement.style.setProperty("--nm-note-l", `${Math.round(r.left)}px`);
       document.documentElement.style.setProperty("--nm-note-w", `${Math.round(r.width)}px`);
     };
     place();
     addEventListener("resize", place);
     return () => { removeEventListener("resize", place); document.documentElement.style.removeProperty("--nm-note-l"); document.documentElement.style.removeProperty("--nm-note-w"); };
-  }, []);
+  }, [topicName]);
   useEffect(() => {
     if (!from) return;
     const t = setTimeout(() => document.querySelector(".nm-miss")?.scrollIntoView({ block: "center" }), 400);
     return () => clearTimeout(t);
   }, [from]);
+  const misses = note?.misses;
+  const fromMiss = from && (misses?.[from] || MISSED[from]);
   return (
     <div className={`nm-page${bar ? " is-bar" : ""}`}>
       {createPortal(
         <div className={`nm-bar${bar ? " is-on" : ""}`} aria-hidden={!bar}>
           <div className="nm-bar__pill">
-            <span className="nm-bar__title">Acute kidney injury</span>
+            <span className="nm-bar__title">{topicName}</span>
             <button type="button" className="nm-bar__cta btn-press" tabIndex={bar ? 0 : -1}>Test yourself</button>
           </div>
         </div>,
@@ -249,9 +320,9 @@ function Topic({ onBack, done, onToggleDone, name }) {
         <div className="nm-head">
           <nav className="nm-crumbs">
             <button type="button" onClick={onBack}>Notes</button><span>/</span>
-            <button type="button" onClick={onBack}>Renal</button>
+            <button type="button" onClick={onBack}>{note?.block || "Notes"}</button>
           </nav>
-          <h1 ref={titleRef} className="nm-title nm-title--topic">Acute kidney injury</h1>
+          <h1 ref={titleRef} className="nm-title nm-title--topic">{topicName}</h1>
           <div className="nm-actions">
             <button type="button" className="nm-test btn-press">Test yourself</button>
           </div>
@@ -260,12 +331,12 @@ function Topic({ onBack, done, onToggleDone, name }) {
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <nav className="nm-chips" aria-label="On this page">
-          {SECTIONS.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
+          {sections.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
         </nav>
-        {from && (
+        {from && fromMiss && (
           <div style={band}>
             <div className="nm-from">
-              <span>From the question you just missed: <b>{MISSED[from]?.q}</b></span>
+              <span>From the question you just missed: <b>{fromMiss.q}</b></span>
               <button type="button">Back to the question</button>
             </div>
           </div>
@@ -273,93 +344,35 @@ function Topic({ onBack, done, onToggleDone, name }) {
         <div className="nm-frame" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           <nav className="nm-toc" aria-label="On this page">
             <span className="nm-toc__h">On this page</span>
-            {SECTIONS.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
+            {sections.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
           </nav>
           <article className="nm-note">
+            {!note ? <p>This note has not been written yet.</p> : <>
             <section id="key" className="nm-key">
               <h2>Key points</h2>
               <ul>
-                <li>A fall in kidney function over hours to days, seen as rising creatinine or falling urine output.</li>
-                <li>Most cases are pre-renal: the kidney is fine but under-perfused.</li>
-                <li><Topic_>Hyperkalaemia</Topic_> is what makes it dangerous; check potassium every time.</li>
+                {note.key.map((line, i) => <li key={i}><Rich text={line} onOpen={onOpen} /></li>)}
               </ul>
             </section>
-
-            <h2 id="diagnosis">Diagnosis</h2>
-            <p>Any one of these is enough:</p>
-            <ul>
-              <li id="line-26">Creatinine up by <b>26 micromol/L or more within 48 hours</b></li>
-              <Miss id="q2" open={shown === "q2"} onToggle={() => tog("q2")}>Creatinine up by <b>50% or more within 7 days</b></Miss>
-              <li>Urine output <b>below 0.5 ml/kg/hour for more than 6 hours</b></li>
-            </ul>
-
-            <h2 id="staging">Staging</h2>
-            <p>KDIGO stages by whichever is worse, creatinine or urine output.</p>
-            <div className="nm-table">
-              <table>
-                <thead><tr><th>Stage</th><th>Creatinine</th><th>Urine output</th></tr></thead>
-                <tbody>
-                  <tr><td>1</td><td>1.5 to 1.9 times baseline, or up 26 micromol/L</td><td>Below 0.5 ml/kg/hour for 6 to 12 hours</td></tr>
-                  <tr><td>2</td><td>2 to 2.9 times baseline</td><td>Below 0.5 ml/kg/hour for 12 hours or more</td></tr>
-                  <tr><td>3</td><td>3 times baseline, over 354 micromol/L, or on dialysis</td><td>Below 0.3 ml/kg/hour for 24 hours, or none for 12</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <h2 id="causes">Causes</h2>
-            <dl className="nm-causes">
-              <dt>Before the kidney</dt><dd>Too little blood reaching it: dehydration, sepsis, bleeding, heart failure. The most common group by far.</dd>
-              <dt>In the kidney</dt><dd>Damage to the kidney itself: acute tubular necrosis, <Topic_>glomerulonephritis</Topic_>, interstitial nephritis from drugs, <Topic_>rhabdomyolysis</Topic_>.</dd>
-              <dt>After the kidney</dt><dd>Urine can't get out: stones, an enlarged prostate, a blocked catheter, a pelvic tumour.</dd>
-            </dl>
-
-            <h2 id="investigations">Investigations</h2>
-            <ul>
-              <Miss id="q5" open={shown === "q5"} onToggle={() => tog("q5")}>Urine dip before anything else. Blood and protein without infection point towards nephritis.</Miss>
-              <li>Ultrasound within 24 hours if obstruction is possible.</li>
-              <li>Potassium on every set of bloods.</li>
-            </ul>
-
-            <h2 id="management">Management</h2>
-            <ul>
-              <li>Fluids if the patient is dry; reassess often.</li>
-              <li>Stop or hold nephrotoxic drugs: NSAIDs, ACE inhibitors, ARBs, metformin, gentamicin.</li>
-              <li>Relieve any obstruction, often with a catheter.</li>
-              <li>Refer for <Topic_>dialysis</Topic_> if potassium, acidosis or fluid overload don't respond.</li>
-            </ul>
-
-            <h2 id="marks">Where marks are lost</h2>
-            <ul>
-              <li>Calling the most common cause "renal". It's pre-renal.</li>
-              <li>Forgetting that ACE inhibitors are stopped in AKI, even in heart failure.</li>
-              <li>Reading blood on a dip as nephritis in a catheterised patient.</li>
-            </ul>
-
-            <h2 id="vs">AKI or CKD?</h2>
-            <p>The two look alike on bloods. What separates them:</p>
-            <div className="nm-table nm-cmp">
-              <table>
-                <thead><tr><th></th><th>AKI</th><th><Topic_>CKD</Topic_></th></tr></thead>
-                <tbody>
-                  <tr><td>Onset</td><td>Hours to days</td><td>Months or more</td></tr>
-                  <tr><td>Previous creatinine</td><td>Was normal</td><td>Already high</td></tr>
-                  <tr><td>Kidney size on ultrasound</td><td>Normal</td><td>Often small</td></tr>
-                  <tr><td>Anaemia, low calcium</td><td>Uncommon</td><td>Common</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <section className="nm-said">
-              <h2>What others got wrong</h2>
-              <ul>
-                <li>Half of students call the most common cause "renal".</li>
-                <li>A third keep ACE inhibitors going in a dehydrated patient.</li>
-              </ul>
-            </section>
-
+            {note.sections.map(s => (
+              <section key={s.id} id={s.id}>
+                <h2>{s.title}</h2>
+                <Blocks blocks={s.blocks} shown={shown} tog={tog} misses={misses} onOpen={onOpen} />
+              </section>
+            ))}
+            {!!note.said?.length && (
+              <section className="nm-said" id="said">
+                <h2>What others got wrong</h2>
+                <ul>
+                  {note.said.map((line, i) => <li key={i}>{line}</li>)}
+                </ul>
+              </section>
+            )}
+            </>}
             <section className="nm-end">
               {GUEST ? (
                 <>
-                  <p className="nm-end__lead">6 questions on this topic, marked as you go. Free with an account.</p>
+                  <p className="nm-end__lead">Questions on this topic, marked as you go. Free with an account.</p>
                   <button type="button" className="nm-end__btn btn-press">Test yourself</button>
                 </>
               ) : (
@@ -372,13 +385,13 @@ function Topic({ onBack, done, onToggleDone, name }) {
                 </button>
               )}
             </section>
-            {!GUEST && (
+            {!GUEST && (prev || next) && (
               <nav className="nm-pager" aria-label="Nearby topics">
-                <button type="button" className="nm-prev">Nephrotic syndrome</button>
-                <button type="button" className="nm-next">Hyperkalaemia</button>
+                {prev ? <button type="button" className="nm-prev" onClick={() => onOpen(prev)}>{prev}</button> : <span />}
+                {next ? <button type="button" className="nm-next" onClick={() => onOpen(next)}>{next}</button> : <span />}
               </nav>
             )}
-            <p className="nm-sources">Reviewed by Dr Amara Okafor, 2 December 2026. Based on <a href="#">NICE NG148</a> and <a href="#">KDIGO 2012</a>. <a href="#" className="nm-report">Spot a mistake?</a></p>
+            {note && <p className="nm-sources">Reviewed by Dr Amara Okafor, 2 December 2026. Based on {note.sources}. <a href="#" className="nm-report" onClick={e => e.preventDefault()}>Spot a mistake?</a></p>}
           </article>
         </div>
       </div>
@@ -470,7 +483,7 @@ export default function NotesMock() {
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       <style>{CSS}</style>
       <div key={topic ? "t" + topic : screen || "lib"} className="nm-enter" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-      {topic ? <Topic onBack={() => setTopic(null)} done={done} onToggleDone={toggleDone} name={topic} />
+      {topic ? <Topic onBack={() => setTopic(null)} onOpen={open} done={done} onToggleDone={toggleDone} name={topic} />
         : screen === "wrong" ? <WrongAnswer onRead={() => { history.replaceState(null, "", "?topic=aki&from=q2"); setTopic("aki"); setScreen(null); }} />
         : screen === "results" ? <Results onOpen={open} />
         : <Library onOpen={setTopic} done={done} />}
@@ -574,6 +587,9 @@ const CSS = `
 
 .nm-note { width: 100%; max-width: 760px; margin: 0; color: var(--c-text); font-size: 18px; line-height: 1.8; }
 .nm-note h2 { margin: 68px 0 16px; font-size: 24px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; scroll-margin-top: 104px; }
+.nm-note section { scroll-margin-top: 104px; }
+.nm-note h3 { margin: 32px 0 10px; font-size: 19px; font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
+.nm-note section > h2 + h3, .nm-note h2 + h3 { margin-top: 8px; }
 .nm-note p { margin: 0 0 16px; }
 .nm-note ul { margin: 0 0 8px; padding-left: 22px; }
 .nm-note li { margin: 11px 0; }
@@ -589,12 +605,15 @@ const CSS = `
 @media (max-width: 560px) { .nm-causes { grid-template-columns: 1fr; gap: 2px; } .nm-causes dd { margin-bottom: 10px; } }
 
 .nm-link { color: var(--c-accent); text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0 1.5px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .2s ease; }
+button.nm-link { padding: 0; border: 0; background-color: transparent; font: inherit; line-height: inherit; cursor: pointer; }
 @media (hover: hover) { .nm-link:hover { background-size: 100% 1.5px; } }
 .nm-table { margin: 16px 0 8px; overflow-x: auto; }
 .nm-table table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
 .nm-table th { padding: 0 16px 9px 0; text-align: left; font-size: 14px; font-weight: 600; color: var(--c-muted); border-bottom: 1px solid var(--c-border); }
 .nm-table td { padding: 14px 16px 14px 0; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--c-border) 70%, transparent); }
 .nm-table td:first-child { width: 60px; font-weight: 600; }
+.nm-table table.is-wide td:first-child { width: auto; }
+.nm-results__none { margin: 0 0 18px; font-size: 16px; color: var(--c-sub); }
 .nm-report { margin-left: 4px; }
 .nm-pager { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-top: 32px; }
 .nm-prev, .nm-next { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; color: var(--c-text); cursor: pointer; transition: color .16s ease; }
@@ -670,7 +689,7 @@ const CSS = `
   .nm-bar__cta { padding: 9px 14px; font-size: 14px; }
   .nm-page.is-bar .nm-chips { top: 124px; }
 }
-@media (max-width: 1240px) { .nm-note h2, .nm-key { scroll-margin-top: 150px; } }
-@media (max-width: 900px) { .nm-note h2, .nm-key { scroll-margin-top: 196px; } }
+@media (max-width: 1240px) { .nm-note h2, .nm-note section, .nm-key { scroll-margin-top: 150px; } }
+@media (max-width: 900px) { .nm-note h2, .nm-note section, .nm-key { scroll-margin-top: 196px; } }
 @media (prefers-reduced-motion: reduce) { .nm-enter, .nm-topics li, .nm-qa__opt, .nm-qa__why { animation: none; } .nm-fold, .nm-go, .nm-chev, .nm-topic, .nm-link, .nm-bar__pill, .nm-toc, .nm-chips { transition: none; } }
 `;
