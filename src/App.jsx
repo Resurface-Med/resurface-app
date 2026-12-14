@@ -1813,7 +1813,7 @@ export default function App() {
 
           {v === V.NOTES && <NotesView onStudy={() => go(V.STUDY)} />}
 
-          {v === V.MOCKS && (online ? <MocksView /> : <NeedsConnection title="Mocks">Mocks are marked on the server, so they open when you’re back online.</NeedsConnection>)}
+          {v === V.MOCKS && (online ? <MocksView studyYear={studyYear} /> : <NeedsConnection title="Mocks">Mocks are marked on the server, so they open when you’re back online.</NeedsConnection>)}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}
 

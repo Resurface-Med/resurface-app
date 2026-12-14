@@ -56,7 +56,7 @@ function toQ(p, i) {
   return { ...p, id: 2_000_000_000 + i, optExp: p.optExp ?? [], featured: false, gen: false };
 }
 
-export default function MocksView() {
+export default function MocksView({ studyYear }) {
   const [list, setList] = useState(null);
   const [error, setError] = useState("");
   const [sitting, setSitting] = useState(null);    // { paper, startedAt }
@@ -117,6 +117,16 @@ export default function MocksView() {
     return [...by.entries()].sort((a, b) => a[0] - b[0]);
   }, [list]);
 
+  /* Each year folds (Rafil, 2026-12-14). Your own year starts open and the
+     rest closed; with no year of yours on the list, the first one opens. */
+  const [opened, setOpened] = useState(null);
+  const shownOpen = opened ?? new Set([years.some(([y]) => y === studyYear) ? studyYear : years[0]?.[0]]);
+  const toggleYear = y => setOpened(() => {
+    const s = new Set(shownOpen);
+    if (s.has(y)) s.delete(y); else s.add(y);
+    return s;
+  });
+
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
@@ -133,14 +143,29 @@ export default function MocksView() {
               <p className="prog-blank-body">Papers are on their way. They'll appear here, by year.</p>
             </div></div>
           ) : (
-            years.map(([year, papers]) => (
-              <section key={year} className="mocks-year">
-                <h2 className="mocks-year__title">Year {year}</h2>
-                <ul className="mocks-grid">
-                  {papers.map((p, i) => <MockCard key={p.id} p={p} i={i} onStart={() => start(p)} onResults={() => openReview(p)} />)}
-                </ul>
-              </section>
-            ))
+            years.map(([year, papers]) => {
+              const isOpen = shownOpen.has(year);
+              const sat = papers.filter(p => p.attempts > 0).length;
+              return (
+                <section key={year} className={`mocks-year${isOpen ? " is-open" : ""}`}>
+                  <h2 className="mocks-year__head">
+                    <button type="button" className="mocks-year__btn" aria-expanded={isOpen} aria-controls={`mocks-y${year}`} onClick={() => toggleYear(year)}>
+                      <svg className="mocks-year__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
+                      <span className="mocks-year__title">Year {year}</span>
+                      {year === studyYear && <span className="mocks-year__mine">Your year</span>}
+                      <span className="mocks-year__meta">
+                        {papers.length} paper{papers.length === 1 ? "" : "s"}{sat ? ` · ${sat} sat` : ""}
+                      </span>
+                    </button>
+                  </h2>
+                  {isOpen && (
+                    <ul className="mocks-grid" id={`mocks-y${year}`}>
+                      {papers.map((p, i) => <MockCard key={p.id} p={p} i={i} onStart={() => start(p)} onResults={() => openReview(p)} />)}
+                    </ul>
+                  )}
+                </section>
+              );
+            })
           )}
         </div>
       </div>
