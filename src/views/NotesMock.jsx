@@ -178,8 +178,13 @@ function useCurrent() {
     const on = () => {
       if (Date.now() < lock.current) return;
       let id = SECTIONS[0][0];
-      for (const [k] of SECTIONS) { const el = document.getElementById(k); if (el && el.getBoundingClientRect().top < 140) id = k; }
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = SECTIONS.at(-1)[0];
+      for (const [k] of SECTIONS) {
+        const el = document.getElementById(k);
+        const head = el?.querySelector("h2") || el;
+        if (head && head.getBoundingClientRect().top <= 96) id = k;
+      }
+      const root = document.scrollingElement || document.documentElement;
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) id = SECTIONS.at(-1)[0];
       setCur(id);
     };
     on(); addEventListener("scroll", on, { passive: true });
@@ -233,7 +238,7 @@ function Topic({ onBack, done, onToggleDone, name }) {
             </div>
           </div>
         )}
-        <div className="nm-frame" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
+        <div className="nm-frame" style={{ ...band, maxWidth: "none", margin: 0, paddingLeft: 12, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           <nav className="nm-toc" aria-label="On this page">
             <span className="nm-toc__h">On this page</span>
             {SECTIONS.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
@@ -504,12 +509,12 @@ const CSS = `
 
 .app-main:has(.nm-toc) { overflow: visible; }
 .app-content:has(.nm-toc) { overflow: clip; }
-.nm-frame { display: grid; grid-template-columns: 230px minmax(0, 760px); gap: 64px; justify-content: start; align-items: start; }
+.nm-frame { display: grid; grid-template-columns: 280px minmax(0, 760px); gap: 56px; justify-content: start; align-items: start; }
 .nm-frame > .nm-note { grid-column: 2; }
 @media (max-width: 1240px) { .nm-frame { grid-template-columns: minmax(0, 760px); } .nm-frame > .nm-note { grid-column: 1; } .nm-toc { display: none !important; } }
-.nm-toc { position: sticky; top: 32px; display: flex; flex-direction: column; padding-top: 6px; }
-.nm-toc__h { margin-bottom: 12px; font-size: 16px; font-weight: 600; color: var(--c-text); }
-.nm-toc a { padding: 9px 0 9px 18px; border-left: 2px solid var(--c-border); font-size: 16.5px; line-height: 1.35; color: var(--c-sub); text-decoration: none; transition: color .18s ease, border-color .18s ease, padding-left .18s ease; }
+.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; padding-top: 4px; }
+.nm-toc__h { margin-bottom: 14px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--c-text); }
+.nm-toc a { padding: 11px 0 11px 16px; border-left: 2.5px solid var(--c-border); font-size: 18.5px; line-height: 1.4; color: var(--c-sub); text-decoration: none; transition: color .18s ease, border-color .18s ease; }
 .nm-toc a.is-on { border-left-color: var(--c-accent); color: var(--c-text); font-weight: 600; }
 @media (hover: hover) { .nm-toc a:hover { color: var(--c-text); border-left-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-border)); } }
 .nm-chips { display: none; }
