@@ -455,6 +455,13 @@ function Topic({ onBack, onOpen, done, onToggleDone, name, land }) {
       const r = noteEl.getBoundingClientRect();
       document.documentElement.style.setProperty("--nm-note-l", `${Math.round(r.left)}px`);
       document.documentElement.style.setProperty("--nm-note-w", `${Math.round(r.width)}px`);
+      const toc = document.querySelector(".nm-toc");
+      const frame = document.querySelector(".nm-frame");
+      const content = document.querySelector(".app-content");
+      if (!toc || !frame || !content || getComputedStyle(toc).display === "none") return;
+      const target = content.getBoundingClientRect().left + 28;
+      const base = frame.getBoundingClientRect().left + parseFloat(getComputedStyle(frame).paddingLeft);
+      toc.style.marginLeft = `${Math.round(target - base)}px`;
     };
     place();
     addEventListener("resize", place);
@@ -749,7 +756,7 @@ const CSS = `
 @media (hover: hover) { .nm-bar__cta:hover { filter: brightness(1.06); transform: translateY(-1px); } }
 .nm-bar__cta:active { transform: scale(.98); }
 .nm-page.is-bar .nm-toc { top: 28px; }
-.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; margin-left: -22px; transition: top .28s ease; }
+.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; margin-left: 0; transition: top .28s ease; }
 .nm-toc__h { margin-bottom: 16px; font-size: 16.5px; font-weight: 600; letter-spacing: -.02em; color: var(--c-text); }
 .nm-toc a { padding: 7px 0 7px 14px; border-left: 2px solid var(--c-border); font-size: 15.5px; line-height: 1.45; color: var(--c-sub); text-decoration: none; transition: color .18s ease, border-color .18s ease; }
 .nm-toc a.is-on { border-left-color: var(--c-accent); color: var(--c-text); font-weight: 600; }
@@ -825,7 +832,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-miss__you { color: var(--c-danger); }
 .nm-miss__ask { display: block; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
 .nm-miss__whyans { margin-top: 8px !important; color: var(--c-sub); }
-.nm-note .is-ai { box-shadow: inset 2px 0 0 var(--c-accent); }
+.nm-note .is-ai { box-shadow: none; outline: 1.5px solid color-mix(in srgb, var(--c-accent) 72%, transparent); outline-offset: 8px; border-radius: 12px; }
+.nm-note li.is-ai { margin-left: -28px; padding-left: 28px; outline-offset: 6px; }
 .nm-note p, .nm-note li { cursor: text; }
 .nm-chat { position: fixed; z-index: 90; right: 28px; bottom: 28px; width: min(380px, calc(100vw - 48px)); max-height: min(620px, calc(100vh - 56px)); display: flex; flex-direction: column; background: var(--c-card-solid); border: 1px solid var(--c-border); border-radius: 18px; box-shadow: 0 16px 44px rgba(15, 30, 90, .16); padding: 16px 18px 14px; }
 .nm-chat__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
