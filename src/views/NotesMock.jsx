@@ -365,15 +365,13 @@ function Topic({ onBack, done, onToggleDone, name }) {
               ) : (
                 <button type="button" className="nm-end__btn btn-press">Test yourself</button>
               )}
-            </section>
-            {!GUEST && (
-              <div className="nm-done">
+              {!GUEST && (
                 <button type="button" className={`nm-done__btn${done.has(topicName) ? " is-on" : ""}`} aria-pressed={done.has(topicName)} onClick={() => onToggleDone(topicName)}>
-                  <Tick on={done.has(topicName)} />
+                  {done.has(topicName) && <Tick on />}
                   {done.has(topicName) ? "Completed" : "Mark as completed"}
                 </button>
-              </div>
-            )}
+              )}
+            </section>
             {!GUEST && (
               <nav className="nm-pager" aria-label="Nearby topics">
                 <button type="button" className="nm-prev">Nephrotic syndrome</button>
@@ -533,11 +531,10 @@ const CSS = `
 .nm-tick svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.3,1.3); }
 .nm-tick.is-on { background: var(--c-success); box-shadow: none; }
 .nm-tick.is-on svg { opacity: 1; transform: none; }
-.nm-done { margin-top: 28px; }
-.nm-done__btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px; border: 1.5px solid var(--c-border); border-radius: 14px; background: none; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--c-text); cursor: pointer; transition: border-color .16s ease, background .16s ease, color .16s ease, transform .12s ease; }
+.nm-done__btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 4px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--c-sub); cursor: pointer; transition: color .16s ease, transform .12s ease; }
 .nm-done__btn:active { transform: scale(.98); }
-.nm-done__btn.is-on { border-color: color-mix(in srgb, var(--c-success) 45%, transparent); background: color-mix(in srgb, var(--c-success) 9%, transparent); color: var(--c-success); }
-@media (hover: hover) { .nm-done__btn:hover { border-color: var(--c-accent); } .nm-done__btn.is-on:hover { border-color: var(--c-success); } }
+.nm-done__btn.is-on { color: var(--c-success); }
+@media (hover: hover) { .nm-done__btn:hover { color: var(--c-text); } .nm-done__btn.is-on:hover { color: var(--c-success); } }
 
 .app-main:has(.nm-toc) { overflow: visible; }
 .app-content:has(.nm-toc) { overflow: clip; }
@@ -599,8 +596,9 @@ const CSS = `
 .nm-table td { padding: 14px 16px 14px 0; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--c-border) 70%, transparent); }
 .nm-table td:first-child { width: 60px; font-weight: 600; }
 .nm-report { margin-left: 4px; }
-.nm-pager { display: flex; align-items: stretch; justify-content: space-between; gap: 16px; margin-top: 22px; }
-.nm-prev, .nm-next { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 16px; border: 1.5px solid var(--c-border); border-radius: 14px; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; color: var(--c-text); cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .12s ease; }
+.nm-pager { display: flex; align-items: stretch; gap: 14px; margin-top: 28px; }
+.nm-prev, .nm-next { flex: 1; }
+.nm-prev, .nm-next { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 18px; border: 1.5px solid var(--c-border); border-radius: 14px; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; color: var(--c-text); cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .12s ease; }
 .nm-prev { align-items: flex-start; }
 .nm-next { align-items: flex-end; text-align: right; }
 .nm-prev::before { content: "Previous"; font-size: 13px; font-weight: 500; color: var(--c-muted); }
