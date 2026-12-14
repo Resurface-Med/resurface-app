@@ -20,19 +20,35 @@ function lectureNames(node) {
   return node.children.flatMap(lectureNames);
 }
 
+function writtenNote(name) {
+  if (NOTES[name]) return name;
+  const key = name.toLowerCase();
+  return Object.keys(NOTES).find(t => t.toLowerCase() === key) || null;
+}
+
 const YEARS = [...NOTE_FOLDERS]
   .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))
   .map(y => ({
     year: Number(y.name.replace(/\D/g, "")),
     name: y.name,
-    topics: (y.children || []).map(b => ({
-      name: b.name,
-      mine: b.name === "Renal",
-      groups: (b.children || []).map(g => ({
+    topics: (y.children || []).map(b => {
+      const groups = (b.children || []).map(g => ({
         name: g.name,
         topics: lectureNames(g).map(t => [t, null]),
-      })),
-    })),
+      }));
+      for (const [title, note] of Object.entries(NOTES)) {
+        if (note.block !== b.name) continue;
+        const listed = groups.some(g => g.topics.some(([t]) => t.toLowerCase() === title.toLowerCase()));
+        if (listed) continue;
+        let group = groups.find(g => g.name === note.group);
+        if (!group) {
+          group = { name: note.group, topics: [] };
+          groups.push(group);
+        }
+        group.topics.push([title, null]);
+      }
+      return { name: b.name, mine: b.name === "Renal", groups };
+    }),
   }));
 const ORDER = YEARS.flatMap(y => y.topics.flatMap(b => (b.groups || []).flatMap(g => g.topics.map(([t]) => t))));
 
@@ -142,9 +158,9 @@ function Library({ onOpen, done, studyYear }) {
                                     <ul className="nm-topics">
                                       {g.topics.map(([t], i) => (
                                         <li key={`${g.name}:${t}:${i}`} style={{ "--i": i }}>
-                                          <button type="button" className="nm-topic" tabIndex={isOpen ? 0 : -1} onClick={() => NOTES[t] ? onOpen(t) : null}>
-                                            {!GUEST && <Tick on={done.has(t)} />}
-                                            <span>{t}</span>
+                                          <button type="button" className="nm-topic" tabIndex={isOpen ? 0 : -1} onClick={() => { const note = writtenNote(t); if (note) onOpen(note); }}>
+                                            {!GUEST && <Tick on={done.has(writtenNote(t) || t)} />}
+                                            <span>{writtenNote(t) || t}</span>
                                             <Go />
                                           </button>
                                         </li>
