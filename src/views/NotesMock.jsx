@@ -238,7 +238,7 @@ function Topic({ onBack, done, onToggleDone, name }) {
             </div>
           </div>
         )}
-        <div className="nm-frame" style={{ ...band, maxWidth: "none", margin: 0, paddingLeft: 12, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
+        <div className="nm-frame" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           <nav className="nm-toc" aria-label="On this page">
             <span className="nm-toc__h">On this page</span>
             {SECTIONS.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
@@ -512,7 +512,7 @@ const CSS = `
 .nm-frame { display: grid; grid-template-columns: 280px minmax(0, 760px); gap: 56px; justify-content: start; align-items: start; }
 .nm-frame > .nm-note { grid-column: 2; }
 @media (max-width: 1240px) { .nm-frame { grid-template-columns: minmax(0, 760px); } .nm-frame > .nm-note { grid-column: 1; } .nm-toc { display: none !important; } }
-.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; padding-top: 4px; }
+.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; padding-top: 4px; margin-left: -8px; }
 .nm-toc__h { margin-bottom: 14px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--c-text); }
 .nm-toc a { padding: 11px 0 11px 16px; border-left: 2.5px solid var(--c-border); font-size: 18.5px; line-height: 1.4; color: var(--c-sub); text-decoration: none; transition: color .18s ease, border-color .18s ease; }
 .nm-toc a.is-on { border-left-color: var(--c-accent); color: var(--c-text); font-weight: 600; }
