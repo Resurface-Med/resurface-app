@@ -690,7 +690,13 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
                   {next ? <button type="button" className="nm-next" onClick={() => onOpen(next.slug)}>{next.title}</button> : <span />}
                 </nav>
               )}
-              {body.sources && <p className="nm-sources">Based on {body.sources}.</p>}
+              {(body.sources || note.updated_at) && (
+                <p className="nm-sources">
+                  {body.sources && <>Source: {body.sources}</>}
+                  {body.sources && note.updated_at && " · "}
+                  {note.updated_at && <>Updated {new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</>}
+                </p>
+              )}
             </>}
           </article>
           {menu && !spot && <AskMenu rect={menu.rect} onPick={pickAction} />}
