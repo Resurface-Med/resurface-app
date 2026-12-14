@@ -193,15 +193,15 @@ function useCurrent(sections) {
       for (const k of list) {
         const el = document.getElementById(k);
         const head = el?.querySelector("h2") || el;
-        const line = innerWidth <= 900 ? 208 : innerWidth <= 1240 ? 162 : 116;
+        const line = innerHeight * 0.5;
         if (head && head.getBoundingClientRect().top <= line) id = k;
       }
       const root = document.scrollingElement || document.documentElement;
       if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) id = list.at(-1);
       setCur(id);
     };
-    on(); addEventListener("scroll", on, { passive: true });
-    return () => removeEventListener("scroll", on);
+    on(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, [key]);
   const pick = k => { lock.current = Date.now() + 1000; setCur(k); };
   return [cur, pick];
