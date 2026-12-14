@@ -29,20 +29,19 @@ const RENAL = [
     ["Loop and thiazide diuretics", 0.83], ["Drugs to stop in AKI", null], ["Dosing in renal impairment", 0.5],
   ] },
 ];
-const BLOCKS = [
-  { name: "Principles", groups: [{ name: "Foundations", topics: [["Inflammation", null], ["Pharmacokinetics", null]] }] },
-  { name: "Respiratory", groups: [{ name: "Airways", topics: [["Asthma", null]] }] },
-  { name: "Cardiology", groups: [{ name: "Medicine", topics: [["Heart failure", null]] }] },
-  { name: "Renal", mine: true, groups: RENAL },
-  { name: "Gastrointestinal", groups: [{ name: "Medicine", topics: [["Coeliac disease", null]] }] },
-  { name: "Neurology", groups: [{ name: "Medicine", topics: [["Stroke", null]] }] },
+const YEARS = [
+  { year: 1, name: "Year 1", topics: [
+    { name: "Principles", groups: [{ name: "Foundations", topics: [["Inflammation", null], ["Pharmacokinetics", null]] }] },
+  ] },
+  { year: 2, name: "Year 2", topics: [
+    { name: "Respiratory", groups: [{ name: "Airways", topics: [["Asthma", null]] }] },
+    { name: "Cardiology", groups: [{ name: "Medicine", topics: [["Heart failure", null]] }] },
+    { name: "Renal", mine: true, groups: RENAL },
+    { name: "Gastrointestinal", groups: [{ name: "Medicine", topics: [["Coeliac disease", null]] }] },
+    { name: "Neurology", groups: [{ name: "Medicine", topics: [["Stroke", null]] }] },
+  ] },
 ];
-const ORDER = BLOCKS.flatMap(b => (b.groups || []).flatMap(g => g.topics.map(([t]) => t)));
-const FOCUS = [
-  ["Acid–base balance", "Missed 3 in Mock A"],
-  ["Glomerulonephritis", "3 questions due"],
-  ["Heart failure", "Missed 2 in Mock A"],
-];
+const ORDER = YEARS.flatMap(y => y.topics.flatMap(b => (b.groups || []).flatMap(g => g.topics.map(([t]) => t))));
 
 const Tick = ({ on }) => (
   <span className={`nm-tick${on ? " is-on" : ""}`} aria-hidden="true">
@@ -66,10 +65,12 @@ function Hi({ text, q }) {
   return text.split(re).map((part, i) => i % 2 ? <b key={i} className="nm-hit">{part}</b> : part);
 }
 
-function Library({ onOpen, done }) {
+function Library({ onOpen, done, studyYear }) {
   const [q, setQ] = useState(() => qs.get("q") || "");
-  const [open, setOpen] = useState(() => new Set(["Renal"]));
-  const toggle = n => setOpen(o => { const s = new Set(o); if (s.has(n)) s.delete(n); else s.add(n); return s; });
+  const [open, setOpen] = useState(null);
+  const mine = YEARS.some(y => y.year === studyYear) ? studyYear : 2;
+  const shown = open ?? new Set([`Year ${mine}`, mine === 1 ? "Principles" : "Renal"]);
+  const toggle = n => setOpen(() => { const s = new Set(shown); if (s.has(n)) s.delete(n); else s.add(n); return s; });
   return (
     <>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
@@ -117,48 +118,53 @@ function Library({ onOpen, done }) {
             </section>
             );
           })() : <>
-          {!GUEST && (
-            <section className="nm-focus">
-              <h2 className="nm-h2">Worth another read</h2>
-              <ul className="nm-focus__list">
-                {FOCUS.map(([t, why]) => (
-                  <li key={t}><button type="button" onClick={() => onOpen(t)}><span>{t}</span><span className="nm-focus__why">{why}</span><Go /></button></li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {BLOCKS.map(b => {
-            const isOpen = open.has(b.name) && !!b.groups;
+          {YEARS.map(y => {
+            const yearOpen = shown.has(y.name);
             return (
-              <section key={b.name} className={`nm-block${isOpen ? " is-open" : ""}`}>
-                <button type="button" className="nm-block__btn" aria-expanded={isOpen} onClick={() => b.groups ? toggle(b.name) : null}>
-                  <Chev open={isOpen} />
-                  <span className="nm-block__name">{b.name}</span>
-                  {b.mine && !GUEST && <span className="nm-block__mine">Your block</span>}
+              <section key={y.name} className={`nm-year${yearOpen ? " is-open" : ""}`}>
+                <button type="button" className="nm-year__btn" aria-expanded={yearOpen} onClick={() => toggle(y.name)}>
+                  <Chev open={yearOpen} />
+                  <span className="nm-year__name">{y.name}</span>
+                  {!GUEST && y.year === studyYear && <span className="nm-block__mine">Your year</span>}
                 </button>
-                {b.groups && (
-                  <div className="nm-fold" aria-hidden={!isOpen}>
-                    <div className="nm-groups">
-                      {b.groups.map(g => (
-                        <div key={g.name} className="nm-group">
-                          <h3 className="nm-group__name">{g.name}</h3>
-                          <ul className="nm-topics">
-                            {g.topics.map(([t], i) => (
-                              <li key={t} style={{ "--i": i }}>
-                                <button type="button" className="nm-topic" tabIndex={isOpen ? 0 : -1} onClick={() => onOpen(t)}>
-                                  {!GUEST && <Tick on={done.has(t)} />}
-                                  <span>{t}</span>
-                                  <Go />
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
+                <div className="nm-fold" aria-hidden={!yearOpen}>
+                  <div className="nm-year__topics">
+                    {y.topics.map(b => {
+                      const isOpen = yearOpen && shown.has(b.name) && !!b.groups;
+                      return (
+                        <section key={b.name} className={`nm-block${isOpen ? " is-open" : ""}`}>
+                          <button type="button" className="nm-block__btn" aria-expanded={isOpen} tabIndex={yearOpen ? 0 : -1} onClick={() => b.groups ? toggle(b.name) : null}>
+                            <Chev open={isOpen} />
+                            <span className="nm-block__name">{b.name}</span>
+                            {b.mine && !GUEST && <span className="nm-block__mine">Your block</span>}
+                          </button>
+                          {b.groups && (
+                            <div className="nm-fold" aria-hidden={!isOpen}>
+                              <div className="nm-groups">
+                                {b.groups.map(g => (
+                                  <div key={g.name} className="nm-group">
+                                    <h3 className="nm-group__name">{g.name}</h3>
+                                    <ul className="nm-topics">
+                                      {g.topics.map(([t], i) => (
+                                        <li key={t} style={{ "--i": i }}>
+                                          <button type="button" className="nm-topic" tabIndex={isOpen ? 0 : -1} onClick={() => onOpen(t)}>
+                                            {!GUEST && <Tick on={done.has(t)} />}
+                                            <span>{t}</span>
+                                            <Go />
+                                          </button>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </section>
+                      );
+                    })}
                   </div>
-                )}
+                </div>
               </section>
             );
           })}
@@ -771,7 +777,7 @@ function Results({ onOpen }) {
   );
 }
 
-export default function NotesMock() {
+export default function NotesMock({ studyYear }) {
   const view = qs.get("view");
   const [topic, setTopic] = useState(() => qs.get("topic"));
   const [done, setDone] = useState(() => new Set(["Chronic kidney disease", "Haemolytic uraemic syndrome", "The nephron and filtration", "Loop and thiazide diuretics"]));
@@ -786,7 +792,7 @@ export default function NotesMock() {
       {topic ? <Topic onBack={() => setTopic(null)} onOpen={open} done={done} onToggleDone={toggleDone} name={topic} land={land} />
         : screen === "wrong" ? <WrongAnswer onRead={() => { history.replaceState(null, "", "?topic=aki&from=q2"); setTopic("aki"); setScreen(null); }} />
         : screen === "results" ? <Results onOpen={open} />
-        : <Library onOpen={open} done={done} />}
+        : <Library onOpen={open} done={done} studyYear={studyYear} />}
       </div>
     </div>
   );
@@ -810,13 +816,17 @@ const CSS = `
 .nm-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: #0f1b3d; }
 .nm-h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--c-sub); }
 
-.nm-focus { margin-bottom: 32px; }
-.nm-focus__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.nm-focus__list button { display: flex; align-items: center; gap: 14px; width: calc(100% + 24px); margin: 0 -12px; padding: 11px 12px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 18px; font-weight: 500; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
-.nm-focus__why { font-size: 14.5px; font-weight: 400; color: var(--c-muted); }
-.nm-focus__list .nm-go { margin-left: auto; }
-@media (hover: hover) { .nm-focus__list button:hover { background: color-mix(in srgb, var(--c-accent) 8%, var(--c-card-solid)); } .nm-focus__list button:hover .nm-go { opacity: 1; transform: none; stroke: var(--c-accent); } }
-
+.nm-year { border-top: 1px solid var(--c-border); }
+.nm-year.is-open > .nm-fold { grid-template-rows: 1fr; }
+.nm-year__btn { display: flex; align-items: center; gap: 14px; width: calc(100% + 24px); margin: 0 -12px; padding: 22px 12px; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
+@media (hover: hover) { .nm-year__btn:hover { background: var(--c-surface2); } }
+.nm-year__name { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.nm-year__topics { padding: 0 0 0 18px; }
+.nm-year__topics > .nm-block:last-child { margin-bottom: 10px; }
+.nm-year .nm-block { border-top-color: color-mix(in srgb, var(--c-border) 80%, transparent); }
+.nm-year .nm-block__btn { padding: 16px 12px; }
+.nm-year .nm-block__name { font-size: 18px; }
+.nm-year__btn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .nm-block { border-top: 1px solid var(--c-border); }
 .nm-block__btn { display: flex; align-items: center; gap: 14px; width: calc(100% + 24px); margin: 0 -12px; padding: 20px 12px; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
 @media (hover: hover) { .nm-block__btn:hover { background: var(--c-surface2); } }
@@ -825,10 +835,12 @@ const CSS = `
 .nm-block__name { font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
 .nm-block__mine { font-size: 14px; color: var(--c-muted); }
 
-.nm-groups { padding: 4px 0 30px 30px; display: flex; flex-direction: column; gap: 26px; }
+.nm-groups { padding: 0 0 0 30px; display: flex; flex-direction: column; gap: 26px; }
+.nm-groups > .nm-group:first-child { margin-top: 4px; }
+.nm-groups > .nm-group:last-child { margin-bottom: 30px; }
 .nm-group__name { margin: 0 0 6px 12px; font-size: 14px; font-weight: 600; color: var(--c-muted); }
 .nm-topics { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 28px; }
-@media (max-width: 760px) { .nm-topics { columns: 1; } .nm-groups { padding-left: 0; } .nm-group__name { margin-left: 12px; } }
+@media (max-width: 760px) { .nm-topics { columns: 1; } .nm-groups { padding-left: 0; } .nm-group__name { margin-left: 12px; } .nm-year__topics { padding-left: 0; } }
 .nm-topics li { break-inside: avoid; }
 .nm-topic { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 16.5px; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease, transform .12s ease; }
 .nm-topic:active { transform: scale(.985); }
@@ -838,7 +850,7 @@ const CSS = `
   .nm-topic:hover .nm-go { opacity: 1; transform: none; stroke: var(--c-accent); }
 }
 .nm-topic span { transition: color .16s ease; }
-.nm-topic:focus-visible, .nm-block__btn:focus-visible, .nm-focus__list button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.nm-topic:focus-visible, .nm-block__btn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .nm-tick { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; border-radius: 50%; transition: background .2s ease; }
 .nm-done__btn .nm-tick { box-shadow: inset 0 0 0 1.5px var(--c-surface3); }
 .nm-tick svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.3,1.3); }
