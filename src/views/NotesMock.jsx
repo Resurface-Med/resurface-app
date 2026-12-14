@@ -433,8 +433,8 @@ export default function NotesMock() {
 const CSS = `
 .nm-enter { animation: nm-in .32s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes nm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.nm-title { margin: 0; font-size: clamp(34px, 4vw, 46px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: #fff; }
-.nm-title--topic { font-size: clamp(36px, 4.4vw, 52px); }
+.nm-title { margin: 0; font-size: clamp(30px, 3.6vw, 42px); font-weight: 600; letter-spacing: -1.1px; line-height: 1.14; color: var(--c-on-field); }
+.nm-title--topic { font-size: clamp(30px, 3.6vw, 42px); }
 .nm-go { width: 14px; height: 14px; flex: none; margin-left: auto; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .45; transform: none; transition: opacity .18s ease, transform .18s ease, stroke .18s ease; }
 .nm-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s cubic-bezier(.2,.7,.2,1); }
 .nm-fold > * { overflow: hidden; min-height: 0; }
