@@ -224,7 +224,7 @@ function Library({ index, error, studyYear, onOpen, tab, onTab }) {
 
 const ACTIONS = [
   { k: "explain", label: "Explain", Icon: Lightbulb, msg: "Explain this" },
-  { k: "simpler", label: "Simpler", Icon: Feather, msg: "Explain this in simpler terms" },
+  { k: "simpler", label: "Simplify", Icon: Feather, msg: "Explain this in simpler terms" },
   { k: "test", label: "Test me", Icon: ListChecks, msg: "Test me on this" },
   { k: "ask", label: "Ask", Icon: MessageCircle, msg: null },
 ];
