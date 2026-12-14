@@ -172,8 +172,10 @@ function Miss({ id, open, onToggle, children, misses }) {
       <div className={`nm-fold${open ? " is-open" : ""}`} aria-hidden={!open}>
         <div>
           <div className="nm-miss__q">
+            <p className="nm-miss__why">This line is marked because you missed a question on it.</p>
             <p>{m.q}</p>
-            <p><span className="nm-miss__you">You said {m.you}.</span> {m.right}.</p>
+            <p><span className="nm-miss__you">Your answer was {m.you}.</span></p>
+            <p>The correct answer is {m.right}.</p>
           </div>
         </div>
       </div>
@@ -634,7 +636,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-miss .nm-fold > div { overflow: hidden; }
 .nm-miss__q { margin: 8px 0 12px; padding: 14px 18px; border-radius: 14px; background: var(--c-surface2); font-size: 16px; line-height: 1.5; }
 .nm-miss__q p { margin: 0; }
-.nm-miss__q p + p { margin-top: 4px; }
+.nm-miss__q p + p { margin-top: 6px; }
+.nm-miss__why { color: var(--c-sub); }
 .nm-miss__you { color: var(--c-danger); }
 
 .nm-end { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 64px; padding-top: 36px; border-top: 1px solid var(--c-border); }
