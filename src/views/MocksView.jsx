@@ -383,13 +383,16 @@ function MockExam({ paper, startedAt, onSubmitted }) {
 }
 
 /* ── Results ─────────────────────────────────────────────────────────
-   Straight after handing in, and from Review on the list. Drawn the way
-   UWorld and Quesmed do theirs (Rafil picked it over three "coach"
-   versions, 2026-12-14): a score ring with plain counts, how the year did
-   as rows, every question with the share of the year who got it right
-   (mock_qstats, 0132), and a subject table under Analysis. Colour is only
-   in the data. Any question opens in full; Retry incorrect puts the ones
-   you missed back in front of you, unmarked. */
+   Straight after handing in, and from Review on the list. Built like
+   every other page (Rafil, 2026-12-14, option B): the score large in the
+   band with two figures under it, a wave, then one sheet with a single
+   row of tabs (All, Incorrect, Omitted, By subject) and the list. How the
+   year did, overall and per question (mock_qstats, 0132), only shows once
+   YEAR_MIN students have sat the paper; before that it would mislead.
+   Any question opens in full; Retry incorrect puts the ones you missed
+   back in front of you, unmarked. */
+
+const YEAR_MIN = 10;
 
 const MARK = {
   ok: <path d="M2.6 6.3l2.2 2.2L9.4 3.6" />,
@@ -397,22 +400,9 @@ const MARK = {
   om: <path d="M3.5 6h5" />,
 };
 
-function ScoreRing({ value }) {
-  const c = 2 * Math.PI * 42;
-  return (
-    <div className="mres-ring">
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <circle cx="48" cy="48" r="42" className="mres-ring__track" />
-        <circle cx="48" cy="48" r="42" className="mres-ring__fill" strokeDasharray={`${(c * value).toFixed(1)} ${c.toFixed(1)}`} />
-      </svg>
-      <span className="mres-ring__label"><b>{pct(value)}</b>Correct</span>
-    </div>
-  );
-}
-
 function QRows({ list, showYear, onOpen }) {
   return (
-    <div className="mres-grp">
+    <div className="mres-list">
       {list.map((it, k) => (
         <button key={it.i} type="button" className="mres-q" onClick={() => onOpen(k)}>
           <span className="mres-q__n">{it.i + 1}</span>
@@ -420,7 +410,7 @@ function QRows({ list, showYear, onOpen }) {
             <svg viewBox="0 0 12 12" aria-hidden="true">{MARK[it.state]}</svg>
           </span>
           <span className="mres-q__s"><span className="mres-q__stem">{it.q.q}</span><span className="mres-q__sec">{it.section}</span></span>
-          {showYear && it.year != null && <span className="mres-q__y"><b>{pct(it.year)}</b>year</span>}
+          {showYear && it.year != null && <span className="mres-q__y" title="Of your year, got it right">{pct(it.year)}</span>}
         </button>
       ))}
     </div>
@@ -428,14 +418,13 @@ function QRows({ list, showYear, onOpen }) {
 }
 
 function MockResults({ result, onOpen, onRetry, onClose }) {
-  const { paper, data, picks, seconds } = result;
+  const { paper, data, picks } = result;
   const items = useMemo(() => (data.questions ?? []).map((q, i) => {
     const pick = picks?.[i] ?? null;
     return {
       i, q,
       state: pick === null ? "om" : pick === q.ans ? "ok" : "bad",
       section: q.section || q.topic?.title || "Other",
-      topic: q.topic?.title || null,
       year: data.qstats?.[i] ?? null,
     };
   }), [data.questions, data.qstats, picks]);
@@ -443,117 +432,87 @@ function MockResults({ result, onOpen, onRetry, onClose }) {
   items.forEach(it => { counts[it.state] += 1; });
   const total = data.total || items.length || 1;
   const cohort = data.cohort;
-  const many = cohort?.n > 1;
-  const [tab, setTab] = useState("results");
-  const [show, setShow] = useState("all");
-  const [by, setBy] = useState("section");
-  const hasTopics = items.some(it => it.topic && it.topic !== it.section);
-  const shown = show === "all" ? items : items.filter(it => it.state === show);
+  const showYear = (cohort?.n ?? 0) >= YEAR_MIN;
+  const top = showYear ? Math.max(1, Math.round((1 - (cohort.below ?? 0)) * 100)) : null;
+  const [tab, setTab] = useState("all");
+  const shown = tab === "all" ? items : items.filter(it => it.state === tab);
   const missed = items.filter(it => it.state !== "ok");
-  /* The ones you missed that most of the year got: where marks were
-     cheapest to win back. */
-  const costly = useMemo(() => [...missed].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)), [missed]);
-  const table = useMemo(() => {
+  const subjects = useMemo(() => {
     const m = new Map();
     items.forEach(it => {
-      const k = by === "topic" ? it.topic || it.section : it.section;
-      const r = m.get(k) ?? { name: k, right: 0, total: 0 };
+      const r = m.get(it.section) ?? { name: it.section, right: 0, total: 0 };
       r.total += 1; if (it.state === "ok") r.right += 1;
-      m.set(k, r);
+      m.set(it.section, r);
     });
     return [...m.values()].sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total);
-  }, [items, by]);
-  const top = many ? Math.max(1, Math.round((1 - (cohort.below ?? 0)) * 100)) : null;
+  }, [items]);
+  const retry = () => onRetry(missed.map(it => it.i));
+  const review = () => onOpen(items.map(it => it.i), 0);
 
   return (
     <div className="mres" role="dialog" aria-modal="true" aria-label={`${paper.title} results`}>
-      <header className="mres__nav">
-        <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Back to mocks">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
-        <div className="mres__title"><b>{paper.title}</b><span>Handed in{seconds ? ` · ${clock(seconds * 1000)}` : ""}</span></div>
-      </header>
-      <div className="mres__tabs" role="tablist" aria-label="Results">
-        {[["results", "Results"], ["analysis", "Analysis"]].map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>{label}</button>
-        ))}
+      <div className="mres__band">
+        <div className="mres__in">
+          <div className="mres__bar">
+            <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Back to mocks">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+            <span className="mres__paper">{paper.title}</span>
+          </div>
+          <div className="mres__hero">
+            <div>
+              <p className="mres__big">{pct(data.correct / total)}</p>
+              <div className="mres__pair">
+                <div><b>{data.correct} of {total}</b><span>correct</span></div>
+                {showYear && <div><b>Top {top}%</b><span>of your year</span></div>}
+              </div>
+            </div>
+            <div className="mres__acts">
+              {missed.length > 0 && <button type="button" className="mres-btn is-ghost btn-press" onClick={retry}>Retry incorrect</button>}
+              <button type="button" className="mres-btn is-white btn-press" onClick={review}>Review answers</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="mres__scroll">
-        <div className="mres__inner">
+      <Wave from="var(--c-bg)" to="var(--c-card-solid)" height="clamp(18px, min(3.2vw, 4.2vh), 46px)" />
+      <div className="mres__sheet">
+        <div className="mres__in">
           {result.note && <p className="mres-note">{result.note}</p>}
-          {tab === "results" ? (
-            <div className="mres__cols">
-              <div>
-                <div className="mres-grp mres-score">
-                  <ScoreRing value={data.correct / total} />
-                  <div className="mres-counts">
-                    <div>Correct<em>{counts.ok}</em></div>
-                    <div>Incorrect<em>{counts.bad}</em></div>
-                    <div>Omitted<em>{counts.om}</em></div>
-                  </div>
-                </div>
-                <p className="mres-h">{many ? "Your year" : "Timing"}</p>
-                <div className="mres-grp mres-rows">
-                  {many && <div><span>Year average</span><b>{pct(cohort.mean)}</b></div>}
-                  {many && <div><span>Your position</span><b>Top {top}% of {cohort.n}</b></div>}
-                  <div><span>Time used</span><b>{seconds ? clock(seconds * 1000) : "–"} of {paper.minutes}:00</b></div>
-                </div>
-              </div>
-              <div>
-                <p className="mres-h">Questions {many && <span>% year correct</span>}</p>
-                <div className="mres-seg" role="tablist" aria-label="Show">
-                  {[["all", `All ${items.length}`], ["bad", `Incorrect ${counts.bad}`], ["om", `Omitted ${counts.om}`]].map(([k, label]) => (
-                    <button key={k} type="button" role="tab" aria-selected={show === k} className={show === k ? "is-on" : ""} onClick={() => setShow(k)}>{label}</button>
-                  ))}
-                </div>
-                {shown.length ? <QRows list={shown} showYear={many} onOpen={k => onOpen(shown.map(it => it.i), k)} />
-                  : <p className="mres-empty">None.</p>}
-              </div>
-            </div>
+          <div className="mres-tabs" role="tablist" aria-label="Show">
+            {[["all", "All", items.length], ["bad", "Incorrect", counts.bad], ["om", "Omitted", counts.om], ["subject", "By subject", null]].map(([k, label, n]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>
+                {label}{n != null && <b>{n}</b>}
+              </button>
+            ))}
+          </div>
+          {tab === "subject" ? (
+            <table className="mres-tbl">
+              <thead><tr><th>Subject</th><th>Total</th><th>Correct</th></tr></thead>
+              <tbody>
+                {subjects.map(r => {
+                  const p = r.right / r.total;
+                  return (
+                    <tr key={r.name} className={p < 0.6 ? "is-low" : ""}>
+                      <td><span className="mres-tbl__name">{r.name}</span><span className="mres-tbl__bar"><i style={{ width: `${p * 100}%` }} /></span></td>
+                      <td>{r.total}</td>
+                      <td className="mres-tbl__pc">{r.right} ({pct(p)})</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : shown.length ? (
+            <QRows list={shown} showYear={showYear} onOpen={k => onOpen(shown.map(it => it.i), k)} />
           ) : (
-            <div className="mres__cols">
-              <div>
-                {hasTopics && (
-                  <div className="mres-seg" role="tablist" aria-label="Group by">
-                    {[["section", "Subjects"], ["topic", "Topics"]].map(([k, label]) => (
-                      <button key={k} type="button" role="tab" aria-selected={by === k} className={by === k ? "is-on" : ""} onClick={() => setBy(k)}>{label}</button>
-                    ))}
-                  </div>
-                )}
-                <div className="mres-grp">
-                  <table className="mres-tbl">
-                    <thead><tr><th>{by === "topic" ? "Topic" : "Subject"}</th><th>Total</th><th>Correct</th></tr></thead>
-                    <tbody>
-                      {table.map(r => {
-                        const p = r.right / r.total, low = p < 0.6;
-                        return (
-                          <tr key={r.name} className={low ? "is-low" : ""}>
-                            <td><span className="mres-tbl__name">{r.name}</span><span className="mres-tbl__bar"><i style={{ width: `${p * 100}%` }} /></span></td>
-                            <td>{r.total}</td>
-                            <td className="mres-tbl__pc">{r.right} ({pct(p)})</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div>
-                <p className="mres-h">{many ? "Missed, most of the year got right" : "Missed"}</p>
-                {costly.length ? <QRows list={costly} showYear={many} onOpen={k => onOpen(costly.map(it => it.i), k)} />
-                  : <p className="mres-empty">You didn't miss any.</p>}
-              </div>
-            </div>
+            <p className="mres-empty">None.</p>
           )}
         </div>
       </div>
       <footer className="mres__foot">
-        {missed.length > 0 && (
-          <button type="button" className="mres-btn btn-press" onClick={() => onRetry(missed.map(it => it.i))}>Retry incorrect</button>
-        )}
-        <button type="button" className="mres-btn is-primary btn-press" onClick={() => onOpen(items.map(it => it.i), 0)}>Review answers</button>
+        {missed.length > 0 && <button type="button" className="mres-btn btn-press" onClick={retry}>Retry incorrect</button>}
+        <button type="button" className="mres-btn is-primary btn-press" onClick={review}>Review answers</button>
       </footer>
     </div>
   );

@@ -13076,126 +13076,91 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mock-shell .quiz-rail__head { flex-wrap: wrap; row-gap: 2px; }
 .mock-shell .mock-rail__count { flex-basis: 100%; }
 
-/* Mock results (MockResults): UWorld / Quesmed style, 2026-12-14. Grouped
-   white sections on the soft surface, colour only in the data. */
+/* Mock results (MockResults), 2026-12-14: the app's band, a wave, then one
+   sheet. One edge for everything: .mres__in. */
 .mres {
   position: fixed; inset: 0; z-index: 55;
   display: flex; flex-direction: column;
-  background: var(--c-surface2);
-  --mres-w: 1080px;
-}
-.mres__nav {
-  flex: none; position: relative;
-  display: flex; align-items: center; justify-content: center;
-  min-height: 56px;
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) 60px 8px;
-  background: var(--c-bg); color: #fff;
-}
-.mres__nav .quiz-shell__close { position: absolute; left: clamp(10px, 2vw, 22px); bottom: 8px; }
-.mres__title { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.3; }
-.mres__title b { font-size: 15.5px; font-weight: 600; }
-.mres__title span { font-size: 12.5px; color: rgba(255, 255, 255, 0.75); }
-.mres__tabs {
-  flex: none; display: flex;
-  padding: 0 max(0px, calc((100% - var(--mres-w)) / 2));
+  overflow-y: auto;
   background: var(--c-card-solid);
-  border-bottom: 1px solid var(--c-border);
 }
-.mres__tabs button {
-  flex: 1; border: 0; background: none; font: inherit; cursor: pointer;
-  padding: 12px 0 10px; font-size: 14.5px; font-weight: 500; color: var(--c-muted);
+.mres__in { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 clamp(18px, 3vw, 28px); box-sizing: border-box; }
+.mres__band { flex: none; background: var(--c-bg); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 14px) 0 4px; }
+.mres__bar { display: flex; align-items: center; gap: 12px; }
+.mres__paper { font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, 0.85); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mres__hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: clamp(14px, 2.4vh, 22px) 0 8px; }
+.mres__big { margin: 0; font-size: clamp(60px, 8vw, 76px); font-weight: 600; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.mres__pair { display: flex; margin-top: 16px; }
+.mres__pair > div { display: flex; flex-direction: column; gap: 2px; }
+.mres__pair > div + div { margin-left: 26px; padding-left: 26px; border-left: 1px solid rgba(255, 255, 255, 0.24); }
+.mres__pair b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mres__pair span { font-size: 13px; color: rgba(255, 255, 255, 0.72); }
+.mres__acts { display: flex; gap: 8px; flex: none; }
+.mres__sheet { flex: 1; background: var(--c-card-solid); padding-bottom: 28px; }
+.mres-note { margin: 4px 0 6px; padding: 11px 14px; border-radius: 14px; background: var(--c-surface2); font-size: 13.5px; line-height: 1.45; color: var(--c-sub); }
+.mres-empty { margin: 16px 0 0; font-size: 14px; color: var(--c-muted); }
+
+.mres-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--c-border); overflow-x: auto; scrollbar-width: none; }
+.mres-tabs::-webkit-scrollbar { display: none; }
+.mres-tabs button {
+  flex: none; border: 0; background: none; font: inherit; cursor: pointer;
+  padding: 12px 0 10px; margin-bottom: -1px;
+  font-size: 14px; font-weight: 500; color: var(--c-muted); white-space: nowrap;
   border-bottom: 2px solid transparent;
 }
-.mres__tabs button.is-on { color: var(--c-text); font-weight: 600; border-bottom-color: var(--c-accent); }
-@media (min-width: 900px) {
-  .mres__tabs { padding-left: max(clamp(16px, 3vw, 28px), calc((100% - var(--mres-w)) / 2 + 16px)); gap: 28px; }
-  .mres__tabs button { flex: none; }
-}
-.mres__scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.mres__inner { max-width: var(--mres-w); margin: 0 auto; padding: 4px clamp(12px, 3vw, 28px) 28px; box-sizing: border-box; }
-.mres__cols { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) {
-  .mres__cols { grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
-  .mres__cols > div:first-child { position: sticky; top: 0; }
-}
-.mres-note { margin: 14px 0 0; padding: 11px 14px; border-radius: 14px; background: var(--c-card-solid); font-size: 13.5px; line-height: 1.45; color: var(--c-sub); }
-.mres-grp { margin-top: 14px; background: var(--c-card-solid); border-radius: 14px; overflow: hidden; }
-.mres-h {
-  display: flex; justify-content: space-between; gap: 12px;
-  margin: 20px 4px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-muted);
-}
-.mres-h + .mres-grp, .mres-h + .mres-seg { margin-top: 8px; }
-.mres-empty { margin: 14px 4px 0; font-size: 14px; color: var(--c-muted); }
-
-.mres-score { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: center; padding: 18px 16px; }
-.mres-ring { position: relative; width: 96px; height: 96px; }
-.mres-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.mres-ring circle { fill: none; stroke-width: 7; }
-.mres-ring__track { stroke: var(--c-surface3); }
-.mres-ring__fill { stroke: var(--c-success); stroke-linecap: round; }
-.mres-ring__label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--c-muted); line-height: 1.15; }
-.mres-ring__label b { font-size: 22px; font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums; }
-.mres-counts > div { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 14px; color: var(--c-sub); }
-.mres-counts em {
-  font-style: normal; min-width: 30px; padding: 1px 8px; border-radius: 999px; text-align: center;
-  background: var(--c-surface2); font-size: 12.5px; font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums;
-}
-.mres-rows > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14.5px; }
-.mres-rows > div + div { border-top: 1px solid var(--c-border); }
-.mres-rows span { color: var(--c-sub); }
-.mres-rows b { font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums; }
-
-.mres-seg { display: flex; margin-top: 14px; padding: 2px; border-radius: 9px; background: var(--c-surface3); }
-.mres-seg button {
-  flex: 1; border: 0; background: none; font: inherit; cursor: pointer;
-  padding: 6px 4px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--c-sub);
-}
-.mres-seg button.is-on { background: var(--c-card-solid); color: var(--c-text); font-weight: 600; box-shadow: 0 1px 3px rgba(var(--c-ink-rgb), 0.14); }
+.mres-tabs button.is-on { color: var(--c-text); font-weight: 600; border-bottom-color: var(--c-accent); }
+.mres-tabs b { margin-left: 5px; font-weight: 600; opacity: 0.6; font-variant-numeric: tabular-nums; }
 
 .mres-q {
-  display: grid; grid-template-columns: 24px 20px minmax(0, 1fr) auto; gap: 10px; align-items: center;
-  width: 100%; padding: 11px 14px 11px 10px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit;
+  display: grid; grid-template-columns: 22px 18px minmax(0, 1fr) auto; gap: 11px; align-items: center;
+  width: 100%; padding: 11px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit;
 }
 .mres-q + .mres-q { border-top: 1px solid var(--c-border); }
-@media (hover: hover) { .mres-q:hover { background: var(--c-overlay); } }
+@media (hover: hover) { .mres-q:hover .mres-q__stem { color: var(--c-accent); } }
 .mres-q__n { font-size: 12.5px; font-weight: 600; color: var(--c-muted); text-align: right; font-variant-numeric: tabular-nums; }
-.mres-q__m { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
-.mres-q__m svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mres-q__m { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.mres-q__m svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .mres-q__m.is-ok { background: var(--c-success); }
 .mres-q__m.is-bad { background: var(--c-danger); }
 .mres-q__m.is-om { background: var(--c-surface3); color: var(--c-muted); }
 .mres-q__s { display: flex; flex-direction: column; min-width: 0; }
 .mres-q__stem { font-size: 14px; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mres-q__sec { font-size: 12px; color: var(--c-muted); }
-.mres-q__y { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; color: var(--c-muted); line-height: 1.25; font-variant-numeric: tabular-nums; }
-.mres-q__y b { font-size: 13px; font-weight: 600; color: var(--c-sub); }
+.mres-q__sec { font-size: 12px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mres-q__y { font-size: 12.5px; font-weight: 600; color: var(--c-sub); font-variant-numeric: tabular-nums; }
 
 .mres-tbl { width: 100%; border-collapse: collapse; }
 .mres-tbl th {
-  padding: 12px 14px 8px; text-align: right;
+  padding: 14px 0 8px; text-align: right;
   font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-muted);
 }
-.mres-tbl td { padding: 11px 14px; border-top: 1px solid var(--c-border); font-size: 14px; text-align: right; vertical-align: top; color: var(--c-text); font-variant-numeric: tabular-nums; }
+.mres-tbl td { padding: 11px 0; border-top: 1px solid var(--c-border); font-size: 14px; text-align: right; vertical-align: top; color: var(--c-text); font-variant-numeric: tabular-nums; }
+.mres-tbl th + th, .mres-tbl td + td { padding-left: 16px; }
 .mres-tbl th:first-child, .mres-tbl td:first-child { text-align: left; }
 .mres-tbl__name { display: block; margin-bottom: 7px; }
-.mres-tbl__bar { display: block; max-width: 160px; height: 4px; border-radius: 2px; background: var(--c-surface3); overflow: hidden; }
+.mres-tbl__bar { display: block; max-width: 180px; height: 4px; border-radius: 2px; background: var(--c-surface3); overflow: hidden; }
 .mres-tbl__bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-success); }
 .mres-tbl__pc { color: var(--c-sub); white-space: nowrap; }
 .mres-tbl tr.is-low .mres-tbl__bar i { background: var(--c-danger); }
 .mres-tbl tr.is-low .mres-tbl__pc { color: var(--c-danger); font-weight: 600; }
 
-.mres__foot {
-  flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  padding: 12px clamp(12px, 3vw, 28px) calc(env(safe-area-inset-bottom, 0px) + 14px);
-  background: var(--c-card-solid); border-top: 1px solid var(--c-border);
-}
-.mres__foot > :only-child { grid-column: 1 / -1; }
-@media (min-width: 900px) {
-  .mres__foot { display: flex; justify-content: flex-end; padding-right: max(clamp(16px, 3vw, 28px), calc((100% - var(--mres-w)) / 2 + 16px)); }
-}
 .mres-btn {
-  border: 0; border-radius: 12px; padding: 13px 22px; cursor: pointer;
-  font: inherit; font-size: 14.5px; font-weight: 600;
+  border: 0; border-radius: 12px; padding: 12px 20px; cursor: pointer;
+  font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap;
   background: var(--c-surface2); color: var(--c-text);
 }
 .mres-btn.is-primary { background: var(--c-accent); color: #fff; }
+.mres-btn.is-white { background: #fff; color: #3562f5; }
+.mres-btn.is-ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.mres__foot { display: none; }
+@media (max-width: 700px) {
+  .mres__acts { display: none; }
+  .mres__foot {
+    position: sticky; bottom: 0; flex: none;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+    background: var(--c-card-solid); border-top: 1px solid var(--c-border);
+  }
+  .mres__foot > :only-child { grid-column: 1 / -1; }
+  .mres-tabs { gap: 16px; }
+  .mres-tabs button { font-size: 13.5px; }
+}
