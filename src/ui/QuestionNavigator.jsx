@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 
-function rowState(i, idx, sels, results) {
-  const answered = sels[i] !== undefined;
+function rowState(i, idx, sels, results, blind) {
+  const answered = sels[i] !== undefined && sels[i] !== null;
   if (i === idx) return "current";
-  if (answered) return results[i]?.correct ? "ok" : "bad";
+  /* blind: a mock in progress, where answered must not say right or wrong. */
+  if (answered) return blind ? "done" : results[i]?.correct ? "ok" : "bad";
   return "idle";
 }
 
@@ -17,7 +18,7 @@ function FlagMark() {
 }
 
 /** Left-rail jump list for an active session. */
-export default function QuestionNavigator({ queue, idx, sels, results, flagged, onJump }) {
+export default function QuestionNavigator({ queue, idx, sels, results, flagged, onJump, blind = false }) {
   const activeRef = useRef(null);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function QuestionNavigator({ queue, idx, sels, results, flagged, 
   return (
     <nav className="quiz-rail__list" aria-label="Questions">
       {queue.map((_, i) => {
-        const state = rowState(i, idx, sels, results);
+        const state = rowState(i, idx, sels, results, blind);
         const isCurrent = i === idx;
         const isFlagged = flagged?.has(queue[i].id);
         return (
@@ -45,7 +46,7 @@ export default function QuestionNavigator({ queue, idx, sels, results, flagged, 
             data-in="left"
             style={{ "--i": Math.min(i, 14), "--step": "26ms" }}
             aria-current={isCurrent ? "true" : undefined}
-            aria-label={`Question ${i + 1}${state === "ok" ? ", correct" : state === "bad" ? ", wrong" : isCurrent ? ", current" : ""}${isFlagged ? ", flagged" : ""}`}
+            aria-label={`Question ${i + 1}${state === "ok" ? ", correct" : state === "bad" ? ", wrong" : state === "done" ? ", answered" : isCurrent ? ", current" : ""}${isFlagged ? ", flagged" : ""}`}
           >
             <span className="quiz-rail__mark" aria-hidden="true">
               {state === "ok" ? (

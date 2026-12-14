@@ -13017,3 +13017,81 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
 .quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
 .quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }
+
+/* ── Mocks (2026-12-14, src/views/MocksView.jsx) ───────────────────── */
+.mocks-sub { margin: 8px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.82); }
+.mocks-error { margin: 0 0 16px; color: var(--c-danger); font-size: 14.5px; }
+.mocks-year + .mocks-year { margin-top: 30px; }
+.mocks-year__title { margin: 0 0 12px; font-size: 18px; font-weight: 600; color: var(--c-text); }
+.mocks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mock-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+  background: var(--c-card-solid);
+}
+.mock-row__main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mock-row__title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 16px; font-weight: 600; color: var(--c-text); }
+.mock-row__draft { font-size: 12px; font-weight: 600; color: var(--c-muted); }
+.mock-row__meta { font-size: 13.5px; color: var(--c-sub); }
+.mock-row__stat { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.mock-row__state { font-size: 14px; color: var(--c-sub); }
+.mock-row__state b { font-weight: 600; color: var(--c-text); }
+.mock-row__state.is-new { color: var(--c-muted); }
+.mock-row__cohort { font-size: 12.5px; color: var(--c-muted); }
+.mock-row__acts { display: flex; align-items: center; gap: 14px; }
+.mock-row__go {
+  border: 0; border-radius: 999px; padding: 10px 20px;
+  background: var(--c-accent); color: #fff; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+}
+.mock-row__go:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 640px) {
+  .mock-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .mock-row__stat { grid-column: 1; grid-row: 2; align-items: flex-start; text-align: left; }
+  .mock-row__acts { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* The clock in the exam header: hideable, as the real paper shows none. */
+.mock-clock {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: 6px; padding: 7px 12px; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.mock-clock.is-hidden { color: rgba(255, 255, 255, 0.75); }
+.mock-clock.is-low:not(.is-hidden) { background: #fff; color: var(--c-danger); }
+.mock-rail__count { font-size: 13px; color: var(--c-sub); }
+.quiz-rail__row.is-done .quiz-rail__mark { background: var(--c-text); color: var(--c-card-solid); }
+.mock-finish {
+  border: 0; background: none; padding: 8px 6px; margin-right: 6px;
+  font: inherit; font-size: 14.5px; font-weight: 600; color: var(--c-sub); cursor: pointer;
+}
+.mock-finish:hover { color: var(--c-text); }
+
+/* The score, over everything, in the app's popup layout. */
+.mock-result {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--c-bg) 92%, transparent);
+}
+.mock-result__card {
+  width: min(100%, 440px);
+  padding: 30px 28px 24px;
+  border-radius: 26px;
+  background: var(--c-card-solid);
+  box-shadow: var(--c-card-shadow-lift);
+  text-align: center;
+}
+.mock-result__paper { margin: 0; font-size: 14px; font-weight: 600; color: var(--c-sub); }
+.mock-result__score { margin: 6px 0 2px; font-size: 64px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--c-text); }
+.mock-result__line { margin: 6px 0 0; font-size: 15px; color: var(--c-sub); }
+.mock-result__cohort { margin: 16px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--c-text); }
+.mock-result__cohort b { font-weight: 600; }
+.mock-result__acts { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; }
+.mock-result__acts .quiz-shell__foot-btn--primary { margin-left: 0; }
+.mock-shell .quiz-rail__head { flex-wrap: wrap; row-gap: 2px; }
+.mock-shell .mock-rail__count { flex-basis: 100%; }

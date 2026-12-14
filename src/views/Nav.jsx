@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDrawerSwipe } from "../ui/useDrawerSwipe";
-import { Bell, BookOpen, ChartBar, House, NotePencil, ShieldCheck, SignOut, StackPlus, Trophy } from "../ui/navIcons";
+import { Bell, BookOpen, ChartBar, Exam, House, NotePencil, ShieldCheck, SignOut, StackPlus, Trophy } from "../ui/navIcons";
 import { NAV_GROUPS, V } from "../ui/theme";
 import Avatar from "../ui/Avatar";
 import { isChristmas } from "../ui/Christmas";
@@ -14,6 +14,7 @@ const ICONS = {
   [V.ADMIN]: ShieldCheck,
   [V.NEWS]: Bell,
   [V.NOTES]: NotePencil,
+  [V.MOCKS]: Exam,
 };
 
 export function Sidebar({ view, setView, dueCount, showNotes = false, email, displayName, avatar = null, onSignOut, isAdmin = false, unreadAnnouncements = 0, onOpenAnnouncements = null }) {

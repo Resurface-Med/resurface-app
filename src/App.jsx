@@ -94,6 +94,7 @@ const CHUNK = {
   [V.ADMIN]:       chunk(() => import("./views/AdminView")),
   [V.NEWS]:        chunk(() => import("./views/AnnouncementsView")),
   [V.NOTES]:       chunk(() => import("./views/NotesView")),
+  [V.MOCKS]:       chunk(() => import("./views/MocksView")),
 };
 const StudyMode       = lazy(CHUNK[V.STUDY]);
 const ProgressView    = lazy(CHUNK[V.PROGRESS]);
@@ -103,6 +104,7 @@ const GenerateMode    = lazy(CHUNK[V.GENERATE]);
 const AdminView       = lazy(CHUNK[V.ADMIN]);
 const AnnouncementsView = lazy(CHUNK[V.NEWS]);
 const NotesView = lazy(CHUNK[V.NOTES]);
+const MocksView = lazy(CHUNK[V.MOCKS]);
 
 const PRACTICE_SESSION_KEY = "pq_practice_session";
 
@@ -1810,6 +1812,8 @@ export default function App() {
           {v === V.LEADERBOARD && <LeaderboardView userId={user.id} />}
 
           {v === V.NOTES && <NotesView onStudy={() => go(V.STUDY)} />}
+
+          {v === V.MOCKS && (online ? <MocksView /> : <NeedsConnection title="Mocks">Mocks are marked on the server, so they open when you’re back online.</NeedsConnection>)}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}
 

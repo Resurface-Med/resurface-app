@@ -176,7 +176,7 @@ export function TopicNote({ topic, hl, qid, deckId }) {
   );
 }
 
-export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPrev, onToggleBookmark, isBookmarked, isLast, nextLabel, onSaveEdit, focusMode = false, hideActions = false, aiOpen = false, onAiOpenChange, onControlsChange, peerSplit = null, onOpenNote = null, coverOptions = false, bare = false }) {
+export default function QuestionCard({ q, sel, timedOut, blankLabel = "Time's up.", onAnswer, onNext, onPrev, onToggleBookmark, isBookmarked, isLast, nextLabel, onSaveEdit, focusMode = false, hideActions = false, aiOpen = false, onAiOpenChange, onControlsChange, peerSplit = null, onOpenNote = null, coverOptions = false, bare = false }) {
   const showSource = usePref("showSource");
   const answered = sel !== null || timedOut;
   /* Covered until you've thought of your answer (2026-11-05); one tap or
@@ -545,7 +545,7 @@ export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPre
 
       {timedOut && sel === null && (
         <div className="q-feedback is-timeout anim-shake">
-          <b>Time&apos;s up.</b> Correct answer was <b>{"ABCDE"[q.ans]} — {q.opts[q.ans]}</b>
+          <b>{blankLabel}</b> Correct answer was <b>{"ABCDE"[q.ans]} — {q.opts[q.ans]}</b>
         </div>
       )}
 
