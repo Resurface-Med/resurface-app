@@ -238,7 +238,7 @@ const NOTE_PILLS = [
   ["Explain in simpler terms", "explain"],
 ];
 
-function NoteChat({ passage, onClose }) {
+function NoteChat({ passage, partial, onClose, onShow }) {
   const [draft, setDraft] = useState("");
   const [msgs, setMsgs] = useState([]);
   const [test, setTest] = useState(null);
@@ -323,7 +323,11 @@ function NoteChat({ passage, onClose }) {
           </svg>
         </button>
       </header>
-      <p className="nm-chat__about">{passage}</p>
+      <button type="button" className="nm-chat__quote" onClick={onShow}>
+        <span className="nm-chat__quote-label">{partial ? "Asking about this selection" : "Asking about this line"}</span>
+        <span className="nm-chat__quote-text">{passage}</span>
+        <span className="nm-chat__quote-go">Show in the note</span>
+      </button>
       <div ref={thread} className="ai-dock__thread">
         {msgs.map(msg => (
           <div key={msg.id} className={`ai-dock__msg is-${msg.role}`}>
@@ -371,7 +375,7 @@ function NoteChat({ passage, onClose }) {
             type="text"
             value={draft}
             onChange={e => setDraft(e.target.value)}
-            placeholder={test ? "Your answer" : "Ask a follow-up…"}
+            placeholder={test ? "Your answer" : msgs.length ? "Ask a follow-up…" : "Ask about this line…"}
             disabled={waiting}
             className="ai-dock__input"
             aria-label={test ? "Your answer" : "Your question"}
@@ -394,14 +398,16 @@ function AiLine({ id, tag: Tag = "p", ai, className, children }) {
   return (
     <Tag
       data-ai={id}
-      className={`${className || ""}${on ? " is-ai" : ""}`.trim()}
+      className={`${className || ""}${on ? " is-ai" : ""}${ai.look && ai.active === id ? " is-look" : ""}`.trim()}
       onClick={e => {
         if (ai.active === id || e.target.closest("button, .nm-miss__line, .nm-ai")) return;
         const picked = window.getSelection()?.toString().trim();
         const whole = e.currentTarget.innerText.trim();
-        ai.pick(id, picked && picked.length > 2 ? picked : whole);
+        const partial = !!(picked && picked.length > 2 && picked !== whole);
+        ai.pick(id, partial ? picked : whole, partial);
       }}
     >
+      {ai.active === id && <span className="nm-askmark">{ai.partial ? "Asking about this selection" : "Asking about this line"}</span>}
       {children}
     </Tag>
   );
@@ -569,11 +575,20 @@ function Topic({ onBack, onOpen, done, onToggleDone, name, land }) {
   const fromMiss = from && (misses?.[from] || MISSED[from]);
   const [spot, setSpot] = useState(null);
   const [landId, setLandId] = useState(null);
+  const [look, setLook] = useState(false);
+  const showLine = () => {
+    const el = document.querySelector(`[data-ai="${spot?.id}"]`);
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    setLook(true);
+    setTimeout(() => setLook(false), 1200);
+  };
   const ai = {
     active: spot?.id || null,
     landId,
     passage: spot?.passage || "",
-    pick: (id, passage) => { setLandId(null); setSpot({ id, passage }); },
+    partial: !!spot?.partial,
+    look,
+    pick: (id, passage, partial) => { setLandId(null); setLook(false); setSpot({ id, passage, partial }); },
     close: () => setSpot(null),
   };
   useEffect(() => {
@@ -677,7 +692,7 @@ function Topic({ onBack, onOpen, done, onToggleDone, name, land }) {
             )}
             {note && <p className="nm-sources">Reviewed by Dr Amara Okafor, 2 December 2026. Based on {note.sources}. <a href="#" className="nm-report" onClick={e => e.preventDefault()}>Spot a mistake?</a></p>}
           </article>
-      {spot && <NoteChat key={spot.passage} passage={spot.passage} onClose={ai.close} />}
+      {spot && <NoteChat key={spot.passage} passage={spot.passage} partial={spot.partial} onClose={ai.close} onShow={showLine} />}
         </div>
       </div>
     </div>
@@ -929,12 +944,18 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-note li.is-ai { margin-left: -28px; padding-left: 28px; outline-offset: 6px; }
 .nm-note p, .nm-note li { cursor: text; }
 .nm-chat.ai-dock { position: fixed; z-index: 90; top: 16px; right: 16px; bottom: 16px; width: clamp(320px, 30vw, 400px); height: auto; border: 1px solid var(--c-border); box-shadow: 0 8px 28px rgba(15, 30, 90, .08); }
-.nm-chat__about { margin: 0; padding: 0 22px 2px; font-size: 13.5px; line-height: 1.45; color: var(--c-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nm-askmark { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--c-accent); }
+.nm-note .is-look { outline-color: var(--c-accent); outline-width: 2px; }
+.nm-chat__quote { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 2px 20px 8px; padding: 0 0 0 12px; border: 0; border-left: 2px solid var(--c-accent); background: none; text-align: left; cursor: pointer; font: inherit; }
+.nm-chat__quote-label { font-size: 13px; font-weight: 600; color: var(--c-accent); }
+.nm-chat__quote-text { font-size: 14.5px; line-height: 1.45; color: var(--c-text); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.nm-chat__quote-go { font-size: 13.5px; font-weight: 600; color: var(--c-accent); }
 @media (max-width: 900px) {
   .nm-chat.ai-dock { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; z-index: 95; transform-origin: center bottom; animation: ai-sheet-in .46s cubic-bezier(.16, 1, .3, 1) both; }
   .nm-chat.ai-dock.is-closing { animation: ai-sheet-out .28s cubic-bezier(.4, 0, 1, 1) both; }
   .nm-chat.ai-dock .ai-dock__head { padding: calc(12px + var(--safe-t, 0px)) 16px 10px; }
-  .nm-chat__about { padding-left: 16px; padding-right: 16px; }
+  .nm-chat__quote { margin-left: 16px; margin-right: 16px; }
+  .nm-chat__quote-go { display: none; }
 }
 .nm-answer { margin: 0 0 22px; }
 .nm-answer p { margin: 0; max-width: 760px; font-size: 17px; line-height: 1.65; color: var(--c-text); }
