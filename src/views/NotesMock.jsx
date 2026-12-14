@@ -232,64 +232,157 @@ function sameish(given, want) {
   return !!a && (a === b || b.includes(a) || a.includes(b));
 }
 
+const NOTE_PILLS = [
+  ["Explain this", "explain"],
+  ["Test me on this", "test"],
+  ["Explain in simpler terms", "explain"],
+];
+
 function NoteChat({ passage, onClose }) {
   const [draft, setDraft] = useState("");
   const [msgs, setMsgs] = useState([]);
   const [test, setTest] = useState(null);
-  const log = useRef(null);
-  useEffect(() => { log.current?.scrollTo(0, log.current.scrollHeight); }, [msgs, test]);
+  const [waiting, setWaiting] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const thread = useRef(null);
+  const inputRef = useRef(null);
+  const asked = useRef(0);
+  const phone = () => window.matchMedia("(max-width: 900px)").matches;
+  const close = () => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(onClose, phone() ? 280 : 400);
+  };
   useEffect(() => {
-    const onKey = e => { if (e.key === "Escape") onClose(); };
+    const onKey = e => { if (e.key === "Escape") close(); };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [onClose]);
-  const ask = text => {
+  });
+  useEffect(() => {
+    if (!phone()) inputRef.current?.focus();
+  }, []);
+  useEffect(() => {
+    const el = thread.current;
+    if (!el) return;
+    const asks = el.querySelectorAll(".ai-dock__msg.is-user");
+    if (asks.length > asked.current) {
+      const last = asks[asks.length - 1];
+      el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+    }
+    asked.current = asks.length;
+  }, [msgs, waiting]);
+  const reply = (lines, after) => {
+    setWaiting(true);
+    setTimeout(() => {
+      setMsgs(m => [...m, { id: `a-${Date.now()}`, role: "assistant", lines, rating: null }]);
+      setWaiting(false);
+      after?.();
+      if (!phone()) inputRef.current?.focus();
+    }, 700);
+  };
+  const say = (label, kind) => {
+    if (waiting) return;
+    setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: label }]);
+    setDraft("");
+    if (kind === "test") {
+      const next = makeTest(passage);
+      setTest(next);
+      reply([next.prompt]);
+      return;
+    }
+    setTest(null);
+    reply(explainPassage(passage));
+  };
+  const send = text => {
     const q = text.trim();
-    if (!q) return;
-    setTest(null);
-    setMsgs(m => [...m, { who: "you", text: q }, { who: "note", lines: answerAsk(q, passage) }]);
+    if (!q || waiting) return;
+    setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: q }]);
     setDraft("");
+    if (test) {
+      const ok = sameish(q, test.answer);
+      const answer = test.answer;
+      setTest(null);
+      reply([ok ? `That matches this line. The answer is ${answer}.` : `That does not match this line. The answer is ${answer}.`]);
+      return;
+    }
+    reply(answerAsk(q, passage));
   };
-  const explain = () => {
-    setTest(null);
-    setMsgs(m => [...m, { who: "note", lines: explainPassage(passage) }]);
-  };
-  const startTest = () => {
-    setTest(makeTest(passage));
-    setDraft("");
-    setMsgs(m => [...m, { who: "note", lines: ["A question from this line."] }]);
-  };
-  const check = () => {
-    if (!test || !draft.trim()) return;
-    const ok = sameish(draft, test.answer);
-    setMsgs(m => [...m, { who: "you", text: draft.trim() }, { who: "note", lines: [ok ? `That matches this line. The answer is ${test.answer}.` : `That does not match this line. The answer is ${test.answer}.`] }]);
-    setTest(null);
-    setDraft("");
-  };
+  const rate = (id, value) => setMsgs(m => m.map(msg => msg.id === id ? { ...msg, rating: msg.rating === value ? null : value } : msg));
   return createPortal(
-    <aside className="nm-chat" role="dialog" aria-label="Ask about this line">
-      <div className="nm-chat__head">
-        <span>About this line</span>
-        <button type="button" onClick={onClose}>Close</button>
-      </div>
-      <p className="nm-chat__line">{passage}</p>
-      <div className="nm-chat__acts">
-        <button type="button" onClick={explain}>Explain this</button>
-        <button type="button" onClick={startTest}>Test me on this</button>
-      </div>
-      <div className="nm-chat__log" ref={log}>
-        {msgs.map((m, i) => (
-          <div key={i} className={`nm-chat__msg is-${m.who}`}>
-            {m.text && <p>{m.text}</p>}
-            {m.lines?.map((line, j) => <p key={j}>{line}</p>)}
+    <aside className={`ai-dock nm-chat${closing ? " is-closing" : ""}`} role="dialog" aria-label="Resurface AI">
+      <header className="ai-dock__head">
+        <h2 className="ai-dock__brand" aria-label="Resurface AI">
+          <span className="ai-dock__suffix">
+            <span className="ai-dock__name">Resurface </span>
+            <span className="ai-dock__ai">AI</span>
+          </span>
+        </h2>
+        <button type="button" className="ai-dock__close btn-press" onClick={close} aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4L4 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+      </header>
+      <p className="nm-chat__about">{passage}</p>
+      <div ref={thread} className="ai-dock__thread">
+        {msgs.map(msg => (
+          <div key={msg.id} className={`ai-dock__msg is-${msg.role}`}>
+            {msg.role === "assistant" ? (
+              <div className="ai-dock__reply">
+                <div className="ai-dock__bubble">
+                  <div className="ai-md">{msg.lines.map((line, i) => <p key={i}>{line}</p>)}</div>
+                </div>
+                <div className="ai-dock__rate">
+                  <button type="button" className={`ai-dock__rate-btn${msg.rating === "up" ? " is-on" : ""}`} aria-label="Helpful" aria-pressed={msg.rating === "up"} onClick={() => rate(msg.id, "up")}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M5 7.5V13H3.2A1.2 1.2 0 012 11.8V8.7A1.2 1.2 0 013.2 7.5H5zm0 0l1.7-4.1A1.4 1.4 0 018.1 2.5h.2c.7 0 1.2.7 1 1.4L8.8 6h3.5a1.7 1.7 0 011.6 2.2l-.8 3.2A2 2 0 0111.2 13H5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  <button type="button" className={`ai-dock__rate-btn${msg.rating === "down" ? " is-on" : ""}`} aria-label="Not helpful" aria-pressed={msg.rating === "down"} onClick={() => rate(msg.id, "down")}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M5 8.5V3H3.2A1.2 1.2 0 002 4.2v3.1A1.2 1.2 0 003.2 8.5H5zm0 0l1.7 4.1a1.4 1.4 0 001.4 1H8.3c.7 0 1.2-.7 1-1.4L8.8 10H12.3a1.7 1.7 0 001.6-2.2l-.8-3.2A2 2 0 0011.2 3H5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="ai-dock__bubble">{msg.text}</p>
+            )}
           </div>
         ))}
-        {test && <p className="nm-chat__prompt">{test.prompt}</p>}
+        {waiting && (
+          <p className="ai-dock__wait" aria-live="polite">
+            <span className="ai-dock__dots" aria-hidden="true"><span /><span /><span /></span>
+            <span className="ai-dock__stage">Reading this line…</span>
+          </p>
+        )}
       </div>
-      <form className="nm-chat__ask" onSubmit={e => { e.preventDefault(); test ? check() : ask(draft); }}>
-        <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={test ? "Your answer" : "Ask about this line"} aria-label={test ? "Your answer" : "Ask about this line"} />
-        <button type="submit">{test ? "Check" : "Ask"}</button>
-      </form>
+      <footer className="ai-dock__foot">
+        {msgs.length === 0 && !waiting && (
+          <div className="ai-dock__pills is-in">
+            {NOTE_PILLS.map(([label, kind]) => (
+              <button key={label} type="button" className="ai-dock__pill btn-press" onClick={() => say(label, kind)}>{label}</button>
+            ))}
+          </div>
+        )}
+        <form className="ai-dock__compose" onSubmit={e => { e.preventDefault(); send(draft); }}>
+          <input
+            ref={inputRef}
+            type="text"
+            value={draft}
+            onChange={e => setDraft(e.target.value)}
+            placeholder={test ? "Your answer" : "Ask a follow-up…"}
+            disabled={waiting}
+            className="ai-dock__input"
+            aria-label={test ? "Your answer" : "Your question"}
+          />
+          <button type="submit" className="ai-dock__send btn-press" disabled={waiting || !draft.trim()} aria-label="Send">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 12V4M8 4L5 7M8 4l3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </form>
+      </footer>
     </aside>,
     document.body
   );
@@ -835,22 +928,14 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-note .is-ai { box-shadow: none; outline: 1.5px solid color-mix(in srgb, var(--c-accent) 72%, transparent); outline-offset: 8px; border-radius: 12px; }
 .nm-note li.is-ai { margin-left: -28px; padding-left: 28px; outline-offset: 6px; }
 .nm-note p, .nm-note li { cursor: text; }
-.nm-chat { position: fixed; z-index: 90; right: 28px; bottom: 28px; width: min(380px, calc(100vw - 48px)); max-height: min(620px, calc(100vh - 56px)); display: flex; flex-direction: column; background: var(--c-card-solid); border: 1px solid var(--c-border); border-radius: 18px; box-shadow: 0 16px 44px rgba(15, 30, 90, .16); padding: 16px 18px 14px; }
-.nm-chat__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
-.nm-chat__head span { font-size: 15.5px; font-weight: 600; color: var(--c-text); }
-.nm-chat__head button { padding: 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--c-muted); cursor: pointer; }
-.nm-chat__line { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--c-border); font-size: 14.5px; line-height: 1.5; color: var(--c-sub); max-height: 7.5em; overflow: auto; }
-.nm-chat__acts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
-.nm-chat__acts button { padding: 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
-.nm-chat__log { flex: 1; min-height: 72px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 10px; }
-.nm-chat__msg p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; }
-.nm-chat__msg.is-you p { color: var(--c-text); font-weight: 600; }
-.nm-chat__msg.is-note p { color: var(--c-sub); }
-.nm-chat__prompt { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--c-text); }
-.nm-chat__ask { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--c-border); padding-top: 8px; }
-.nm-chat__ask input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15.5px; color: var(--c-text); outline: none; padding: 6px 0; }
-.nm-chat__ask button { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
-@media (max-width: 700px) { .nm-chat { right: 12px; left: 12px; bottom: calc(12px + var(--safe-b, 0px)); width: auto; max-height: min(68vh, 560px); } }
+.nm-chat.ai-dock { position: fixed; z-index: 90; top: 16px; right: 16px; bottom: 16px; width: clamp(320px, 30vw, 400px); height: auto; border: 1px solid var(--c-border); box-shadow: 0 8px 28px rgba(15, 30, 90, .08); }
+.nm-chat__about { margin: 0; padding: 0 22px 2px; font-size: 13.5px; line-height: 1.45; color: var(--c-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 900px) {
+  .nm-chat.ai-dock { inset: 0; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; z-index: 95; transform-origin: center bottom; animation: ai-sheet-in .46s cubic-bezier(.16, 1, .3, 1) both; }
+  .nm-chat.ai-dock.is-closing { animation: ai-sheet-out .28s cubic-bezier(.4, 0, 1, 1) both; }
+  .nm-chat.ai-dock .ai-dock__head { padding: calc(12px + var(--safe-t, 0px)) 16px 10px; }
+  .nm-chat__about { padding-left: 16px; padding-right: 16px; }
+}
 .nm-answer { margin: 0 0 22px; }
 .nm-answer p { margin: 0; max-width: 760px; font-size: 17px; line-height: 1.65; color: var(--c-text); }
 
