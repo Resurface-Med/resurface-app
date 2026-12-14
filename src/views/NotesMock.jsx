@@ -232,60 +232,66 @@ function sameish(given, want) {
   return !!a && (a === b || b.includes(a) || a.includes(b));
 }
 
-function AiPanel({ passage, onClose }) {
-  const [mode, setMode] = useState(null);
+function NoteChat({ passage, onClose }) {
   const [draft, setDraft] = useState("");
-  const [replies, setReplies] = useState([]);
+  const [msgs, setMsgs] = useState([]);
   const [test, setTest] = useState(null);
-  const [mark, setMark] = useState(null);
+  const log = useRef(null);
+  useEffect(() => { log.current?.scrollTo(0, log.current.scrollHeight); }, [msgs, test]);
+  useEffect(() => {
+    const onKey = e => { if (e.key === "Escape") onClose(); };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [onClose]);
   const ask = text => {
     const q = text.trim();
     if (!q) return;
-    setReplies(r => [...r, { q, lines: answerAsk(q, passage) }]);
+    setTest(null);
+    setMsgs(m => [...m, { who: "you", text: q }, { who: "note", lines: answerAsk(q, passage) }]);
     setDraft("");
   };
-  return (
-    <div className="nm-ai" onClick={e => e.stopPropagation()}>
-      <div className="nm-ai__acts">
-        <button type="button" onClick={() => { setMode("explain"); setReplies([{ lines: explainPassage(passage) }]); }}>Explain this</button>
-        <button type="button" onClick={() => { setMode("ask"); setReplies([]); }}>Ask about this</button>
-        <button type="button" onClick={() => { setMode("test"); setTest(makeTest(passage)); setMark(null); setDraft(""); setReplies([]); }}>Test me on this</button>
-        <button type="button" className="nm-ai__close" onClick={onClose}>Close</button>
+  const explain = () => {
+    setTest(null);
+    setMsgs(m => [...m, { who: "note", lines: explainPassage(passage) }]);
+  };
+  const startTest = () => {
+    setTest(makeTest(passage));
+    setDraft("");
+    setMsgs(m => [...m, { who: "note", lines: ["A question from this line."] }]);
+  };
+  const check = () => {
+    if (!test || !draft.trim()) return;
+    const ok = sameish(draft, test.answer);
+    setMsgs(m => [...m, { who: "you", text: draft.trim() }, { who: "note", lines: [ok ? `That matches this line. The answer is ${test.answer}.` : `That does not match this line. The answer is ${test.answer}.`] }]);
+    setTest(null);
+    setDraft("");
+  };
+  return createPortal(
+    <aside className="nm-chat" role="dialog" aria-label="Ask about this line">
+      <div className="nm-chat__head">
+        <span>About this line</span>
+        <button type="button" onClick={onClose}>Close</button>
       </div>
-      {mode === "ask" && !replies.length && (
-        <form className="nm-ai__ask" onSubmit={e => { e.preventDefault(); ask(draft); }}>
-          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="What do you want to know about this line?" aria-label="Ask about this line" />
-          <button type="submit">Ask</button>
-        </form>
-      )}
-      {mode !== "test" && !!replies.length && (
-        <div className="nm-ai__out">
-          <p className="nm-ai__label">{mode === "explain" ? "Explained from this line" : "Answered from this line"}</p>
-          {replies.map((r, i) => (
-            <div key={i}>
-              {r.q && <p className="nm-ai__asked">{r.q}</p>}
-              {r.lines.map((line, j) => <p key={j}>{line}</p>)}
-            </div>
-          ))}
-          <form className="nm-ai__ask" onSubmit={e => { e.preventDefault(); ask(draft); setMode("ask"); }}>
-            <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a follow-up about this line" aria-label="Ask a follow-up about this line" />
-            <button type="submit">Ask</button>
-          </form>
-        </div>
-      )}
-      {mode === "test" && test && (
-        <div className="nm-ai__out">
-          <p className="nm-ai__label">A question from this line</p>
-          <p>{test.prompt}</p>
-          <form className="nm-ai__ask" onSubmit={e => { e.preventDefault(); setMark(sameish(draft, test.answer) ? "right" : "wrong"); }}>
-            <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Your answer" aria-label="Your answer" />
-            <button type="submit">Check</button>
-          </form>
-          {mark === "right" && <p>That matches this line. The answer is {test.answer}.</p>}
-          {mark === "wrong" && <p>That does not match this line. The answer is {test.answer}.</p>}
-        </div>
-      )}
-    </div>
+      <p className="nm-chat__line">{passage}</p>
+      <div className="nm-chat__acts">
+        <button type="button" onClick={explain}>Explain this</button>
+        <button type="button" onClick={startTest}>Test me on this</button>
+      </div>
+      <div className="nm-chat__log" ref={log}>
+        {msgs.map((m, i) => (
+          <div key={i} className={`nm-chat__msg is-${m.who}`}>
+            {m.text && <p>{m.text}</p>}
+            {m.lines?.map((line, j) => <p key={j}>{line}</p>)}
+          </div>
+        ))}
+        {test && <p className="nm-chat__prompt">{test.prompt}</p>}
+      </div>
+      <form className="nm-chat__ask" onSubmit={e => { e.preventDefault(); test ? check() : ask(draft); }}>
+        <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={test ? "Your answer" : "Ask about this line"} aria-label={test ? "Your answer" : "Ask about this line"} />
+        <button type="submit">{test ? "Check" : "Ask"}</button>
+      </form>
+    </aside>,
+    document.body
   );
 }
 
@@ -304,7 +310,6 @@ function AiLine({ id, tag: Tag = "p", ai, className, children }) {
       }}
     >
       {children}
-      {ai.active === id && <AiPanel passage={ai.passage} onClose={ai.close} />}
     </Tag>
   );
 }
@@ -572,6 +577,7 @@ function Topic({ onBack, onOpen, done, onToggleDone, name, land }) {
             )}
             {note && <p className="nm-sources">Reviewed by Dr Amara Okafor, 2 December 2026. Based on {note.sources}. <a href="#" className="nm-report" onClick={e => e.preventDefault()}>Spot a mistake?</a></p>}
           </article>
+      {spot && <NoteChat key={spot.passage} passage={spot.passage} onClose={ai.close} />}
         </div>
       </div>
     </div>
@@ -743,7 +749,7 @@ const CSS = `
 @media (hover: hover) { .nm-bar__cta:hover { filter: brightness(1.06); transform: translateY(-1px); } }
 .nm-bar__cta:active { transform: scale(.98); }
 .nm-page.is-bar .nm-toc { top: 28px; }
-.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; margin-left: -8px; transition: top .28s ease; }
+.nm-toc { position: sticky; top: 28px; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; margin-left: -22px; transition: top .28s ease; }
 .nm-toc__h { margin-bottom: 16px; font-size: 16.5px; font-weight: 600; letter-spacing: -.02em; color: var(--c-text); }
 .nm-toc a { padding: 7px 0 7px 14px; border-left: 2px solid var(--c-border); font-size: 15.5px; line-height: 1.45; color: var(--c-sub); text-decoration: none; transition: color .18s ease, border-color .18s ease; }
 .nm-toc a.is-on { border-left-color: var(--c-accent); color: var(--c-text); font-weight: 600; }
@@ -821,17 +827,22 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-miss__whyans { margin-top: 8px !important; color: var(--c-sub); }
 .nm-note .is-ai { box-shadow: inset 2px 0 0 var(--c-accent); }
 .nm-note p, .nm-note li { cursor: text; }
-.nm-ai { margin: 8px 0 4px; cursor: default; }
-.nm-ai__acts { display: flex; flex-wrap: wrap; gap: 14px 16px; }
-.nm-ai__acts button { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
-.nm-ai__close { color: var(--c-muted) !important; font-weight: 500 !important; }
-.nm-ai__out { margin: 10px 0 6px; padding: 2px 0 2px 14px; border-left: 2px solid var(--c-border); color: var(--c-sub); font-size: 16.5px; line-height: 1.65; }
-.nm-ai__label { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--c-muted); }
-.nm-ai__out p { margin: 0 0 8px; }
-.nm-ai__asked { color: var(--c-text); font-weight: 600; }
-.nm-ai__ask { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.nm-ai__ask input { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--c-border); background: none; font: inherit; font-size: 16px; color: var(--c-text); outline: none; padding: 6px 0; }
-.nm-ai__ask button { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
+.nm-chat { position: fixed; z-index: 90; right: 28px; bottom: 28px; width: min(380px, calc(100vw - 48px)); max-height: min(620px, calc(100vh - 56px)); display: flex; flex-direction: column; background: var(--c-card-solid); border: 1px solid var(--c-border); border-radius: 18px; box-shadow: 0 16px 44px rgba(15, 30, 90, .16); padding: 16px 18px 14px; }
+.nm-chat__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.nm-chat__head span { font-size: 15.5px; font-weight: 600; color: var(--c-text); }
+.nm-chat__head button { padding: 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 500; color: var(--c-muted); cursor: pointer; }
+.nm-chat__line { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--c-border); font-size: 14.5px; line-height: 1.5; color: var(--c-sub); max-height: 7.5em; overflow: auto; }
+.nm-chat__acts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
+.nm-chat__acts button { padding: 0; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
+.nm-chat__log { flex: 1; min-height: 72px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 10px; }
+.nm-chat__msg p { margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; }
+.nm-chat__msg.is-you p { color: var(--c-text); font-weight: 600; }
+.nm-chat__msg.is-note p { color: var(--c-sub); }
+.nm-chat__prompt { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--c-text); }
+.nm-chat__ask { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--c-border); padding-top: 8px; }
+.nm-chat__ask input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15.5px; color: var(--c-text); outline: none; padding: 6px 0; }
+.nm-chat__ask button { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
+@media (max-width: 700px) { .nm-chat { right: 12px; left: 12px; bottom: calc(12px + var(--safe-b, 0px)); width: auto; max-height: min(68vh, 560px); } }
 .nm-answer { margin: 0 0 22px; }
 .nm-answer p { margin: 0; max-width: 760px; font-size: 17px; line-height: 1.65; color: var(--c-text); }
 
