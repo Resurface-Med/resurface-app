@@ -5,7 +5,7 @@ import PopupPreview from "./PopupPreview";
 import { QUESTIONS } from "../data";
 import {
   fetchOverview, fetchOverviewDaily, fetchStorage, fetchPeople, fetchPeopleDaily, fetchGeneratedDaily,
-  setAdmin, fetchIsOwner, fetchFlags, clearFlags, fetchAiQuota, adminDeleteFeatured, fetchLeaderboardWeek,
+  setAdmin, fetchIsOwner, fetchFlags, fetchResolvedFlags, clearFlags, fetchAiQuota, adminDeleteFeatured, fetchLeaderboardWeek,
   fetchAdminDashboard, kickAdminDashboard,
 } from "../lib/remote";
 import { readAdminCopy, saveAdminCopy } from "../lib/offlineStore";
@@ -681,7 +681,7 @@ function People() {
 
 /* ── Reported ─────────────────────────────────────────────────────── */
 
-function FlagRow({ row, index, onCleared }) {
+function FlagRow({ row, index, onCleared, resolved = false }) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [edits, bump] = useState(0);
@@ -726,10 +726,16 @@ function FlagRow({ row, index, onCleared }) {
         <span className="flagq__reasons">{(row.reasons ?? []).map(r => REASONS[r] ?? r).join(" · ")}</span>
         <span className="flagq__acts">
           {(q?.featured || q?.gen) && <button type="button" className="gen-link" onClick={() => setEditing(true)} disabled={busy}>Edit question</button>}
-          {q?.featured && <button type="button" className="gen-link adm-danger-link" onClick={remove} disabled={busy}>Delete</button>}
-          <button type="button" className="gen-link" onClick={clear} disabled={busy}>
-            {busy ? "…" : "Mark as dealt with"}
-          </button>
+          {resolved ? (
+            <span className="adm-dim">Resolved {new Date(row.resolved_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+          ) : (
+            <>
+              {q?.featured && <button type="button" className="gen-link adm-danger-link" onClick={remove} disabled={busy}>Delete</button>}
+              <button type="button" className="gen-link" onClick={clear} disabled={busy}>
+                {busy ? "…" : "Mark as dealt with"}
+              </button>
+            </>
+          )}
         </span>
       </div>
       <p className="flagq__stem">
@@ -756,19 +762,57 @@ function FlagRow({ row, index, onCleared }) {
   );
 }
 
+/* Due and Resolved (2026-12-14): the history of reports already dealt with
+   sits behind a switch, so the due list stays the default. */
 function Flags({ onCount }) {
+  const [view, setView] = useState("due");
   const [{ rows, error }, setState] = useSection("flags", fetchFlags);
+  const [{ rows: done, error: doneError }, setDone] = useSection("flagsResolved", fetchResolvedFlags);
   useEffect(() => { if (rows) onCount?.(rows.length); }, [rows, onCount]);
-  if (error) return <Empty>{error}</Empty>;
-  if (!rows) return <Empty>&nbsp;</Empty>;
-  if (rows.length === 0) return <Empty>Nothing reported. A question shows up here when a student reports it.</Empty>;
-  return (
-    <ul className="flagq-list">
-      {rows.map((r, i) => (
-        <FlagRow key={r.question_id} row={r} index={i}
-          onCleared={id => setState(s => ({ ...s, rows: s.rows.filter(x => x.question_id !== id) }))} />
+
+  const switcher = (
+    <div className="ax-filters" role="tablist" aria-label="Reports">
+      {[["due", `Due${rows ? ` · ${rows.length}` : ""}`], ["resolved", "Resolved"]].map(([k, label]) => (
+        <button key={k} type="button" role="tab" aria-selected={view === k}
+          className={`ax-filter${view === k ? " is-on" : ""}`} onClick={() => setView(k)}>{label}</button>
       ))}
-    </ul>
+    </div>
+  );
+
+  if (view === "resolved") {
+    return (
+      <>
+        {switcher}
+        {doneError ? <Empty>{doneError}</Empty>
+          : !done ? <Empty>&nbsp;</Empty>
+          : done.length === 0 ? <Empty>Nothing resolved yet. Reports you mark as dealt with show up here.</Empty>
+          : (
+            <ul className="flagq-list">
+              {done.map((r, i) => <FlagRow key={r.question_id} row={r} index={i} resolved />)}
+            </ul>
+          )}
+      </>
+    );
+  }
+  return (
+    <>
+      {switcher}
+      {error ? <Empty>{error}</Empty>
+        : !rows ? <Empty>&nbsp;</Empty>
+        : rows.length === 0 ? <Empty>Nothing reported. A question shows up here when a student reports it.</Empty>
+        : (
+          <ul className="flagq-list">
+            {rows.map((r, i) => (
+              <FlagRow key={r.question_id} row={r} index={i}
+                onCleared={id => {
+                  setState(s => ({ ...s, rows: s.rows.filter(x => x.question_id !== id) }));
+                  // The newly resolved one joins the history straight away.
+                  fetchResolvedFlags().then(r => setDone(s => ({ ...s, rows: r, error: "" })), () => {});
+                }} />
+            ))}
+          </ul>
+        )}
+    </>
   );
 }
 

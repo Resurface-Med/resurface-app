@@ -1281,6 +1281,14 @@ export async function fetchFlags() {
   return data ?? [];
 }
 
+/* Reports already dealt with, newest first (0130), for the Reported tab's
+   Resolved view. */
+export async function fetchResolvedFlags() {
+  const { data, error } = await supabase.rpc("admin_flags_resolved");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 /* This person's reports that have been resolved and not yet shown to them
    (migration 0091), for ReportResolved. App ids, as the flags hold them. */
 export async function fetchResolvedReports() {
