@@ -400,7 +400,7 @@ const MARK = {
   om: <path d="M3.5 6h5" />,
 };
 
-function QRows({ list, showYear, onOpen }) {
+function QRows({ list, showYear, onOpen, inTopic = false }) {
   return (
     <div className="mres-list">
       {list.map((it, k) => (
@@ -409,11 +409,25 @@ function QRows({ list, showYear, onOpen }) {
           <span className={`mres-q__m is-${it.state}`} aria-label={it.state === "ok" ? "Correct" : it.state === "bad" ? "Incorrect" : "Omitted"}>
             <svg viewBox="0 0 12 12" aria-hidden="true">{MARK[it.state]}</svg>
           </span>
-          <span className="mres-q__s"><span className="mres-q__stem">{it.q.q}</span><span className="mres-q__sec">{it.section}</span></span>
+          <span className="mres-q__s"><span className="mres-q__stem">{it.q.q}</span>{!inTopic && <span className="mres-q__sec">{it.topic || it.section}</span>}</span>
           {showYear && it.year != null && <span className="mres-q__y" title="Of your year, got it right">{pct(it.year)}</span>}
         </button>
       ))}
     </div>
+  );
+}
+
+function SubjectRow({ r, level, open, onToggle }) {
+  const p = r.right / r.total;
+  return (
+    <button type="button" className={`mres-sr is-l${level}${p < 0.6 ? " is-low" : ""}`} aria-expanded={open} onClick={onToggle}>
+      <svg className="mres-sr__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
+      <span className="mres-sr__main">
+        <span className="mres-sr__name">{r.name}</span>
+        <span className="mres-sr__bar" aria-hidden="true"><i style={{ width: `${p * 100}%` }} /></span>
+      </span>
+      <span className="mres-sr__n"><b>{r.right} of {r.total}</b>{pct(p)}</span>
+    </button>
   );
 }
 
@@ -425,6 +439,7 @@ function MockResults({ result, onOpen, onRetry, onClose }) {
       i, q,
       state: pick === null ? "om" : pick === q.ans ? "ok" : "bad",
       section: q.section || q.topic?.title || "Other",
+      topic: q.topic?.title || null,
       year: data.qstats?.[i] ?? null,
     };
   }), [data.questions, data.qstats, picks]);
@@ -437,15 +452,27 @@ function MockResults({ result, onOpen, onRetry, onClose }) {
   const [tab, setTab] = useState("all");
   const shown = tab === "all" ? items : items.filter(it => it.state === tab);
   const missed = items.filter(it => it.state !== "ok");
+  /* By subject: each subject opens to its topics, each topic to its
+     questions (Rafil, 2026-12-14). Weakest first at every level. */
   const subjects = useMemo(() => {
+    const order = (a, b) => a.right / a.total - b.right / b.total || b.total - a.total;
     const m = new Map();
     items.forEach(it => {
-      const r = m.get(it.section) ?? { name: it.section, right: 0, total: 0 };
-      r.total += 1; if (it.state === "ok") r.right += 1;
-      m.set(it.section, r);
+      const ok = it.state === "ok";
+      const sub = m.get(it.section) ?? { name: it.section, right: 0, total: 0, topics: new Map(), loose: [] };
+      sub.total += 1; if (ok) sub.right += 1;
+      const tk = it.topic && it.topic !== it.section ? it.topic : null;
+      if (tk) {
+        const t = sub.topics.get(tk) ?? { name: tk, right: 0, total: 0, items: [] };
+        t.total += 1; if (ok) t.right += 1; t.items.push(it);
+        sub.topics.set(tk, t);
+      } else sub.loose.push(it);
+      m.set(it.section, sub);
     });
-    return [...m.values()].sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total);
+    return [...m.values()].sort(order).map(sub => ({ ...sub, topics: [...sub.topics.values()].sort(order) }));
   }, [items]);
+  const [open, setOpen] = useState(() => new Set());
+  const toggle = k => setOpen(o => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const retry = () => onRetry(missed.map(it => it.i));
   const review = () => onOpen(items.map(it => it.i), 0);
 
@@ -488,21 +515,31 @@ function MockResults({ result, onOpen, onRetry, onClose }) {
             ))}
           </div>
           {tab === "subject" ? (
-            <table className="mres-tbl">
-              <thead><tr><th>Subject</th><th>Total</th><th>Correct</th></tr></thead>
-              <tbody>
-                {subjects.map(r => {
-                  const p = r.right / r.total;
-                  return (
-                    <tr key={r.name} className={p < 0.6 ? "is-low" : ""}>
-                      <td><span className="mres-tbl__name">{r.name}</span><span className="mres-tbl__bar"><i style={{ width: `${p * 100}%` }} /></span></td>
-                      <td>{r.total}</td>
-                      <td className="mres-tbl__pc">{r.right} ({pct(p)})</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="mres-subj">
+              {subjects.map(sub => {
+                const so = open.has(sub.name);
+                return (
+                  <div key={sub.name} className="mres-subj__grp">
+                    <SubjectRow r={sub} level={0} open={so} onToggle={() => toggle(sub.name)} />
+                    {so && (
+                      <div className="mres-subj__kids">
+                        {sub.topics.map(t => {
+                          const k = `${sub.name}\u0000${t.name}`;
+                          const to = open.has(k);
+                          return (
+                            <div key={k}>
+                              <SubjectRow r={t} level={1} open={to} onToggle={() => toggle(k)} />
+                              {to && <div className="mres-subj__qs"><QRows list={t.items} inTopic showYear={showYear} onOpen={j => onOpen(t.items.map(it => it.i), j)} /></div>}
+                            </div>
+                          );
+                        })}
+                        {sub.loose.length > 0 && <div className="mres-subj__qs"><QRows list={sub.loose} showYear={showYear} onOpen={j => onOpen(sub.loose.map(it => it.i), j)} /></div>}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           ) : shown.length ? (
             <QRows list={shown} showYear={showYear} onOpen={k => onOpen(shown.map(it => it.i), k)} />
           ) : (

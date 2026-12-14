@@ -13128,20 +13128,28 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mres-q__sec { font-size: 12px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mres-q__y { font-size: 12.5px; font-weight: 600; color: var(--c-sub); font-variant-numeric: tabular-nums; }
 
-.mres-tbl { width: 100%; border-collapse: collapse; }
-.mres-tbl th {
-  padding: 14px 0 8px; text-align: right;
-  font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-muted);
+/* By subject: subject → topics → questions, each level opening in place. */
+.mres-subj { margin-top: 4px; }
+.mres-subj__grp + .mres-subj__grp { border-top: 1px solid var(--c-border); }
+.mres-sr {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  width: 100%; padding: 14px 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text);
 }
-.mres-tbl td { padding: 11px 0; border-top: 1px solid var(--c-border); font-size: 14px; text-align: right; vertical-align: top; color: var(--c-text); font-variant-numeric: tabular-nums; }
-.mres-tbl th + th, .mres-tbl td + td { padding-left: 16px; }
-.mres-tbl th:first-child, .mres-tbl td:first-child { text-align: left; }
-.mres-tbl__name { display: block; margin-bottom: 7px; }
-.mres-tbl__bar { display: block; max-width: 180px; height: 4px; border-radius: 2px; background: var(--c-surface3); overflow: hidden; }
-.mres-tbl__bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-success); }
-.mres-tbl__pc { color: var(--c-sub); white-space: nowrap; }
-.mres-tbl tr.is-low .mres-tbl__bar i { background: var(--c-danger); }
-.mres-tbl tr.is-low .mres-tbl__pc { color: var(--c-danger); font-weight: 600; }
+.mres-sr__chev { width: 12px; height: 12px; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.18s ease; }
+.mres-sr[aria-expanded="true"] .mres-sr__chev { transform: rotate(90deg); }
+.mres-sr__main { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.mres-sr__name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mres-sr__bar { display: block; max-width: 220px; height: 4px; border-radius: 2px; background: var(--c-surface3); overflow: hidden; }
+.mres-sr__bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-success); }
+.mres-sr.is-low .mres-sr__bar i { background: var(--c-danger); }
+.mres-sr__n { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12.5px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.mres-sr__n b { font-size: 14px; font-weight: 600; color: var(--c-text); }
+.mres-sr.is-low .mres-sr__n b { color: var(--c-danger); }
+.mres-sr.is-l1 { padding: 11px 0; border-top: 1px solid var(--c-border); }
+.mres-sr.is-l1 .mres-sr__name { font-size: 14px; font-weight: 500; }
+.mres-sr.is-l1 .mres-sr__bar { max-width: 160px; height: 3px; }
+.mres-subj__kids { padding-left: 26px; padding-bottom: 6px; }
+.mres-subj__qs { padding-left: 26px; border-top: 1px solid var(--c-border); }
 
 .mres-btn {
   border: 0; border-radius: 12px; padding: 12px 20px; cursor: pointer;
