@@ -38,7 +38,11 @@
 .nm-groups { padding: 0 0 0 30px; display: flex; flex-direction: column; gap: 26px; }
 .nm-groups > .nm-group:first-child { margin-top: 4px; }
 .nm-groups > .nm-group:last-child { margin-bottom: 30px; }
-.nm-group__name { margin: 0 0 6px 12px; font-size: 14px; font-weight: 600; color: var(--c-muted); }
+/* A heading inside a block, with how much of it you've read (Rafil's pick, 2026-12-14). */
+.nm-group__name { display: flex; align-items: center; gap: 12px; margin: 0 0 6px 12px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--c-text); }
+.nm-group__bar { width: 72px; height: 4px; flex: none; border-radius: 2px; background: var(--c-surface3); overflow: hidden; }
+.nm-group__bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-success); transition: width .4s ease; }
+.nm-group__n { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--c-muted); white-space: nowrap; }
 .nm-topics { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 28px; }
 @media (max-width: 760px) { .nm-topics { columns: 1; } .nm-groups { padding-left: 0; } .nm-group__name { margin-left: 12px; } .nm-year__topics { padding-left: 0; } }
 .nm-topics li { break-inside: avoid; }

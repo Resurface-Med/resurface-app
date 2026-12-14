@@ -175,7 +175,16 @@ function Library({ index, error, studyYear, onOpen, tab, onTab }) {
                             <div className="nm-groups">
                               {b.groups.map(([g, ns]) => (
                                 <div key={g || "-"} className="nm-group">
-                                  {g && <h3 className="nm-group__name">{g}</h3>}
+                                  {g && (() => {
+                                    const read = ns.filter(n => n.done).length;
+                                    return (
+                                      <h3 className="nm-group__name">
+                                        <span>{g}</span>
+                                        <span className="nm-group__bar" aria-hidden="true"><i style={{ width: `${(read / ns.length) * 100}%` }} /></span>
+                                        <span className="nm-group__n">{read} of {ns.length} read</span>
+                                      </h3>
+                                    );
+                                  })()}
                                   <ul className="nm-topics">
                                     {ns.map((n, i) => (
                                       <li key={n.slug} style={{ "--i": i }}>
