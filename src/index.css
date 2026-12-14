@@ -13032,7 +13032,8 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mocks-year__chev { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.18s ease; }
 .mocks-year__btn[aria-expanded="true"] .mocks-year__chev { transform: rotate(90deg); }
 .mocks-year__title { font-size: 20px; font-weight: 600; }
-.mocks-year__mine { padding: 3px 9px; border-radius: 999px; background: var(--c-accent-dim); color: var(--c-accent); font-size: 12.5px; font-weight: 600; }
+.mocks-year__mine { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--c-accent); white-space: nowrap; }
+.mocks-year__mine::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .mocks-year__meta { margin-left: auto; font-size: 14px; color: var(--c-muted); white-space: nowrap; }
 @media (hover: hover) { .mocks-year__btn:hover .mocks-year__chev { stroke: var(--c-text); } }
 /* Paper cards (MockCard), from LeetCode's profile tiles. A fixed three
