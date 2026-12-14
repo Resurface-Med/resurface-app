@@ -5,7 +5,7 @@ import { canEdit, persistFor } from "../lib/adminFeatured";
 import ExplainChat from "./ExplainChat";
 import NavChevron from "./NavChevron";
 import { Eye, EyeOff, NotebookPen, PanelLeftClose, PanelLeftOpen, Timer } from "lucide-react";
-import { usePref, setPref } from "../lib/prefs";
+import { usePref } from "../lib/prefs";
 import NoteDock from "./NoteDock";
 import { createPortal } from "react-dom";
 import { useNotes } from "../lib/notes";
@@ -22,6 +22,12 @@ import { isChristmas, Snow, FairyLights } from "./Christmas";
  * Full-screen study mode: no sidebar until you ask for the question list.
  */
 /** The same chevron the rail and Progress draw, mirrored for back. */
+
+const LIVE_SNOOZE_KEY = "rs-live-snooze";
+const LIVE_SNOOZE_MS = 60 * 60 * 1000;
+function liveSnoozeLeft() {
+  try { return (Number(localStorage.getItem(LIVE_SNOOZE_KEY)) || 0) - Date.now(); } catch { return 0; }
+}
 
 export default function QuizShell({
   q,
@@ -80,9 +86,21 @@ export default function QuizShell({
     onToggleBookmark();
   }
   const [railOpen, setRailOpen] = useState(false);
-  /* The live strip (0085): on until its cross is pressed, which turns it
-     off for good; Settings › Study brings it back. */
+  /* The live strip (0085). Its cross hides it for an hour on this device,
+     then it comes back by itself (2026-12-14: as "off for good" too many
+     people lost it by accident). Settings › Study still turns it off for
+     good, for anyone who really wants that. */
   const showLive = usePref("showLive");
+  const [liveSnoozed, setLiveSnoozed] = useState(() => liveSnoozeLeft() > 0);
+  useEffect(() => {
+    if (!liveSnoozed) return;
+    const t = setTimeout(() => setLiveSnoozed(false), Math.max(1000, liveSnoozeLeft()));
+    return () => clearTimeout(t);
+  }, [liveSnoozed]);
+  const snoozeLive = () => {
+    try { localStorage.setItem(LIVE_SNOOZE_KEY, String(Date.now() + LIVE_SNOOZE_MS)); } catch { /* storage refused: hides until reload */ }
+    setLiveSnoozed(true);
+  };
   const [railMounted, setRailMounted] = useState(false);
   /* The editor is opened from the header here rather than from the card. The
      card's own tools are suppressed in focus mode, and this needs to be
@@ -488,7 +506,7 @@ export default function QuizShell({
         </button>
 
         {/* Who else from your year is doing questions (2026-11-14). */}
-        {!showAi && !showNote && showLive && <LiveStrip onDismiss={() => setPref("showLive", false)} />}
+        {!showAi && !showNote && showLive && !liveSnoozed && <LiveStrip onDismiss={snoozeLive} />}
 
         {railOpen && (
           <button

@@ -36,7 +36,7 @@ export default function LiveStrip({ onDismiss }) {
       </button>
       {onDismiss && (
         <button type="button" className="live-close btn-press" onClick={() => { logStep(getLiveMe()?.id, "live_close"); onDismiss(); }}
-          aria-label="Hide this" title="Hide this. You can turn it back on in Settings.">
+          aria-label="Hide for an hour" title="Hide for an hour">
           <X size={14} strokeWidth={2.4} aria-hidden="true" />
         </button>
       )}
