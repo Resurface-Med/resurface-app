@@ -436,6 +436,75 @@ function AiLine({ id, tag: Tag = "p", ai, section, children }) {
   );
 }
 
+/* ── Diagrams ────────────────────────────────────────────────────────
+   Three kinds (2026-12-14, being trialled): a real image with caption and
+   credit (open-licence or public domain only); a decision pathway (flow);
+   and a cascade with where drugs block it (chain). The last two are drawn
+   by the app from data, so they match the theme and dark mode. */
+
+function NoteFigure({ f }) {
+  return (
+    <figure className="nm-fig">
+      <div className={`nm-fig__img${f.dark === false ? " is-light" : ""}`}><img src={f.src} alt={f.alt || ""} loading="lazy" /></div>
+      {(f.caption || f.credit) && (
+        <figcaption>
+          {f.caption && <span>{f.caption}</span>}
+          {f.credit && <span className="nm-fig__credit">{f.href ? <a href={f.href} target="_blank" rel="noreferrer">{f.credit}</a> : f.credit}</span>}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function NoteFlow({ f, rich }) {
+  return (
+    <div className="nm-flow" role="group" aria-label={f.title || "Pathway"}>
+      {f.title && <p className="nm-diag__title">{f.title}</p>}
+      <div className="nm-flow__start">{rich(f.start)}</div>
+      <div className="nm-flow__split" style={{ "--n": f.branches.length }}>
+        {f.branches.map((b, k) => (
+          <div key={k} className="nm-flow__col">
+            <span className="nm-flow__label">{b.label}</span>
+            {b.steps.map((st, j) => <div key={j} className="nm-flow__step">{rich(st)}</div>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function NoteChain({ c, rich }) {
+  return (
+    <div className="nm-chain" role="group" aria-label={c.title || "Pathway"}>
+      {c.title && <p className="nm-diag__title">{c.title}</p>}
+      {c.trigger && <p className="nm-chain__trigger">{rich(c.trigger)}</p>}
+      <ol className="nm-chain__row">
+        {c.nodes.map((n, k) => (
+          <li key={k} className="nm-chain__item">
+            {k > 0 && (
+              <span className="nm-chain__link">
+                <span className="nm-chain__arrow" aria-hidden="true" />
+                {c.links[k - 1]?.label && <span className="nm-chain__via">{c.links[k - 1].label}</span>}
+                {c.links[k - 1]?.blocked && <span className="nm-chain__block">Blocked by {c.links[k - 1].blocked}</span>}
+                {c.links[k - 1]?.acts && <span className="nm-chain__acts">{c.links[k - 1].acts}</span>}
+              </span>
+            )}
+            <span className="nm-chain__node"><b>{n.t}</b>{n.sub && <small>{n.sub}</small>}</span>
+          </li>
+        ))}
+      </ol>
+      {c.after && <p className="nm-chain__after">{rich(c.after)}</p>}
+      {c.effects && (
+        <ul className="nm-chain__effects">
+          {c.effects.map((e, k) => (
+            <li key={k}><span>{rich(e.t)}</span>{e.blocked && <span className="nm-chain__block">Blocked by {e.blocked}</span>}{e.acts && <span className="nm-chain__acts">{e.acts}</span>}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /* ── One note ────────────────────────────────────────────────────── */
 
 function useCurrent(ids) {
@@ -674,6 +743,9 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
                     if (b.p) return <AiLine key={i} id={`${s.id}-p${i}`} ai={ai} section={s.id}>{rich(b.p)}</AiLine>;
                     if (b.h3) return <h3 key={i}>{b.h3}</h3>;
                     if (b.ul) return <ul key={i}>{b.ul.map((t, j) => <AiLine key={j} id={`${s.id}-l${i}-${j}`} tag="li" ai={ai} section={s.id}>{rich(t)}</AiLine>)}</ul>;
+                    if (b.figure) return <NoteFigure key={i} f={b.figure} />;
+                    if (b.flow) return <NoteFlow key={i} f={b.flow} rich={rich} />;
+                    if (b.chain) return <NoteChain key={i} c={b.chain} rich={rich} />;
                     if (b.table) return (
                       <div key={i} className={`nm-table${b.table.cmp ? " nm-cmp" : ""}`}>
                         <table className={b.table.wide ? "is-wide" : undefined}>
