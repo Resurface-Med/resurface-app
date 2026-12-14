@@ -180,12 +180,21 @@ export default function MocksView({ studyYear }) {
 }
 
 /* A paper on the list (2026-12-14, from LeetCode's profile tiles): name
-   and length, and Start. Once sat, your best in a small ring, when you last
-   sat it, and Results as prominent as Sit again (Rafil); the ring opens
-   Results too. */
+   and length, your best in a small ring (empty until you've sat it), and
+   Start. Once sat, when you last sat it, and Results as prominent as Sit
+   again (Rafil); the ring opens Results too. */
 function MockCard({ p, i, onStart, onResults }) {
   const sat = p.attempts > 0 && p.best != null;
   const r = 25.5, c = 2 * Math.PI * r;
+  const ring = (
+    <span className={`mock-card__ring${sat ? "" : " is-empty"}`}>
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <circle cx="28" cy="28" r={r} className="mock-card__track" />
+        {sat && p.best > 0 && <circle cx="28" cy="28" r={r} className="mock-card__fill" strokeDasharray={`${(c * p.best).toFixed(1)} ${c.toFixed(1)}`} />}
+      </svg>
+      <b>{sat ? pct(p.best) : "–"}</b>
+    </span>
+  );
   const last = p.last_at ? new Date(p.last_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
   return (
     <li className="mock-card" data-in="rise" style={{ "--i": i }}>
@@ -198,17 +207,7 @@ function MockCard({ p, i, onStart, onResults }) {
           <span className="mock-card__meta">{p.questions} questions in {p.minutes} minutes</span>
           {sat && last && <span className="mock-card__when">Last sat {last}</span>}
         </div>
-        {sat && (
-          <button type="button" className="mock-card__ringbtn" onClick={onResults} aria-label={`Best ${pct(p.best)}. See results`}>
-            <span className="mock-card__ring">
-              <svg viewBox="0 0 56 56" aria-hidden="true">
-                <circle cx="28" cy="28" r={r} className="mock-card__track" />
-                {p.best > 0 && <circle cx="28" cy="28" r={r} className="mock-card__fill" strokeDasharray={`${(c * p.best).toFixed(1)} ${c.toFixed(1)}`} />}
-              </svg>
-              <b>{pct(p.best)}</b>
-            </span>
-          </button>
-        )}
+        {sat ? <button type="button" className="mock-card__ringbtn" onClick={onResults} aria-label={`Best ${pct(p.best)}. See results`}>{ring}</button> : ring}
       </div>
       {sat ? (
         <div className="mock-card__foot is-split">

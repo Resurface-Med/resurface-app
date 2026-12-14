@@ -13057,6 +13057,7 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .mock-card__ring circle { fill: none; stroke-width: 5; }
 .mock-card__track { stroke: var(--c-surface3); }
 .mock-card__fill { stroke: var(--c-success); stroke-linecap: round; }
+.mock-card__ring.is-empty b { font-weight: 500; color: var(--c-muted); }
 .mock-card__ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 600; color: var(--c-text); font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .mock-card__ringbtn:hover .mock-card__track { stroke: var(--c-accent-dim); } }
 .mock-card__foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; }
