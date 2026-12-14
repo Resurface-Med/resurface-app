@@ -23,7 +23,6 @@ class ErrorBoundary extends Component {
   }
 }
 import { V, C, NAV, card } from "./ui/theme";
-import NotesMock from "./views/NotesMock";
 import { NotesContext } from "./lib/notes";
 import { GEN_ID_BASE, QUESTIONS, loadDecks, setUserQuestions, setQuestionEdits, getQuestionEdits } from "./data";
 import { sm2Review, isReviewDue } from "./lib/sm2";
@@ -94,7 +93,7 @@ const CHUNK = {
   [V.GENERATE]:    chunk(() => import("./views/GenerateMode")),
   [V.ADMIN]:       chunk(() => import("./views/AdminView")),
   [V.NEWS]:        chunk(() => import("./views/AnnouncementsView")),
-  [V.NOTES]:       chunk(() => import("./views/NotesView")),
+  [V.NOTES]:       chunk(() => import("./views/StudyNotesView")),
 };
 const StudyMode       = lazy(CHUNK[V.STUDY]);
 const ProgressView    = lazy(CHUNK[V.PROGRESS]);
@@ -103,7 +102,7 @@ const ProfileView     = lazy(CHUNK[V.PROFILE]);
 const GenerateMode    = lazy(CHUNK[V.GENERATE]);
 const AdminView       = lazy(CHUNK[V.ADMIN]);
 const AnnouncementsView = lazy(CHUNK[V.NEWS]);
-const NotesView = lazy(CHUNK[V.NOTES]);
+const StudyNotesView = lazy(CHUNK[V.NOTES]);
 
 const PRACTICE_SESSION_KEY = "pq_practice_session";
 
@@ -1810,7 +1809,10 @@ export default function App() {
 
           {v === V.LEADERBOARD && <LeaderboardView userId={user.id} />}
 
-          {v === V.NOTES && <NotesMock studyYear={studyYear} />}
+          {v === V.NOTES && (
+            <StudyNotesView studyYear={studyYear} onStudy={() => go(V.STUDY)}
+              onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
+          )}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}
 

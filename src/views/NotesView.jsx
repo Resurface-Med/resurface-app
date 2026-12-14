@@ -225,7 +225,7 @@ function Folder({ n, depth, isLast, isOpen, onToggle, onOpen, onDelete }) {
   );
 }
 
-export default function NotesView({ onStudy }) {
+export default function NotesView({ onStudy, switcher = null }) {
   const ctx = useNotes();
   const [query, setQuery] = useState("");
   /* The list as it was when a note was opened: editing one makes it the
@@ -255,7 +255,8 @@ export default function NotesView({ onStudy }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
-        <h1 data-in="left" style={{ ...h1, margin: 0, "--i": 0 }}>My notes</h1>
+        <h1 data-in="left" style={{ ...h1, margin: 0, "--i": 0 }}>{switcher ? "Notes" : "My notes"}</h1>
+        {switcher}
       </div>
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
