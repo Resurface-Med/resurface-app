@@ -213,3 +213,38 @@ export function searchNotes(query) {
   }
   return { lines: lines.slice(0, 16), topics: topics.slice(0, 8) };
 }
+
+export function looksLikeQuestion(query) {
+  const q = query.trim();
+  return /\?$/.test(q) || /^(why|what|how|when|which|who|where|does|do|is|are|can)\b/i.test(q);
+}
+
+export function answerFromNotes(query) {
+  const skip = new Set(["the", "and", "for", "with", "from", "that", "this", "more", "than", "are", "was", "why", "what", "how", "when", "which", "who", "where", "does", "the", "into", "about"]);
+  const ws = query.toLowerCase().replace(/[^a-z0-9%µ ]+/g, " ").split(/\s+/).filter(w => w.length > 2 && !skip.has(w));
+  if (!ws.length) return { answer: "", lines: [] };
+  const scored = [];
+  for (const [title, note] of Object.entries(NOTES)) {
+    const add = (sec, text) => {
+      const line = plainNote(text);
+      const low = line.toLowerCase();
+      const score = ws.reduce((n, w) => n + (low.includes(w) ? 1 : 0), 0);
+      if (score) scored.push({ score, title, sec, line });
+    };
+    note.key.forEach(t => add("Key points", t));
+    for (const s of note.sections) {
+      for (const b of s.blocks) {
+        if (b.p) add(s.title, b.p);
+        for (const item of b.ul || []) add(s.title, typeof item === "string" ? item : item.text);
+        if (b.table) for (const row of b.table.rows) add(s.title, row.join(". "));
+      }
+    }
+  }
+  scored.sort((a, b) => b.score - a.score || a.line.length - b.line.length);
+  const top = scored[0]?.score || 0;
+  const need = Math.max(1, Math.ceil(ws.length / 2));
+  const best = scored.filter(x => x.score >= need && x.score >= top - 1).slice(0, 4);
+  if (!best.length) return { answer: "", lines: [] };
+  const answer = best.filter(x => x.score === top).slice(0, 2).map(x => x.line).join(" ");
+  return { answer, lines: best.map(x => [x.title, x.sec, x.line]) };
+}

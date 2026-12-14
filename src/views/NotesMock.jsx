@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Wave from "../ui/Wave";
-import { NOTES, searchNotes } from "./notesMockData";
+import { NOTES, searchNotes, looksLikeQuestion, answerFromNotes } from "./notesMockData";
 
 /* Throwaway mockup of a Notes library, calm pass (not for committing). Fake content. */
 
@@ -72,28 +72,36 @@ function Library({ onOpen, done }) {
         <h1 className="nm-title">Notes</h1>
         <label className="nm-search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
-          <input placeholder="Search topics, or a phrase like 50% creatinine" value={q} onChange={e => setQ(e.target.value)} />
+          <input placeholder="Search a topic, a phrase, or ask a question" value={q} onChange={e => setQ(e.target.value)} />
         </label>
       </div>
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 56 }}>
           {q.trim() ? (() => {
-            const found = searchNotes(q.trim());
+            const asked = looksLikeQuestion(q.trim());
+            const answered = asked ? answerFromNotes(q.trim()) : null;
+            const found = asked && answered.lines.length ? { lines: answered.lines, topics: [] } : searchNotes(q.trim());
             return (
             <section className="nm-results">
-              <h2 className="nm-h2">Lines that mention "{q.trim()}"</h2>
+              {asked && answered.answer && (
+                <div className="nm-answer">
+                  <h2 className="nm-h2">Answer from the notes</h2>
+                  <p>{answered.answer}</p>
+                </div>
+              )}
+              <h2 className="nm-h2">{asked ? "Lines that answer this" : `Lines that mention "${q.trim()}"`}</h2>
               {found.lines.length ? <ul>
                 {found.lines.map(([t, sec, line], i) => (
                   <li key={i}>
-                    <button type="button" onClick={() => onOpen(t)}>
+                    <button type="button" onClick={() => onOpen(t, line)}>
                       <span className="nm-results__line"><Hi text={snippet(line, q.trim())} q={q.trim()} /></span>
                       <span className="nm-results__where">{t}, {sec}</span>
                       <Go />
                     </button>
                   </li>
                 ))}
-              </ul> : <p className="nm-results__none">No line matches that.</p>}
+              </ul> : <p className="nm-results__none">{asked ? "The notes do not answer that." : "No line matches that."}</p>}
               {!!found.topics.length && <>
               <h2 className="nm-h2 nm-results__h2">Topics</h2>
               <ul>
@@ -162,8 +170,153 @@ const MISSED = {
   q5: { q: "A catheterised man has blood on his urine dip. What does it tell you?", you: "Glomerulonephritis", right: "Very little: catheters cause it" },
 };
 
+const TERMS = [
+  ["creatinine", "Creatinine is a waste product made by muscle. The kidneys clear it by filtration, so the blood level rises when filtration falls."],
+  ["filtration", "Filtration is the kidney passing water and small substances out of the blood and into the tubule."],
+  ["pre-renal", "Pre-renal means the problem starts before the kidney. Too little blood is reaching a kidney that can still work."],
+  ["hyperkalaemia", "Hyperkalaemia is a high potassium level in the blood. It is dangerous because it can change the heart rhythm."],
+  ["aki", "Acute kidney injury is a fall in kidney function over hours to days."],
+  ["egfr", "eGFR is an estimate of how much blood the kidneys filter, worked out from creatinine, age and sex."],
+  ["albumin", "Albumin is a protein in the blood. It helps hold fluid in the vessels, and a damaged filter can let it leak into the urine."],
+  ["aldosterone", "Aldosterone tells the collecting duct to keep sodium and pass potassium into the urine."],
+  ["glomerul", "The glomerulus is the filter at the start of the nephron. Inflammation there lets blood or protein leak into the urine."],
+  ["nephron", "A nephron is one filtering unit of the kidney: a glomerulus and the tubule that adjusts the fluid it makes."],
+  ["potassium", "Potassium is mostly inside cells. The small amount in the blood has to stay in a narrow range, because it affects nerve and heart muscle."],
+  ["bicarbonate", "Bicarbonate buffers acid in the blood. The kidneys keep it steady, and the lungs change acid-base balance by clearing carbon dioxide."],
+  ["bioavailability", "Bioavailability is the share of a dose that reaches the circulation unchanged."],
+  ["half-life", "Half-life is the time for the plasma level of a drug to fall by half."],
+];
+
+function sentencesOf(passage) {
+  return (passage.replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]?/g) || [passage]).map(s => s.trim()).filter(Boolean);
+}
+
+function explainPassage(passage) {
+  const text = passage.replace(/\s+/g, " ").trim();
+  const lines = sentencesOf(text).map(s => {
+    const because = s.split(/\bbecause\b/i);
+    if (because.length > 1) return `${because[0].trim().replace(/[,;:]$/, "")}. The reason is ${because.slice(1).join("because").trim()}`;
+    return s;
+  });
+  const hits = TERMS.filter(([term]) => text.toLowerCase().includes(term)).map(([, meaning]) => meaning);
+  if (hits.length) lines.push(hits.join(" "));
+  const figure = text.match(/\d+(?:\.\d+)?%?/);
+  if (figure) lines.push(`The figure ${figure[0]} belongs with the condition in this line, so a nearby number is not the same rule.`);
+  return lines;
+}
+
+function answerAsk(question, passage) {
+  const q = question.trim();
+  const sentences = sentencesOf(passage);
+  if (/^why\b/i.test(q)) {
+    const reason = sentences.find(s => /\b(because|why|so that|so )\b/i.test(s)) || sentences[sentences.length - 1];
+    return [reason, ...explainPassage(passage).filter(line => line !== reason)];
+  }
+  return explainPassage(passage);
+}
+
+function makeTest(passage) {
+  const text = passage.replace(/\s+/g, " ").trim();
+  const figure = text.match(/\d+(?:\.\d+)?%?/);
+  if (figure) {
+    return { prompt: `What figure belongs in this line? ${text.replace(figure[0], "______")}`, answer: figure[0] };
+  }
+  const words = text.split(" ").filter(w => w.length > 5);
+  const key = words[0] || text.split(" ")[0];
+  return { prompt: `Which word from this line is missing? ${text.replace(key, "______")}`, answer: key.replace(/[.,;:]$/, "") };
+}
+
+function sameish(given, want) {
+  const clean = s => s.toLowerCase().replace(/[^a-z0-9%]+/g, "");
+  const a = clean(given), b = clean(want);
+  return !!a && (a === b || b.includes(a) || a.includes(b));
+}
+
+function AiPanel({ passage, onClose }) {
+  const [mode, setMode] = useState(null);
+  const [draft, setDraft] = useState("");
+  const [replies, setReplies] = useState([]);
+  const [test, setTest] = useState(null);
+  const [mark, setMark] = useState(null);
+  const ask = text => {
+    const q = text.trim();
+    if (!q) return;
+    setReplies(r => [...r, { q, lines: answerAsk(q, passage) }]);
+    setDraft("");
+  };
+  return (
+    <div className="nm-ai" onClick={e => e.stopPropagation()}>
+      <div className="nm-ai__acts">
+        <button type="button" onClick={() => { setMode("explain"); setReplies([{ lines: explainPassage(passage) }]); }}>Explain this</button>
+        <button type="button" onClick={() => { setMode("ask"); setReplies([]); }}>Ask about this</button>
+        <button type="button" onClick={() => { setMode("test"); setTest(makeTest(passage)); setMark(null); setDraft(""); setReplies([]); }}>Test me on this</button>
+        <button type="button" className="nm-ai__close" onClick={onClose}>Close</button>
+      </div>
+      {mode === "ask" && !replies.length && (
+        <form className="nm-ai__ask" onSubmit={e => { e.preventDefault(); ask(draft); }}>
+          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="What do you want to know about this line?" aria-label="Ask about this line" />
+          <button type="submit">Ask</button>
+        </form>
+      )}
+      {mode !== "test" && !!replies.length && (
+        <div className="nm-ai__out">
+          <p className="nm-ai__label">{mode === "explain" ? "Explained from this line" : "Answered from this line"}</p>
+          {replies.map((r, i) => (
+            <div key={i}>
+              {r.q && <p className="nm-ai__asked">{r.q}</p>}
+              {r.lines.map((line, j) => <p key={j}>{line}</p>)}
+            </div>
+          ))}
+          <form className="nm-ai__ask" onSubmit={e => { e.preventDefault(); ask(draft); setMode("ask"); }}>
+            <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a follow-up about this line" aria-label="Ask a follow-up about this line" />
+            <button type="submit">Ask</button>
+          </form>
+        </div>
+      )}
+      {mode === "test" && test && (
+        <div className="nm-ai__out">
+          <p className="nm-ai__label">A question from this line</p>
+          <p>{test.prompt}</p>
+          <form className="nm-ai__ask" onSubmit={e => { e.preventDefault(); setMark(sameish(draft, test.answer) ? "right" : "wrong"); }}>
+            <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Your answer" aria-label="Your answer" />
+            <button type="submit">Check</button>
+          </form>
+          {mark === "right" && <p>That matches this line. The answer is {test.answer}.</p>}
+          {mark === "wrong" && <p>That does not match this line. The answer is {test.answer}.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AiLine({ id, tag: Tag = "p", ai, className, children }) {
+  if (!ai || GUEST) return <Tag className={className}>{children}</Tag>;
+  const on = ai.active === id || ai.landId === id;
+  return (
+    <Tag
+      data-ai={id}
+      className={`${className || ""}${on ? " is-ai" : ""}`.trim()}
+      onClick={e => {
+        if (ai.active === id || e.target.closest("button, .nm-miss__line, .nm-ai")) return;
+        const picked = window.getSelection()?.toString().trim();
+        const whole = e.currentTarget.innerText.trim();
+        ai.pick(id, picked && picked.length > 2 ? picked : whole);
+      }}
+    >
+      {children}
+      {ai.active === id && <AiPanel passage={ai.passage} onClose={ai.close} />}
+    </Tag>
+  );
+}
+
+const WHY = {
+  q2: "A rise of 25% in a week can feel like enough, because the creatinine has clearly gone up and the timing fits the 7-day rule. The 7-day rule asks for a rise of 50% or more, not any rise. A rise of 26 micromol/L counts only when it happens within 48 hours, so that smaller percentage is a different rule.",
+  q5: "Blood on a dip can come from the glomerulus, which is why glomerulonephritis is a tempting answer. A catheter irritates the bladder and commonly causes blood on the dip, so in a catheterised person that finding tells you very little on its own.",
+};
+
 /* A line behind a question you got wrong. Tapping it shows the question. */
 function Miss({ id, open, onToggle, children, misses }) {
+  const [why, setWhy] = useState(false);
   if (GUEST) return <li>{children}</li>;
   const m = (misses || MISSED)[id];
   return (
@@ -176,6 +329,8 @@ function Miss({ id, open, onToggle, children, misses }) {
             <p>{m.q}</p>
             <p><span className="nm-miss__you">Your answer was {m.you}.</span></p>
             <p>The correct answer is {m.right}.</p>
+            {!why && <button type="button" className="nm-miss__ask" onClick={() => setWhy(true)}>Why did my answer seem right?</button>}
+            {why && <p className="nm-miss__whyans">{WHY[id] || `Your answer, ${m.you}, is close to the finding in the question, but the line gives the correct answer as ${m.right}.`}</p>}
           </div>
         </div>
       </div>
@@ -228,9 +383,9 @@ function Rich({ text, onOpen }) {
   return parts;
 }
 
-function Blocks({ blocks, shown, tog, misses, onOpen }) {
+function Blocks({ blocks, shown, tog, misses, onOpen, ai, prefix }) {
   return blocks.map((b, i) => {
-    if (b.p) return <p key={i}><Rich text={b.p} onOpen={onOpen} /></p>;
+    if (b.p) return <AiLine key={i} id={`${prefix}-p${i}`} ai={ai}><Rich text={b.p} onOpen={onOpen} /></AiLine>;
     if (b.h3) return <h3 key={i}>{b.h3}</h3>;
     if (b.ul) return (
       <ul key={i}>
@@ -239,7 +394,7 @@ function Blocks({ blocks, shown, tog, misses, onOpen }) {
             return <Miss key={j} id={item.miss} misses={misses} open={shown === item.miss} onToggle={() => tog(item.miss)}><Rich text={item.text} onOpen={onOpen} /></Miss>;
           }
           const text = typeof item === "string" ? item : item.text;
-          return <li key={j}><Rich text={text} onOpen={onOpen} /></li>;
+          return <AiLine key={j} id={`${prefix}-l${i}-${j}`} tag="li" ai={ai}><Rich text={text} onOpen={onOpen} /></AiLine>;
         })}
       </ul>
     );
@@ -260,7 +415,7 @@ function Blocks({ blocks, shown, tog, misses, onOpen }) {
 
 const WORD = { underline: "underlined", margin: "marked in the margin", tint: "highlighted" };
 
-function Topic({ onBack, onOpen, done, onToggleDone, name }) {
+function Topic({ onBack, onOpen, done, onToggleDone, name, land }) {
   const [shown, setShown] = useState(() => qs.get("open") || qs.get("from"));
   const tog = id => setShown(s => s === id ? null : id);
   const from = qs.get("from");
@@ -307,6 +462,28 @@ function Topic({ onBack, onOpen, done, onToggleDone, name }) {
   }, [from]);
   const misses = note?.misses;
   const fromMiss = from && (misses?.[from] || MISSED[from]);
+  const [spot, setSpot] = useState(null);
+  const [landId, setLandId] = useState(null);
+  const ai = {
+    active: spot?.id || null,
+    landId,
+    passage: spot?.passage || "",
+    pick: (id, passage) => { setLandId(null); setSpot({ id, passage }); },
+    close: () => setSpot(null),
+  };
+  useEffect(() => {
+    if (!land) return;
+    let n = 0;
+    let t = setTimeout(function find() {
+      const needle = land.slice(0, 42);
+      const el = [...document.querySelectorAll(".nm-note p, .nm-note li")].find(node => node.innerText.includes(needle));
+      if (!el && n++ < 15) { t = setTimeout(find, 80); return; }
+      if (!el) return;
+      el.scrollIntoView({ block: "center" });
+      setLandId(el.getAttribute("data-ai"));
+    }, 200);
+    return () => clearTimeout(t);
+  }, [land, topicName]);
   return (
     <div className={`nm-page${bar ? " is-bar" : ""}`}>
       {createPortal(
@@ -353,20 +530,20 @@ function Topic({ onBack, onOpen, done, onToggleDone, name }) {
             <section id="key" className="nm-key">
               <h2>Key points</h2>
               <ul>
-                {note.key.map((line, i) => <li key={i}><Rich text={line} onOpen={onOpen} /></li>)}
+                {note.key.map((line, i) => <AiLine key={i} id={`key-${i}`} tag="li" ai={ai}><Rich text={line} onOpen={onOpen} /></AiLine>)}
               </ul>
             </section>
             {note.sections.map(s => (
               <section key={s.id} id={s.id}>
                 <h2>{s.title}</h2>
-                <Blocks blocks={s.blocks} shown={shown} tog={tog} misses={misses} onOpen={onOpen} />
+                <Blocks blocks={s.blocks} shown={shown} tog={tog} misses={misses} onOpen={onOpen} ai={ai} prefix={s.id} />
               </section>
             ))}
             {!!note.said?.length && (
               <section className="nm-said" id="said">
                 <h2>What others got wrong</h2>
                 <ul>
-                  {note.said.map((line, i) => <li key={i}>{line}</li>)}
+                  {note.said.map((line, i) => <AiLine key={i} id={`said-${i}`} tag="li" ai={ai}>{line}</AiLine>)}
                 </ul>
               </section>
             )}
@@ -480,15 +657,16 @@ export default function NotesMock() {
   const [done, setDone] = useState(() => new Set(["Chronic kidney disease", "Haemolytic uraemic syndrome", "The nephron and filtration", "Loop and thiazide diuretics"]));
   const toggleDone = t => setDone(d => { const n = new Set(d); if (n.has(t)) n.delete(t); else n.add(t); return n; });
   const [screen, setScreen] = useState(() => view === "wrong" || view === "results" ? view : null);
-  const open = t => { setTopic(t); setScreen(null); };
+  const [land, setLand] = useState(null);
+  const open = (t, line) => { setLand(line || null); setTopic(t); setScreen(null); };
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       <style>{CSS}</style>
       <div key={topic ? "t" + topic : screen || "lib"} className="nm-enter" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-      {topic ? <Topic onBack={() => setTopic(null)} onOpen={open} done={done} onToggleDone={toggleDone} name={topic} />
+      {topic ? <Topic onBack={() => setTopic(null)} onOpen={open} done={done} onToggleDone={toggleDone} name={topic} land={land} />
         : screen === "wrong" ? <WrongAnswer onRead={() => { history.replaceState(null, "", "?topic=aki&from=q2"); setTopic("aki"); setScreen(null); }} />
         : screen === "results" ? <Results onOpen={open} />
-        : <Library onOpen={setTopic} done={done} />}
+        : <Library onOpen={open} done={done} />}
       </div>
     </div>
   );
@@ -639,6 +817,23 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-miss__q p + p { margin-top: 6px; }
 .nm-miss__why { color: var(--c-sub); }
 .nm-miss__you { color: var(--c-danger); }
+.nm-miss__ask { display: block; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
+.nm-miss__whyans { margin-top: 8px !important; color: var(--c-sub); }
+.nm-note .is-ai { box-shadow: inset 2px 0 0 var(--c-accent); }
+.nm-note p, .nm-note li { cursor: text; }
+.nm-ai { margin: 8px 0 4px; cursor: default; }
+.nm-ai__acts { display: flex; flex-wrap: wrap; gap: 14px 16px; }
+.nm-ai__acts button { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
+.nm-ai__close { color: var(--c-muted) !important; font-weight: 500 !important; }
+.nm-ai__out { margin: 10px 0 6px; padding: 2px 0 2px 14px; border-left: 2px solid var(--c-border); color: var(--c-sub); font-size: 16.5px; line-height: 1.65; }
+.nm-ai__label { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--c-muted); }
+.nm-ai__out p { margin: 0 0 8px; }
+.nm-ai__asked { color: var(--c-text); font-weight: 600; }
+.nm-ai__ask { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.nm-ai__ask input { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--c-border); background: none; font: inherit; font-size: 16px; color: var(--c-text); outline: none; padding: 6px 0; }
+.nm-ai__ask button { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--c-accent); cursor: pointer; }
+.nm-answer { margin: 0 0 22px; }
+.nm-answer p { margin: 0; max-width: 760px; font-size: 17px; line-height: 1.65; color: var(--c-text); }
 
 .nm-end { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 64px; padding-top: 36px; border-top: 1px solid var(--c-border); }
 .nm-end__lead { flex-basis: 100%; margin: 0 !important; font-size: 18px; font-weight: 500; }
