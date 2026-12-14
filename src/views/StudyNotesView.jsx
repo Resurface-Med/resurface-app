@@ -6,6 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -205,9 +206,20 @@ function Library({ index, error, studyYear, onOpen, tab, onTab }) {
   );
 }
 
-/* ── Resurface AI on a line ──────────────────────────────────────── */
+/* ── Resurface AI on a line ──────────────────────────────────────────
+   Design A (Rafil, 2026-12-14), after Kindle: select words, or tap a line,
+   and a small menu appears over them (Explain, Simpler, Test me, Ask). The
+   answer opens in a column beside the note on a laptop, which narrows to
+   make room, and in a sheet from the bottom on a phone. Built from the
+   app's own parts so it sits with the rest of Resurface AI. */
 
-const NOTE_PILLS = ["Explain this", "Test me on this", "Explain in simpler terms"];
+const ACTIONS = [
+  { k: "explain", label: "Explain", Icon: Lightbulb, msg: "Explain this" },
+  { k: "simpler", label: "Simpler", Icon: Feather, msg: "Explain this in simpler terms" },
+  { k: "test", label: "Test me", Icon: ListChecks, msg: "Test me on this" },
+  { k: "ask", label: "Ask", Icon: MessageCircle, msg: null },
+];
+const ACTION = Object.fromEntries(ACTIONS.map(a => [a.k, a]));
 
 function NoteRich({ text }) {
   return (
@@ -228,41 +240,55 @@ function NoteMarks({ text }) {
   });
 }
 
-/* The chat about one line. It sends the line, the note's title and the
-   section the line sits in, so "this" in a line has something to refer to. */
-function NoteChat({ passage, partial, topic, context, onClose, onShow }) {
-  const [draft, setDraft] = useState("");
+const phoneNow = () => window.matchMedia("(max-width: 900px)").matches;
+
+/* The menu over a selection or a tapped line. Above it, or below when
+   there's no room above. */
+function AskMenu({ rect, onPick }) {
+  const W = 4 * 70 + 12, H = 64;
+  const left = Math.max(12, Math.min(innerWidth - W - 12, rect.left + rect.width / 2 - W / 2));
+  const above = rect.top - H - 12 > 70;
+  const top = above ? rect.top - H - 12 : rect.bottom + 12;
+  const arrow = Math.max(18, Math.min(W - 18, rect.left + Math.min(rect.width, 320) / 2 - left));
+  return createPortal(
+    <div className={`nm-askmenu${above ? "" : " is-below"}`} style={{ left, top, "--ax": `${arrow}px` }} role="menu" aria-label="Ask Resurface AI"
+      onMouseDown={e => e.preventDefault()}>
+      {ACTIONS.map(({ k, label, Icon }) => (
+        <button key={k} type="button" role="menuitem" onClick={() => onPick(k)}><Icon aria-hidden="true" />{label}</button>
+      ))}
+    </div>,
+    document.body
+  );
+}
+
+/* The answer: a column beside the note on a laptop, a sheet on a phone. It
+   sends the line, the note's title and the section the line sits in. */
+function AskPanel({ passage, topic, context, first, phone, onClose, onShow }) {
   const [msgs, setMsgs] = useState([]);
-  const [test, setTest] = useState(false);
+  const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [closing, setClosing] = useState(false);
   const thread = useRef(null);
   const inputRef = useRef(null);
-  const asked = useRef(0);
-  const phone = () => window.matchMedia("(max-width: 900px)").matches;
+  const started = useRef(false);
+
   const close = () => {
     if (closing) return;
     setClosing(true);
-    setTimeout(onClose, phone() ? 280 : 400);
+    setTimeout(onClose, 220);
   };
   useEffect(() => {
     const onKey = e => { if (e.key === "Escape") close(); };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   });
-  useEffect(() => { if (!phone()) inputRef.current?.focus(); }, []);
   useEffect(() => {
     const el = thread.current;
-    if (!el) return;
-    const asks = el.querySelectorAll(".ai-dock__msg.is-user");
-    if (asks.length > asked.current) {
-      const last = asks[asks.length - 1];
-      el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
-    }
-    asked.current = asks.length;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [msgs, waiting]);
 
-  async function ask(label, history) {
+  async function ask(text, history) {
     if (!isOnline() || navigator.onLine === false) {
       setMsgs(m => [...m, { id: `e-${Date.now()}`, role: "assistant", text: "You’re offline. Resurface AI needs a connection." }]);
       return;
@@ -274,7 +300,7 @@ function NoteChat({ passage, partial, topic, context, onClose, onShow }) {
       const res = await apiFetch("/api/explain", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${session?.access_token ?? ""}` },
-        body: JSON.stringify({ notes: { passage, topic, context }, message: label, history, stream: true }),
+        body: JSON.stringify({ notes: { passage, topic, context }, message: text, history, stream: true }),
       });
       const streamed = res.ok && (res.headers.get("content-type") || "").startsWith("text/plain");
       if (!res.ok || !streamed) {
@@ -283,103 +309,119 @@ function NoteChat({ passage, partial, topic, context, onClose, onShow }) {
       }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
-      let text = "";
-      let shown = false;
+      let out = "", shown = false;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        text += dec.decode(value, { stream: true });
-        if (!text.trim()) continue;
-        const msg = { id: replyId, role: "assistant", text };
+        out += dec.decode(value, { stream: true });
+        if (!out.trim()) continue;
+        const msg = { id: replyId, role: "assistant", text: out };
         if (!shown) { shown = true; setWaiting(false); setMsgs(m => [...m, msg]); }
         else setMsgs(m => m.map(x => x.id === replyId ? msg : x));
       }
-      text = (text + dec.decode()).trim() || "Couldn't put that into words. Try again.";
-      const reply = { id: replyId, role: "assistant", text };
+      out = (out + dec.decode()).trim() || "Couldn't put that into words. Try again.";
+      const reply = { id: replyId, role: "assistant", text: out };
       setMsgs(m => m.some(x => x.id === replyId) ? m.map(x => x.id === replyId ? reply : x) : [...m, reply]);
     } catch (e) {
       setMsgs(m => [...m.filter(x => x.id !== replyId), { id: `e-${Date.now()}`, role: "assistant", text: e.message || "Couldn't get a reply." }]);
     } finally {
       setWaiting(false);
-      if (!phone()) inputRef.current?.focus();
     }
   }
-  const send = (text, fromPill = false) => {
+  /* An action (from the menu or the chips under an answer) or a typed
+     follow-up. While being tested, what's typed is the answer. */
+  const send = (text, action = null) => {
     const q = text.trim();
     if (!q || waiting) return;
     const history = msgs.map(m => ({ role: m.role, text: m.text || "" }));
-    setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: q }]);
+    setMsgs(m => [...m, { id: `u-${Date.now()}`, role: "user", text: q, action }]);
     setDraft("");
-    setTest(fromPill && q === "Test me on this");
+    setTesting(action === "test");
     void ask(q, history);
   };
+  const act = k => {
+    if (k === "ask") { inputRef.current?.focus(); return; }
+    send(ACTION[k].msg, k);
+  };
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (first && first !== "ask") send(ACTION[first].msg, first);
+    else if (!phoneNow()) inputRef.current?.focus();
+  });
 
-  return createPortal(
-    <aside className={`ai-dock nm-chat${closing ? " is-closing" : ""}`} role="dialog" aria-label="Resurface AI">
-      <header className="ai-dock__head">
-        <h2 className="ai-dock__brand" aria-label="Resurface AI">
-          <span className="ai-dock__suffix"><span className="ai-dock__name">Resurface </span><span className="ai-dock__ai">AI</span></span>
-        </h2>
-        <button type="button" className="ai-dock__close btn-press" onClick={close} aria-label="Close">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4L4 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-        </button>
-      </header>
-      <button type="button" className="nm-chat__quote" onClick={onShow}>
-        <span className="nm-chat__quote-label">{partial ? "Asking about this selection" : "Asking about this line"}</span>
-        <span className="nm-chat__quote-text">{passage}</span>
-        <span className="nm-chat__quote-go">Show in the note</span>
-      </button>
-      <div ref={thread} className="ai-dock__thread">
-        {msgs.map(m => (
-          <div key={m.id} className={`ai-dock__msg is-${m.role}`}>
-            {m.role === "assistant"
-              ? <div className="ai-dock__reply"><div className="ai-dock__bubble"><NoteRich text={m.text || ""} /></div></div>
-              : <p className="ai-dock__bubble">{m.text}</p>}
-          </div>
+  const lastAction = [...msgs].reverse().find(m => m.role === "user")?.action;
+  const chips = ACTIONS.filter(a => a.k !== "ask" && a.k !== lastAction);
+  const body = (
+    <>
+      <button type="button" className="nm-ask__quote" onClick={onShow} title="Show in the note">{passage}</button>
+      <div ref={thread} className="nm-ask__thread" aria-live="polite">
+        {msgs.map(m => m.role === "user" ? (
+          m.action
+            ? <p key={m.id} className="nm-ask__label">{(() => { const I = ACTION[m.action].Icon; return <I aria-hidden="true" />; })()}{ACTION[m.action].label}</p>
+            : <p key={m.id} className="nm-ask__you">{m.text}</p>
+        ) : (
+          <div key={m.id} className="nm-ask__ans"><NoteRich text={m.text} /></div>
         ))}
-        {waiting && (
-          <p className="ai-dock__wait" aria-live="polite">
-            <span className="ai-dock__dots" aria-hidden="true"><span /><span /><span /></span>
-            <span className="ai-dock__stage">Reading this line…</span>
-          </p>
-        )}
+        {waiting && <p className="nm-ask__wait"><span className="ai-dock__dots" aria-hidden="true"><span /><span /><span /></span>Reading this line…</p>}
       </div>
-      <footer className="ai-dock__foot">
-        {msgs.length === 0 && !waiting && (
-          <div className="ai-dock__pills is-in">
-            {NOTE_PILLS.map(label => <button key={label} type="button" className="ai-dock__pill btn-press" onClick={() => send(label, true)}>{label}</button>)}
+      <div className="nm-ask__foot">
+        {msgs.length > 0 && !waiting && (
+          <div className="nm-ask__chips">
+            {chips.map(({ k, label, Icon }) => <button key={k} type="button" className="btn-press" onClick={() => act(k)}><Icon aria-hidden="true" />{label}</button>)}
           </div>
         )}
-        <form className="ai-dock__compose" onSubmit={e => { e.preventDefault(); send(draft); }}>
+        {msgs.length === 0 && !waiting && (
+          <div className="nm-ask__chips">
+            {ACTIONS.filter(a => a.k !== "ask").map(({ k, label, Icon }) => <button key={k} type="button" className="btn-press" onClick={() => act(k)}><Icon aria-hidden="true" />{label}</button>)}
+          </div>
+        )}
+        <form className="nm-ask__compose" onSubmit={e => { e.preventDefault(); send(draft); }}>
           <input ref={inputRef} type="text" value={draft} onChange={e => setDraft(e.target.value)} disabled={waiting}
-            placeholder={test ? "Your answer" : msgs.length ? "Ask a follow-up…" : "Ask about this line…"}
-            className="ai-dock__input" aria-label={test ? "Your answer" : "Your question"} />
-          <button type="submit" className="ai-dock__send btn-press" disabled={waiting || !draft.trim()} aria-label="Send">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 12V4M8 4L5 7M8 4l3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+            placeholder={testing ? "Your answer" : msgs.length ? "Ask a follow-up" : "Ask about this line"}
+            aria-label={testing ? "Your answer" : "Your question"} />
+          <button type="submit" className="btn-press" disabled={waiting || !draft.trim()} aria-label="Send"><ArrowUp aria-hidden="true" /></button>
         </form>
-      </footer>
+      </div>
+    </>
+  );
+
+  if (phone) return createPortal(
+    <>
+      <div className={`nm-ask__scrim${closing ? " is-closing" : ""}`} onClick={close} />
+      <aside className={`nm-ask nm-ask--sheet${closing ? " is-closing" : ""}`} role="dialog" aria-label="Resurface AI">
+        <span className="nm-ask__grab" aria-hidden="true" />
+        <header className="nm-ask__head is-sheet"><span /><b>Resurface AI</b><button type="button" onClick={close}>Done</button></header>
+        {body}
+      </aside>
+    </>,
+    document.body
+  );
+  return createPortal(
+    <aside className={`nm-ask nm-ask--dock${closing ? " is-closing" : ""}`} role="dialog" aria-label="Resurface AI">
+      <header className="nm-ask__head"><b>Resurface AI</b><button type="button" className="nm-ask__x btn-press" onClick={close} aria-label="Close"><X aria-hidden="true" /></button></header>
+      {body}
     </aside>,
     document.body
   );
 }
 
-/* A line you can ask about: tap it, or select part of it. */
+/* A line you can ask about. Tapping it with nothing selected opens the menu
+   for the whole line; selecting words in it is handled by the note. */
 function AiLine({ id, tag: Tag = "p", ai, section, children }) {
   const on = ai.active === id || ai.landId === id;
   return (
     <Tag
       data-ai={id}
+      data-sec={section}
       className={`${on ? "is-ai" : ""}${ai.look && ai.active === id ? " is-look" : ""}`.trim() || undefined}
       onClick={e => {
-        if (ai.active === id || e.target.closest("button, a")) return;
-        const picked = window.getSelection()?.toString().trim();
-        const whole = e.currentTarget.innerText.trim();
-        const partial = !!(picked && picked.length > 2 && picked !== whole);
-        ai.pick(id, partial ? picked : whole, partial, section);
+        if (e.target.closest("button, a")) return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed && sel.toString().trim().length > 2) return;
+        ai.openMenu(id, e.currentTarget.innerText.trim(), false, section, e.currentTarget.getBoundingClientRect());
       }}
     >
-      {ai.active === id && <span className="nm-askmark">{ai.partial ? "Asking about this selection" : "Asking about this line"}</span>}
       {children}
     </Tag>
   );
@@ -490,7 +532,8 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
     return () => { removeEventListener("resize", place); document.documentElement.style.removeProperty("--nm-note-l"); document.documentElement.style.removeProperty("--nm-note-w"); };
   }, [note]);
 
-  const [spot, setSpot] = useState(null);
+  const [menu, setMenu] = useState(null);   // { id, passage, section, rect } — the menu over a line
+  const [spot, setSpot] = useState(null);   // { id, passage, section, first, phone } — the answer open
   const [landId, setLandId] = useState(null);
   const [look, setLook] = useState(false);
   const showLine = () => {
@@ -499,9 +542,58 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
     setTimeout(() => setLook(false), 1200);
   };
   const ai = {
-    active: spot?.id || null, landId, partial: !!spot?.partial, look,
-    pick: (id, passage, partial, section) => { setLandId(null); setLook(false); setSpot({ id, passage, partial, section }); },
+    active: spot?.id || (menu?.whole ? menu.id : null), landId, look,
+    openMenu: (id, passage, partial, section, rect) => { setLandId(null); setMenu({ id, passage, section, rect, whole: true }); },
   };
+  const pickAction = k => {
+    if (!menu) return;
+    setSpot({ id: menu.id, passage: menu.passage, section: menu.section, first: k, phone: phoneNow() });
+    setMenu(null);
+    window.getSelection()?.removeAllRanges();
+  };
+  /* Words selected inside the note open the menu over them. selectionchange
+     covers a long-press on a phone, where there's no mouseup. */
+  useEffect(() => {
+    if (!note) return;
+    let t;
+    const check = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) return;
+        const text = sel.toString().trim();
+        if (text.length < 3) return;
+        const range = sel.getRangeAt(0);
+        const host = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+        const line = host?.closest?.("[data-ai]");
+        if (!line || !line.closest(".nm-note")) return;
+        setMenu({ id: line.dataset.ai, passage: text, section: line.dataset.sec, rect: range.getBoundingClientRect() });
+      }, 220);
+    };
+    const away = e => { if (!e.target.closest?.(".nm-askmenu, [data-ai]")) setMenu(null); };
+    const gone = () => setMenu(null);
+    document.addEventListener("selectionchange", check);
+    document.addEventListener("mousedown", away);
+    addEventListener("scroll", gone, { passive: true });
+    return () => { clearTimeout(t); document.removeEventListener("selectionchange", check); document.removeEventListener("mousedown", away); removeEventListener("scroll", gone); };
+  }, [note]);
+  /* On a laptop the answer is a column on the right, so the note narrows to
+     end before it rather than sitting underneath. */
+  const docked = !!spot && !spot.phone;
+  useEffect(() => {
+    const noteEl = document.querySelector(".nm-note");
+    if (!noteEl) return;
+    if (docked) {
+      noteEl.style.maxWidth = "";
+      const r = noteEl.getBoundingClientRect();
+      noteEl.style.maxWidth = `${Math.max(320, Math.min(r.width, innerWidth - 400 - 32 - r.left))}px`;
+    } else noteEl.style.maxWidth = "";
+    dispatchEvent(new Event("resize"));
+    /* The text reflows, so bring the line being asked about back into view. */
+    if (docked && spot) document.querySelector(`[data-ai="${spot.id}"]`)?.scrollIntoView({ block: "center" });
+    // Only when the column opens or closes, not on every new question in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docked]);
   /* Opened from a search result: scroll to that line and mark it. */
   useEffect(() => {
     if (!land || !note) return;
@@ -525,9 +617,9 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
   const title = note?.title || meta?.title || "";
 
   return (
-    <div className={`nm-page${bar ? " is-bar" : ""}`}>
+    <div className={`nm-page${bar ? " is-bar" : ""}${docked ? " is-asking" : ""}`}>
       {createPortal(
-        <div className={`nm-bar${bar ? " is-on" : ""}`} aria-hidden={!bar}>
+        <div className={`nm-bar${bar && !(spot && spot.phone) ? " is-on" : ""}`} aria-hidden={!bar}>
           <div className="nm-bar__pill">
             <span className="nm-bar__title">{title}</span>
             {testBtn("nm-bar__cta", bar ? 0 : -1)}
@@ -601,7 +693,8 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
               {body.sources && <p className="nm-sources">Based on {body.sources}.</p>}
             </>}
           </article>
-          {spot && <NoteChat key={spot.passage} passage={spot.passage} partial={spot.partial} topic={title} context={context} onClose={() => setSpot(null)} onShow={showLine} />}
+          {menu && !spot && <AskMenu rect={menu.rect} onPick={pickAction} />}
+          {spot && <AskPanel key={`${spot.id}:${spot.passage}`} passage={spot.passage} topic={title} context={context} first={spot.first} phone={spot.phone} onClose={() => setSpot(null)} onShow={showLine} />}
         </div>
       </div>
     </div>
