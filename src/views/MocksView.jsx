@@ -21,8 +21,8 @@ import { confirm } from "../ui/Confirm";
  * time, leaving hands it in, and a paper left open when the tab closed is
  * handed in as it was the next time Mocks opens.
  * Marking happens in the database (mock_submit, 0131): the answers aren't
- * sent until the paper is handed in. Then a score, how the year did, and a
- * review of every question with its explanation.
+ * sent until the paper is handed in. Then the results (MockResults) and every
+ * question in full with its explanation.
  */
 
 const band = { maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 3vw, 40px)", width: "100%" };
@@ -61,8 +61,7 @@ export default function MocksView() {
   const [error, setError] = useState("");
   const [sitting, setSitting] = useState(null);    // { paper, startedAt }
   const [result, setResult] = useState(null);      // { paper, data, picks, seconds, note }
-  const [report, setReport] = useState(false);     // the in-depth review is open
-  const [review, setReview] = useState(null);      // { at } — one question in full
+  const [review, setReview] = useState(null);      // { order, at, retry } — questions in full
 
   const load = useCallback(() => {
     rpc("mock_list").then(d => { setList(d ?? []); setError(""); }, e => setError(e.message || "Couldn't load the mocks."));
@@ -108,8 +107,7 @@ export default function MocksView() {
     try {
       const d = await rpc("mock_review", { pid: p.id });
       if (!d) return;
-      setResult({ paper: p, data: { ...d, cohort: null }, picks: d.answers, seconds: d.seconds });
-      setReport(true);
+      setResult({ paper: p, data: d, picks: d.answers, seconds: d.seconds });
     } catch (e) { setError(e.message); }
   }
 
@@ -176,13 +174,11 @@ export default function MocksView() {
         <MockExam paper={sitting.paper} startedAt={sitting.startedAt}
           onSubmitted={(data, picks, seconds) => { setSitting(null); setResult({ paper: sitting.paper, data, picks, seconds }); load(); }} />
       )}
-      {result && !report && (
-        <MockResult result={result} onReport={() => setReport(true)} onClose={() => setResult(null)} />
+      {result && !review && (
+        <MockResults result={result} onOpen={(order, at) => setReview({ order, at })}
+          onRetry={order => setReview({ order, at: 0, retry: true })} onClose={() => setResult(null)} />
       )}
-      {result && report && !review && (
-        <MockReport result={result} onOpen={at => setReview({ at })} onClose={() => { setReport(false); setResult(null); }} />
-      )}
-      {result && review && <MockReview review={{ ...result, at: review.at }} onClose={() => setReview(null)} />}
+      {result && review && <MockReview result={result} {...review} onClose={() => setReview(null)} />}
     </div>
   );
 }
@@ -386,166 +382,219 @@ function MockExam({ paper, startedAt, onSubmitted }) {
   );
 }
 
-/* ── The score ───────────────────────────────────────────────────── */
+/* ── Results ─────────────────────────────────────────────────────────
+   Straight after handing in, and from Review on the list. Drawn the way
+   UWorld and Quesmed do theirs (Rafil picked it over three "coach"
+   versions, 2026-12-14): a score ring with plain counts, how the year did
+   as rows, every question with the share of the year who got it right
+   (mock_qstats, 0132), and a subject table under Analysis. Colour is only
+   in the data. Any question opens in full; Retry incorrect puts the ones
+   you missed back in front of you, unmarked. */
 
-function MockResult({ result, onReport, onClose }) {
-  const { paper, data, picks, seconds } = result;
-  const total = data.total || 1;
-  const score = data.correct / total;
-  const blank = (picks ?? []).filter(p => p === null || p === undefined).length;
-  const cohort = data.cohort;
+const MARK = {
+  ok: <path d="M2.6 6.3l2.2 2.2L9.4 3.6" />,
+  bad: <path d="M3.5 3.5l5 5M8.5 3.5l-5 5" />,
+  om: <path d="M3.5 6h5" />,
+};
+
+function ScoreRing({ value }) {
+  const c = 2 * Math.PI * 42;
   return (
-    <div className="mock-result" role="dialog" aria-modal="true" aria-label={`${paper.title} result`}>
-      <div className="mock-result__card anim-scale-in">
-        {result.note && <p className="mock-result__note">{result.note}</p>}
-        <p className="mock-result__paper">{paper.title}</p>
-        <p className="mock-result__score">{pct(score)}</p>
-        <p className="mock-result__line">{data.correct} of {data.total} right{blank ? ` · ${blank} left blank` : ""}{seconds ? ` · ${clock(seconds * 1000)} taken` : ""}</p>
-        {cohort?.n > 1 && (
-          <p className="mock-result__cohort">
-            You scored higher than <b>{pct(cohort.below)}</b> of attempts. Year average {pct(cohort.mean)} from {cohort.n} students.
-          </p>
-        )}
-        <div className="mock-result__acts">
-          <button type="button" className="quiz-shell__foot-btn quiz-shell__foot-btn--primary btn-press" onClick={onReport}>Go through it</button>
-          <button type="button" className="np__skip" onClick={onClose}>Back to mocks</button>
-        </div>
-      </div>
+    <div className="mres-ring">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <circle cx="48" cy="48" r="42" className="mres-ring__track" />
+        <circle cx="48" cy="48" r="42" className="mres-ring__fill" strokeDasharray={`${(c * value).toFixed(1)} ${c.toFixed(1)}`} />
+      </svg>
+      <span className="mres-ring__label"><b>{pct(value)}</b>Correct</span>
     </div>
   );
 }
 
-/* ── The in-depth review ─────────────────────────────────────────────
-   Straight after the score (Rafil, 2026-12-14): how each topic went,
-   weakest first, then every question you got wrong or left, each saying
-   what you picked, why that's wrong, what the answer is and why. Any one
-   opens in full, with its topic note, from here. */
+function QRows({ list, showYear, onOpen }) {
+  return (
+    <div className="mres-grp">
+      {list.map((it, k) => (
+        <button key={it.i} type="button" className="mres-q" onClick={() => onOpen(k)}>
+          <span className="mres-q__n">{it.i + 1}</span>
+          <span className={`mres-q__m is-${it.state}`} aria-label={it.state === "ok" ? "Correct" : it.state === "bad" ? "Incorrect" : "Omitted"}>
+            <svg viewBox="0 0 12 12" aria-hidden="true">{MARK[it.state]}</svg>
+          </span>
+          <span className="mres-q__s"><span className="mres-q__stem">{it.q.q}</span><span className="mres-q__sec">{it.section}</span></span>
+          {showYear && it.year != null && <span className="mres-q__y"><b>{pct(it.year)}</b>year</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-function MockReport({ result, onOpen, onClose }) {
-  const qs = result.data.questions;
-  const picks = result.picks;
-  const items = useMemo(() => qs.map((q, i) => {
+function MockResults({ result, onOpen, onRetry, onClose }) {
+  const { paper, data, picks, seconds } = result;
+  const items = useMemo(() => (data.questions ?? []).map((q, i) => {
     const pick = picks?.[i] ?? null;
     return {
-      i, q, pick,
-      state: pick === null ? "blank" : pick === q.ans ? "right" : "wrong",
+      i, q,
+      state: pick === null ? "om" : pick === q.ans ? "ok" : "bad",
       section: q.section || q.topic?.title || "Other",
+      topic: q.topic?.title || null,
+      year: data.qstats?.[i] ?? null,
     };
-  }), [qs, picks]);
-  const counts = { wrong: 0, blank: 0, right: 0 };
+  }), [data.questions, data.qstats, picks]);
+  const counts = { ok: 0, bad: 0, om: 0 };
   items.forEach(it => { counts[it.state] += 1; });
-  const [show, setShow] = useState(counts.wrong ? "wrong" : counts.blank ? "blank" : "all");
-  const sections = useMemo(() => {
-    const by = new Map();
-    items.forEach(it => {
-      const s = by.get(it.section) ?? { name: it.section, right: 0, total: 0 };
-      s.total += 1; if (it.state === "right") s.right += 1;
-      by.set(it.section, s);
-    });
-    return [...by.values()].sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total);
-  }, [items]);
+  const total = data.total || items.length || 1;
+  const cohort = data.cohort;
+  const many = cohort?.n > 1;
+  const [tab, setTab] = useState("results");
+  const [show, setShow] = useState("all");
+  const [by, setBy] = useState("section");
+  const hasTopics = items.some(it => it.topic && it.topic !== it.section);
   const shown = show === "all" ? items : items.filter(it => it.state === show);
-  const total = result.data.total || items.length || 1;
+  const missed = items.filter(it => it.state !== "ok");
+  /* The ones you missed that most of the year got: where marks were
+     cheapest to win back. */
+  const costly = useMemo(() => [...missed].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)), [missed]);
+  const table = useMemo(() => {
+    const m = new Map();
+    items.forEach(it => {
+      const k = by === "topic" ? it.topic || it.section : it.section;
+      const r = m.get(k) ?? { name: k, right: 0, total: 0 };
+      r.total += 1; if (it.state === "ok") r.right += 1;
+      m.set(k, r);
+    });
+    return [...m.values()].sort((a, b) => a.right / a.total - b.right / b.total || b.total - a.total);
+  }, [items, by]);
+  const top = many ? Math.max(1, Math.round((1 - (cohort.below ?? 0)) * 100)) : null;
 
   return (
-    <div className="mock-report" role="dialog" aria-modal="true" aria-label={`${result.paper.title}: going through it`}>
-      <div className="mock-report__top">
-        <div className="mock-report__bar">
-          <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Back to mocks">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-          <span className="mock-report__paper">{result.paper.title}</span>
-        </div>
-        <p className="mock-report__score"><b>{pct(result.data.correct / total)}</b> {result.data.correct} of {total} right</p>
+    <div className="mres" role="dialog" aria-modal="true" aria-label={`${paper.title} results`}>
+      <header className="mres__nav">
+        <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Back to mocks">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className="mres__title"><b>{paper.title}</b><span>Handed in{seconds ? ` · ${clock(seconds * 1000)}` : ""}</span></div>
+      </header>
+      <div className="mres__tabs" role="tablist" aria-label="Results">
+        {[["results", "Results"], ["analysis", "Analysis"]].map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>{label}</button>
+        ))}
       </div>
-      <Wave from="var(--c-bg)" to="var(--c-card-solid)" height="clamp(16px, min(3.2vw, 4.2vh), 46px)" />
-      <div className="mock-report__body">
-        <section className="mock-report__sec">
-          <h2 className="mock-report__h">By topic</h2>
-          <ul className="mock-topics">
-            {sections.map(s => (
-              <li key={s.name} className="mock-topic">
-                <span className="mock-topic__name">{s.name}</span>
-                <span className="mock-topic__track" aria-hidden="true"><span style={{ width: `${(s.right / s.total) * 100}%` }} /></span>
-                <span className="mock-topic__n">{s.right}/{s.total}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mock-report__sec">
-          <div className="ax-filters" role="tablist" aria-label="Show">
-            {[["wrong", `Wrong · ${counts.wrong}`], ["blank", `Not answered · ${counts.blank}`], ["right", `Right · ${counts.right}`], ["all", "All"]]
-              .filter(([k]) => k === "all" || counts[k] > 0)
-              .map(([k, label]) => (
-                <button key={k} type="button" role="tab" aria-selected={show === k}
-                  className={`ax-filter${show === k ? " is-on" : ""}`} onClick={() => setShow(k)}>{label}</button>
-              ))}
-          </div>
-          <ol className="mock-items">
-            {shown.map(it => {
-              const { q, pick } = it;
-              const why = pick !== null && pick !== q.ans ? q.optExp?.[pick] : null;
-              return (
-                <li key={it.i} className={`mock-item is-${it.state}`}>
-                  <p className="mock-item__head">Question {it.i + 1} · {it.section}</p>
-                  <p className="mock-item__stem">{q.q}</p>
-                  {it.state === "wrong" && (
-                    <div className="mock-item__line is-bad">
-                      <span className="mock-item__tag">You picked {LETTERS[pick]}</span>
-                      <span className="mock-item__opt">{q.opts[pick]}</span>
-                      {why && <span className="mock-item__why">{why}</span>}
-                    </div>
-                  )}
-                  {it.state === "blank" && (
-                    <div className="mock-item__line is-blank"><span className="mock-item__tag">Not answered</span></div>
-                  )}
-                  <div className="mock-item__line is-ok">
-                    <span className="mock-item__tag">{it.state === "right" ? `You picked ${LETTERS[q.ans]}, the answer` : `Answer ${LETTERS[q.ans]}`}</span>
-                    <span className="mock-item__opt">{q.opts[q.ans]}</span>
-                    {q.exp && <span className="mock-item__why">{q.exp}</span>}
+      <div className="mres__scroll">
+        <div className="mres__inner">
+          {result.note && <p className="mres-note">{result.note}</p>}
+          {tab === "results" ? (
+            <div className="mres__cols">
+              <div>
+                <div className="mres-grp mres-score">
+                  <ScoreRing value={data.correct / total} />
+                  <div className="mres-counts">
+                    <div>Correct<em>{counts.ok}</em></div>
+                    <div>Incorrect<em>{counts.bad}</em></div>
+                    <div>Omitted<em>{counts.om}</em></div>
                   </div>
-                  <button type="button" className="gen-link mock-item__open" onClick={() => onOpen(it.i)}>Open the full question</button>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+                </div>
+                <p className="mres-h">{many ? "Your year" : "Timing"}</p>
+                <div className="mres-grp mres-rows">
+                  {many && <div><span>Year average</span><b>{pct(cohort.mean)}</b></div>}
+                  {many && <div><span>Your position</span><b>Top {top}% of {cohort.n}</b></div>}
+                  <div><span>Time used</span><b>{seconds ? clock(seconds * 1000) : "–"} of {paper.minutes}:00</b></div>
+                </div>
+              </div>
+              <div>
+                <p className="mres-h">Questions {many && <span>% year correct</span>}</p>
+                <div className="mres-seg" role="tablist" aria-label="Show">
+                  {[["all", `All ${items.length}`], ["bad", `Incorrect ${counts.bad}`], ["om", `Omitted ${counts.om}`]].map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={show === k} className={show === k ? "is-on" : ""} onClick={() => setShow(k)}>{label}</button>
+                  ))}
+                </div>
+                {shown.length ? <QRows list={shown} showYear={many} onOpen={k => onOpen(shown.map(it => it.i), k)} />
+                  : <p className="mres-empty">None.</p>}
+              </div>
+            </div>
+          ) : (
+            <div className="mres__cols">
+              <div>
+                {hasTopics && (
+                  <div className="mres-seg" role="tablist" aria-label="Group by">
+                    {[["section", "Subjects"], ["topic", "Topics"]].map(([k, label]) => (
+                      <button key={k} type="button" role="tab" aria-selected={by === k} className={by === k ? "is-on" : ""} onClick={() => setBy(k)}>{label}</button>
+                    ))}
+                  </div>
+                )}
+                <div className="mres-grp">
+                  <table className="mres-tbl">
+                    <thead><tr><th>{by === "topic" ? "Topic" : "Subject"}</th><th>Total</th><th>Correct</th></tr></thead>
+                    <tbody>
+                      {table.map(r => {
+                        const p = r.right / r.total, low = p < 0.6;
+                        return (
+                          <tr key={r.name} className={low ? "is-low" : ""}>
+                            <td><span className="mres-tbl__name">{r.name}</span><span className="mres-tbl__bar"><i style={{ width: `${p * 100}%` }} /></span></td>
+                            <td>{r.total}</td>
+                            <td className="mres-tbl__pc">{r.right} ({pct(p)})</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <p className="mres-h">{many ? "Missed, most of the year got right" : "Missed"}</p>
+                {costly.length ? <QRows list={costly} showYear={many} onOpen={k => onOpen(costly.map(it => it.i), k)} />
+                  : <p className="mres-empty">You didn't miss any.</p>}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
+      <footer className="mres__foot">
+        {missed.length > 0 && (
+          <button type="button" className="mres-btn btn-press" onClick={() => onRetry(missed.map(it => it.i))}>Retry incorrect</button>
+        )}
+        <button type="button" className="mres-btn is-primary btn-press" onClick={() => onOpen(items.map(it => it.i), 0)}>Review answers</button>
+      </footer>
     </div>
   );
 }
 
-/* ── Going through it afterwards ─────────────────────────────────── */
+/* ── A question in full ──────────────────────────────────────────────
+   order is the list it was opened from (all, incorrect, omitted…), so
+   Next walks that list. retry: the missed ones again, answered afresh and
+   marked as you go; nothing is saved. */
 
-function MockReview({ review, onClose }) {
-  const qs = useMemo(() => review.data.questions.map(toQ), [review.data.questions]);
-  const picks = review.picks ?? [];
-  const [idx, setIdx] = useState(review.at ?? 0);
+function MockReview({ result, order, at = 0, retry = false, onClose }) {
+  const all = useMemo(() => result.data.questions.map(toQ), [result.data.questions]);
+  const picks = result.picks ?? [];
+  const [pos, setPos] = useState(at);
+  const [mine, setMine] = useState({});
   const [railOpen, setRailOpen] = useState(false);
-  const n = qs.length;
-  const sels = qs.map((_, i) => (picks[i] === null || picks[i] === undefined ? undefined : picks[i]));
-  const results = qs.map((q, i) => ({ correct: picks[i] === q.ans }));
-  const navQueue = useMemo(() => qs.map((_, i) => ({ id: i })), [qs]);
-  const go = i => setIdx(Math.max(0, Math.min(n - 1, i)));
-  const q = qs[idx];
-  const sel = picks[idx] ?? null;
+  const n = order.length;
+  const i = order[pos];
+  const q = all[i];
+  const pickOf = k => (retry ? mine[k] ?? null : picks[k] ?? null);
+  const navQueue = useMemo(() => order.map(k => ({ id: k })), [order]);
+  const sels = order.map(k => pickOf(k) ?? undefined);
+  const results = order.map(k => ({ correct: pickOf(k) === all[k].ans }));
+  const go = p => setPos(Math.max(0, Math.min(n - 1, p)));
+  const sel = pickOf(i);
+  const doneN = Object.keys(mine).length;
+  const rightN = Object.entries(mine).filter(([k, v]) => v === all[k].ans).length;
 
   return (
-    <div className={`quiz-shell mock-shell${railOpen ? " is-rail" : ""}`} role="dialog" aria-modal="true" aria-label="Review">
+    <div className={`quiz-shell mock-shell${railOpen ? " is-rail" : ""}`} role="dialog" aria-modal="true" aria-label={retry ? "Retry incorrect" : "Review"}>
       <header className="quiz-shell__header">
-        <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Close the review">
+        <button type="button" className="quiz-shell__close btn-press" onClick={onClose} aria-label="Back to the results">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
         <div className="quiz-shell__progress-wrap">
           <div className="quiz-shell__progress" aria-hidden="true">
-            <div className="quiz-shell__progress-fill" style={{ transform: `scaleX(${(idx + 1) / n})` }} />
+            <div className="quiz-shell__progress-fill" style={{ transform: `scaleX(${(pos + 1) / n})` }} />
           </div>
-          <span className="quiz-shell__count">{idx + 1}/{n}</span>
+          <span className="quiz-shell__count">{pos + 1}/{n}</span>
         </div>
       </header>
       <Wave from="var(--c-bg)" to="var(--c-surface2)" height="clamp(16px, min(3.2vw, 4.2vh), 46px)" />
@@ -554,11 +603,13 @@ function MockReview({ review, onClose }) {
           <aside className="quiz-rail" aria-label="Questions">
             <div className="quiz-rail__inner">
               <div className="quiz-rail__head">
-                <h2 className="quiz-rail__title">Questions</h2>
-                <span className="mock-rail__count">{review.data.correct} of {n} right</span>
+                <h2 className="quiz-rail__title">{retry ? "Retry" : "Questions"}</h2>
+                <span className="mock-rail__count">
+                  {retry ? `${rightN} of ${doneN} right so far` : `${result.data.correct} of ${result.data.total} right`}
+                </span>
               </div>
-              <QuestionNavigator queue={navQueue} idx={idx} sels={sels} results={results} flagged={new Set()}
-                onJump={i => { go(i); if (matchMedia("(max-width: 900px)").matches) setRailOpen(false); }} />
+              <QuestionNavigator queue={navQueue} idx={pos} sels={sels} results={results} flagged={new Set()}
+                onJump={p => { go(p); if (matchMedia("(max-width: 900px)").matches) setRailOpen(false); }} />
             </div>
           </aside>
         )}
@@ -569,25 +620,34 @@ function MockReview({ review, onClose }) {
         {railOpen && <button type="button" className="quiz-rail__scrim" aria-label="Close questions" onClick={() => setRailOpen(false)} />}
         <div className="quiz-shell__body">
           <div className="quiz-shell__main">
-            <QuestionCard key={idx} q={q} sel={sel} timedOut={sel === null} blankLabel="Not answered."
-              onAnswer={() => {}} onNext={() => go(idx + 1)} onPrev={() => go(idx - 1)}
-              isLast={idx === n - 1} focusMode hideActions />
+            {retry ? (
+              <QuestionCard key={i} q={q} sel={sel} timedOut={false}
+                onAnswer={v => setMine(m => ({ ...m, [i]: v }))}
+                onNext={() => (pos < n - 1 ? go(pos + 1) : onClose())} onPrev={pos > 0 ? () => go(pos - 1) : undefined}
+                isLast={pos === n - 1} focusMode hideActions={sel !== null} />
+            ) : (
+              <QuestionCard key={i} q={q} sel={sel} timedOut={sel === null} blankLabel="Not answered."
+                onAnswer={() => {}} onNext={() => go(pos + 1)} onPrev={() => go(pos - 1)}
+                isLast={pos === n - 1} focusMode hideActions />
+            )}
           </div>
         </div>
       </div>
       <footer className="quiz-shell__footer">
         <div className="quiz-shell__footer-bar">
           <div className="quiz-shell__nav quiz-pair" role="group" aria-label="Move between questions">
-            <button type="button" className="quiz-pair__btn btn-press" onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Previous question"><NavChevron back /></button>
+            <button type="button" className="quiz-pair__btn btn-press" onClick={() => go(pos - 1)} disabled={pos === 0} aria-label="Previous question"><NavChevron back /></button>
             <span className="quiz-pair__rule" aria-hidden="true" />
-            <button type="button" className="quiz-pair__btn btn-press" onClick={() => go(idx + 1)} disabled={idx === n - 1} aria-label="Next question"><NavChevron /></button>
+            <button type="button" className="quiz-pair__btn btn-press" onClick={() => go(pos + 1)} disabled={pos === n - 1} aria-label="Next question"><NavChevron /></button>
           </div>
-          <div className="quiz-shell__foot-right">
-            <button type="button" className="quiz-shell__foot-btn quiz-shell__foot-btn--primary btn-press"
-              onClick={() => (idx < n - 1 ? go(idx + 1) : onClose())}>
-              {idx < n - 1 ? "Next" : "Done"}
-            </button>
-          </div>
+          {(!retry || sel !== null) && (
+            <div className="quiz-shell__foot-right">
+              <button type="button" className="quiz-shell__foot-btn quiz-shell__foot-btn--primary btn-press"
+                onClick={() => (pos < n - 1 ? go(pos + 1) : onClose())}>
+                {pos < n - 1 ? "Next" : "Done"}
+              </button>
+            </div>
+          )}
         </div>
       </footer>
     </div>
