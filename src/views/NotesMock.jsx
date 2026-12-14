@@ -37,10 +37,13 @@ const FOCUS = [
   ["Heart failure", "Missed 2 in Mock A"],
 ];
 
+const Tick = ({ on }) => (
+  <span className={`nm-tick${on ? " is-on" : ""}`} aria-hidden="true">
+    <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+  </span>
+);
 const Go = () => <svg className="nm-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
 const Chev = ({ open }) => <svg className={`nm-chev${open ? " is-open" : ""}`} viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
-const dot = p => p == null ? "" : p < 0.6 ? " is-low" : " is-ok";
-
 const RESULTS = [
   ["Acute kidney injury", "Diagnosis", "Creatinine up by 50% or more within 7 days"],
   ["Chronic kidney disease", "Diagnosis", "Lasting 3 months or more, unlike the rise over days in acute injury"],
@@ -54,7 +57,7 @@ function Hi({ text, q }) {
   return text.split(re).map((part, i) => i % 2 ? <b key={i} className="nm-hit">{part}</b> : part);
 }
 
-function Library({ onOpen }) {
+function Library({ onOpen, done }) {
   const [q, setQ] = useState(() => qs.get("q") || "");
   const [open, setOpen] = useState(() => new Set(["Renal"]));
   const toggle = n => setOpen(o => { const s = new Set(o); if (s.has(n)) s.delete(n); else s.add(n); return s; });
@@ -117,10 +120,10 @@ function Library({ onOpen }) {
                         <div key={g.name} className="nm-group">
                           <h3 className="nm-group__name">{g.name}</h3>
                           <ul className="nm-topics">
-                            {g.topics.map(([t, p], i) => (
+                            {g.topics.map(([t], i) => (
                               <li key={t} style={{ "--i": i }}>
                                 <button type="button" className="nm-topic" tabIndex={isOpen ? 0 : -1} onClick={() => onOpen(t)}>
-                                  {!GUEST && <i className={`nm-dot${dot(p)}`} aria-hidden="true" />}
+                                  {!GUEST && <Tick on={done.has(t)} />}
                                   <span>{t}</span>
                                   <Go />
                                 </button>
@@ -191,12 +194,13 @@ const Topic_ = ({ children }) => <a href="#" className="nm-link" onClick={e => e
 
 const WORD = { underline: "underlined", margin: "marked in the margin", tint: "highlighted" };
 
-function Topic({ onBack }) {
+function Topic({ onBack, done, onToggleDone, name }) {
   const [shown, setShown] = useState(() => qs.get("open") || qs.get("from"));
   const tog = id => setShown(s => s === id ? null : id);
   const [cur, pick] = useCurrent();
   const go = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const from = qs.get("from");
+  const topicName = !name || name === "aki" ? "Acute kidney injury" : name;
   useEffect(() => {
     if (!from) return;
     const t = setTimeout(() => document.querySelector(".nm-miss")?.scrollIntoView({ block: "center" }), 400);
@@ -326,6 +330,14 @@ function Topic({ onBack }) {
               )}
             </section>
             {!GUEST && (
+              <div className="nm-done">
+                <button type="button" className={`nm-done__btn${done.has(topicName) ? " is-on" : ""}`} aria-pressed={done.has(topicName)} onClick={() => onToggleDone(topicName)}>
+                  <Tick on={done.has(topicName)} />
+                  {done.has(topicName) ? "Completed" : "Mark as completed"}
+                </button>
+              </div>
+            )}
+            {!GUEST && (
               <nav className="nm-pager" aria-label="Nearby topics">
                 <button type="button" className="nm-prev">Nephrotic syndrome</button>
                 <button type="button" className="nm-next">Hyperkalaemia</button>
@@ -415,16 +427,18 @@ function Results({ onOpen }) {
 export default function NotesMock() {
   const view = qs.get("view");
   const [topic, setTopic] = useState(() => qs.get("topic"));
+  const [done, setDone] = useState(() => new Set(["Chronic kidney disease", "Haemolytic uraemic syndrome", "The nephron and filtration", "Loop and thiazide diuretics"]));
+  const toggleDone = t => setDone(d => { const n = new Set(d); if (n.has(t)) n.delete(t); else n.add(t); return n; });
   const [screen, setScreen] = useState(() => view === "wrong" || view === "results" ? view : null);
   const open = t => { setTopic(t); setScreen(null); };
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       <style>{CSS}</style>
       <div key={topic ? "t" + topic : screen || "lib"} className="nm-enter" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-      {topic ? <Topic onBack={() => setTopic(null)} />
+      {topic ? <Topic onBack={() => setTopic(null)} done={done} onToggleDone={toggleDone} name={topic} />
         : screen === "wrong" ? <WrongAnswer onRead={() => { history.replaceState(null, "", "?topic=aki&from=q2"); setTopic("aki"); setScreen(null); }} />
         : screen === "results" ? <Results onOpen={open} />
-        : <Library onOpen={setTopic} />}
+        : <Library onOpen={setTopic} done={done} />}
       </div>
     </div>
   );
@@ -477,9 +491,16 @@ const CSS = `
 }
 .nm-topic span { transition: color .16s ease; }
 .nm-topic:focus-visible, .nm-block__btn:focus-visible, .nm-focus__list button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-.nm-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-surface3); }
-.nm-dot.is-ok { box-shadow: none; background: var(--c-success); }
-.nm-dot.is-low { box-shadow: none; background: var(--c-danger); }
+.nm-tick { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: none; border-radius: 50%; transition: background .2s ease; }
+.nm-done__btn .nm-tick { box-shadow: inset 0 0 0 1.5px var(--c-surface3); }
+.nm-tick svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.3,1.3); }
+.nm-tick.is-on { background: var(--c-success); box-shadow: none; }
+.nm-tick.is-on svg { opacity: 1; transform: none; }
+.nm-done { margin-top: 28px; }
+.nm-done__btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px; border: 1.5px solid var(--c-border); border-radius: 14px; background: none; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--c-text); cursor: pointer; transition: border-color .16s ease, background .16s ease, color .16s ease, transform .12s ease; }
+.nm-done__btn:active { transform: scale(.98); }
+.nm-done__btn.is-on { border-color: color-mix(in srgb, var(--c-success) 45%, transparent); background: color-mix(in srgb, var(--c-success) 9%, transparent); color: var(--c-success); }
+@media (hover: hover) { .nm-done__btn:hover { border-color: var(--c-accent); } .nm-done__btn.is-on:hover { border-color: var(--c-success); } }
 
 .app-main:has(.nm-toc) { overflow: visible; }
 .app-content:has(.nm-toc) { overflow: clip; }
