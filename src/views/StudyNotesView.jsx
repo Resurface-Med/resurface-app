@@ -964,22 +964,21 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
           <div className="nm-hero__in">
             <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
             <h1 ref={titleRef} className="nm-h1">{title}</h1>
-            {body && (
-              <p className="nm-hero__meta">
-                {mins} min read
-                <span aria-hidden="true"> · </span>
-                {sections.length} {sections.length === 1 ? "section" : "sections"}
+            <div className="nm-byline">
+              <span className="nm-madefor">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="Resurface" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></span>
+              {body ? <>
+                <span className="nm-byline__dot" aria-hidden="true">·</span>
+                <span className="nm-hero__meta">{mins} min read</span>
                 {updated ? <>
-                  <span aria-hidden="true"> · </span>
-                  Updated {updated}
+                  <span className="nm-byline__dot" aria-hidden="true">·</span>
+                  <span className="nm-hero__meta">Updated {updated}</span>
                 </> : null}
-              </p>
-            )}
-            <p className="nm-madefor">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="Resurface" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></p>
-            <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
-              {done && <Tick on />}
-              {done ? "Completed" : "Mark as completed"}
-            </button>
+              </> : null}
+              <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
+                {done && <Tick on />}
+                {done ? "Completed" : "Mark completed"}
+              </button>
+            </div>
           </div>
         </header>
       )}
