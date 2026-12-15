@@ -10,24 +10,24 @@ const COPY = {
   Notes: {
     Icon: NotePencil,
     tag: "Coming soon",
-    line: "The notes that match how you revise",
-    body: "In-depth notes on the topics that come up most, written for this app — so a missed question can open the line that explains it.",
+    line: "Revision notes for your course topics",
+    body: "Notes on the topics in your decks, written for Resurface. You can open them from a question you got wrong.",
     points: [
-      "Organised like your decks: year, block, then topic",
-      "Open a line and ask Resurface AI right there",
-      "Missed questions land on the note that covers them",
+      "Same layout as Study: year, block, then topic",
+      "Ask Resurface AI about any line",
+      "Jump from a missed question to the note that covers it",
     ],
     preview: "notes",
   },
   Mocks: {
     Icon: Exam,
     tag: "Coming soon",
-    line: "Sit a paper before the real one",
-    body: "Full timed papers in the style of the ARU exam. You hand in once, get a mark, and see which topics to read next.",
+    line: "Timed practice papers",
+    body: "Full papers timed like the ARU exam. You get a mark when you finish, and a list of topics to revise.",
     points: [
-      "Timed like the real paper — no pause, no pick-up later",
-      "Marked when you hand in, with where you lost marks",
-      "Opens the notes for the topics you missed",
+      "One sitting — same length as the real paper",
+      "Marked when you hand in",
+      "Links to the notes for topics you missed",
     ],
     preview: "mocks",
   },
@@ -105,7 +105,7 @@ export default function ComingSoonView({ title }) {
               {copy.preview === "mocks" ? <MocksPreview /> : <NotesPreview />}
               <div className="soon-preview__veil">
                 <span className="soon-preview__mark"><Icon size={18} active /></span>
-                <span>Almost ready</span>
+                <span>Preview</span>
               </div>
             </div>
           </div>
