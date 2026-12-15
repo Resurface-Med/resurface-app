@@ -24,6 +24,8 @@ import "./StudyNotes.css";
  */
 
 const band = { maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 3vw, 40px)", width: "100%" };
+/* Block list: left-biased so the topics aren’t floating in the middle. */
+const blockBand = { maxWidth: 820, margin: "0", width: "100%" };
 
 async function rpc(name, args) {
   const { data, error } = await supabase.rpc(name, args);
@@ -270,7 +272,7 @@ function BlockPage({ block, onBack, onOpen }) {
 
   return (
     <div className="nm-block" style={bc(block.name)}>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+      <div className="page-band nm-block-band" style={{ ...blockBand, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
         <div className="nm-bhead">
           <div>
@@ -285,7 +287,7 @@ function BlockPage({ block, onBack, onOpen }) {
       </div>
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
-        <div className="nm-blist" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
+        <div className="nm-blist nm-block-band" style={{ ...blockBand, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           {query.length >= 2 ? (
             <section className="nm-results">
               {!!titleHits.length && <>
@@ -971,6 +973,10 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
                 {updated && <span>Updated {updated}</span>}
               </div>
             )}
+            <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
+              {done && <Tick on />}
+              {done ? "Completed" : "Mark as completed"}
+            </button>
           </div>
         </header>
       )}
