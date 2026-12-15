@@ -369,7 +369,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* Quiet left masthead: same column as the reader, muted path, one meta row. */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
 .nm-hero__in {
-  max-width: min(84%, 720px);
+  max-width: min(84%, 1280px);
   margin: 0 auto;
   padding: 22px 20px 8px;
   display: flex;
@@ -413,7 +413,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); }
 
 .nm-reader { flex: 1; padding: 28px 20px 88px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
-.nm-reader .nm-note { max-width: min(84%, 720px); margin: 0 auto; font-size: 18px; line-height: 1.85; }
+.nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 18px; line-height: 1.85; }
 @media (max-width: 1000px) { .nm-reader .nm-note { max-width: 100%; } }
 /* Room between paragraphs, list items and subheadings (Rafil, 2026-12-15). */
 .nm-reader .nm-note p { margin: 0 0 26px; }
