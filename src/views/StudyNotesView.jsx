@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
-import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X } from "lucide-react";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, ArrowLeft, List, Maximize2, Minimize2 } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -37,7 +37,6 @@ const Tick = ({ on }) => (
   </span>
 );
 const Go = () => <svg className="nm-go" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
-const Chev = ({ open }) => <svg className={`nm-chev${open ? " is-open" : ""}`} viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
 
 const words = q => q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
 function snippet(line, q) {
@@ -67,22 +66,21 @@ function Switcher({ tab, onTab }) {
 
 /* ── The library ─────────────────────────────────────────────────── */
 
-function Library({ index, error, studyYear, onOpen, tab, onTab }) {
-  const [q, setQ] = useState("");
-  const [hits, setHits] = useState(null);
-  const [open, setOpen] = useState(null);
-  const query = q.trim();
+/* Each block's icon: Health Icons (healthicons.org, CC0), outline, drawn in
+   ink. Rafil's pick (H1, 2026-12-15) after generic icons were rejected. */
+const BLOCK_ICON = {
+  Cardiology: "heart-organ", Principles: "cell-nuclei", Respiratory: "lungs", Gastrointestinal: "stomach",
+  Endocrine: "thyroid", Haematology: "blood-cells", MSK: "joints", Renal: "kidneys",
+  "Child & Family": "child-care", Neurology: "neurology", Psychiatry: "mental-health", "Sexual Health & Reproduction": "female-reproductive_system",
+};
+const BlockIcon = ({ name }) => BLOCK_ICON[name]
+  ? <span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[name]}.svg)` }} aria-hidden="true" />
+  : <span className="nm-bicon is-none" aria-hidden="true" />;
+const ChevR = () => <svg className="nm-chevr" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
+const readOf = ns => ns.filter(n => n.done).length;
 
-  useEffect(() => {
-    if (query.length < 2) return;
-    let live = true;
-    const t = setTimeout(() => {
-      rpc("notes_search", { q: query }).then(d => { if (live) setHits(d ?? []); }, () => { if (live) setHits([]); });
-    }, 220);
-    return () => { live = false; clearTimeout(t); };
-  }, [query]);
-
-  const years = useMemo(() => {
+function useTree(index) {
+  return useMemo(() => {
     const out = new Map();
     for (const n of index ?? []) {
       if (!out.has(n.year)) out.set(n.year, new Map());
@@ -94,14 +92,35 @@ function Library({ index, error, studyYear, onOpen, tab, onTab }) {
       groups.get(g).push(n);
     }
     return [...out.entries()].sort((a, b) => a[0] - b[0]).map(([year, blocks]) => ({
-      year, blocks: [...blocks.entries()].map(([name, groups]) => ({ name, groups: [...groups.entries()] })),
+      year, blocks: [...blocks.entries()].map(([name, groups]) => {
+        const gs = [...groups.entries()];
+        return { name, groups: gs, all: gs.flatMap(([, ns]) => ns) };
+      }),
     }));
   }, [index]);
+}
 
-  const mine = years.some(y => y.year === studyYear) ? studyYear : years[0]?.year;
-  const shown = open ?? new Set([`Y${mine}`, ...(years.find(y => y.year === mine)?.blocks.slice(0, 1).map(b => `${mine}:${b.name}`) ?? [])]);
-  const toggle = k => setOpen(() => { const s = new Set(shown); if (s.has(k)) s.delete(k); else s.add(k); return s; });
+function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }) {
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState(null);
+  const query = q.trim();
+
+  useEffect(() => {
+    if (query.length < 2) return;
+    let live = true;
+    const t = setTimeout(() => {
+      rpc("notes_search", { q: query }).then(d => { if (live) setHits(d ?? []); }, () => { if (live) setHits([]); });
+    }, 220);
+    return () => { live = false; clearTimeout(t); };
+  }, [query]);
+
+  const years = useTree(index);
+  const year = place.year ?? (years.some(y => y.year === studyYear) ? studyYear : years[0]?.year);
+  const shownYear = years.find(y => y.year === year) ?? years[0];
+  const block = place.block && shownYear?.blocks.find(b => b.name === place.block);
   const titleHits = query.length >= 2 ? (index ?? []).filter(n => n.title.toLowerCase().includes(query.toLowerCase())) : [];
+
+  if (block) return <BlockPage year={shownYear.year} block={block} onBack={() => onPlace({ year: shownYear.year, block: null })} onOpen={onOpen} />;
 
   return (
     <>
@@ -149,66 +168,80 @@ function Library({ index, error, studyYear, onOpen, tab, onTab }) {
                 </ul>
               ) : <p className="nm-results__none">No line matches that.</p>}
             </section>
-          ) : years.map(y => {
-            const yOpen = shown.has(`Y${y.year}`);
-            return (
-              <section key={y.year} className={`nm-year${yOpen ? " is-open" : ""}`}>
-                <button type="button" className="nm-year__btn" aria-expanded={yOpen} onClick={() => toggle(`Y${y.year}`)}>
-                  <Chev open={yOpen} />
-                  <span className="nm-year__name">Year {y.year}</span>
-                  {y.year === studyYear && <span className="nm-block__mine">Your year</span>}
-                </button>
-                <div className="nm-fold" aria-hidden={!yOpen}>
-                  <div className="nm-year__topics">
-                    {y.blocks.map(b => {
-                      const key = `${y.year}:${b.name}`;
-                      const bOpen = yOpen && shown.has(key);
-                      const count = b.groups.reduce((s, [, ns]) => s + ns.length, 0);
-                      return (
-                        <section key={key} className={`nm-block${bOpen ? " is-open" : ""}`}>
-                          <button type="button" className="nm-block__btn" aria-expanded={bOpen} tabIndex={yOpen ? 0 : -1} onClick={() => toggle(key)}>
-                            <Chev open={bOpen} />
-                            <span className="nm-block__name">{b.name}</span>
-                            <span className="nm-block__mine">{count} {count === 1 ? "note" : "notes"}</span>
-                          </button>
-                          <div className="nm-fold" aria-hidden={!bOpen}>
-                            <div className="nm-groups">
-                              {b.groups.map(([g, ns]) => (
-                                <div key={g || "-"} className="nm-group">
-                                  {g && (() => {
-                                    const read = ns.filter(n => n.done).length;
-                                    return (
-                                      <h3 className="nm-group__name">
-                                        <span>{g}</span>
-                                        <span className="nm-group__bar" aria-hidden="true"><i style={{ width: `${(read / ns.length) * 100}%` }} /></span>
-                                        <span className="nm-group__n">{read} of {ns.length} read</span>
-                                      </h3>
-                                    );
-                                  })()}
-                                  <ul className="nm-topics">
-                                    {ns.map((n, i) => (
-                                      <li key={n.slug} style={{ "--i": i }}>
-                                        <button type="button" className="nm-topic" tabIndex={bOpen ? 0 : -1} onClick={() => onOpen(n.slug)}>
-                                          <Tick on={n.done} />
-                                          <span>{n.title}</span>
-                                          {!n.published && <span className="nm-draft">Draft</span>}
-                                          <Go />
-                                        </button>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </section>
-                      );
-                    })}
-                  </div>
-                </div>
+          ) : <>
+            {years.length > 1 && (
+              <div className="nm-years" role="tablist" aria-label="Year">
+                {years.map(y => (
+                  <button key={y.year} type="button" role="tab" aria-selected={y.year === shownYear.year} className={y.year === shownYear.year ? "is-on" : ""} onClick={() => onPlace({ year: y.year, block: null })}>Year {y.year}</button>
+                ))}
+              </div>
+            )}
+            <div className="nm-blocks">
+              {shownYear.blocks.map(b => {
+                const read = readOf(b.all);
+                return (
+                  <button key={b.name} type="button" className="nm-brow" onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
+                    <BlockIcon name={b.name} />
+                    <span className="nm-brow__txt">
+                      <span className="nm-brow__name">{b.name}</span>
+                      <span className="nm-brow__n">{b.all.length} {b.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</span>
+                    </span>
+                    <span className="nm-brow__bar" aria-hidden="true"><i style={{ width: `${(read / b.all.length) * 100}%` }} /></span>
+                    <ChevR />
+                  </button>
+                );
+              })}
+            </div>
+          </>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* One block: its headings down the left (chips on a phone), its notes in
+   one column on the right. L1, Rafil's pick (2026-12-15). */
+function BlockPage({ year, block, onBack, onOpen }) {
+  const read = readOf(block.all);
+  const ids = block.groups.map((_, i) => `nm-g${i}`);
+  const [cur, pick] = useCurrent(ids);
+  const go = id => e => { e.preventDefault(); pick(id); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
+  return (
+    <>
+      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+        <nav className="nm-crumbs"><button type="button" onClick={onBack}>Notes</button><span>/</span><button type="button" onClick={onBack}>Year {year}</button></nav>
+        <h1 className="nm-title">{block.name}</h1>
+        <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
+      </div>
+      <Wave from="transparent" to="var(--c-card-solid)" />
+      <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
+        <div className="nm-bp" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
+          {block.groups.length > 1 && (
+            <nav className="nm-bp__idx" aria-label="Topics">
+              {block.groups.map(([g, ns], i) => (
+                <a key={g || i} href={`#${ids[i]}`} onClick={go(ids[i])} className={cur === ids[i] ? "is-on" : ""}>{g || "Other"}<span>{ns.length}</span></a>
+              ))}
+            </nav>
+          )}
+          <div className="nm-bp__main">
+            {block.groups.map(([g, ns], i) => (
+              <section key={g || i} id={ids[i]} className="nm-bp__grp">
+                {g && <h2>{g}</h2>}
+                <ul>
+                  {ns.map(n => (
+                    <li key={n.slug}>
+                      <button type="button" className="nm-nrow" onClick={() => onOpen(n.slug)}>
+                        <span className="nm-nrow__t">{n.title}</span>
+                        {n.done && <span className="nm-nrow__done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>Read</span>}
+                        <Go />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </section>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
     </>
@@ -552,7 +585,7 @@ function Rich({ text, bySlugTitle, onOpen }) {
 
 const sectionText = s => (s.blocks || []).flatMap(b => b.p ? [b.p] : b.h3 ? [b.h3] : b.ul ? b.ul : b.table ? [b.table.head.join(" | "), ...b.table.rows.map(r => r.join(" | "))] : []).map(plain).join("\n");
 
-function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
+function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTest }) {
   const [note, setNote] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -589,26 +622,6 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
     io.observe(el);
     return () => io.disconnect();
   }, [slug, note]);
-  useEffect(() => {
-    if (!note) return;
-    const place = () => {
-      const noteEl = document.querySelector(".nm-note");
-      if (!noteEl) return;
-      const r = noteEl.getBoundingClientRect();
-      document.documentElement.style.setProperty("--nm-note-l", `${Math.round(r.left)}px`);
-      document.documentElement.style.setProperty("--nm-note-w", `${Math.round(r.width)}px`);
-      const toc = document.querySelector(".nm-toc");
-      const frame = document.querySelector(".nm-frame");
-      const content = document.querySelector(".app-content");
-      if (!toc || !frame || !content || getComputedStyle(toc).display === "none") return;
-      const target = content.getBoundingClientRect().left + 28;
-      const base = frame.getBoundingClientRect().left + parseFloat(getComputedStyle(frame).paddingLeft);
-      toc.style.marginLeft = `${Math.round(target - base)}px`;
-    };
-    place();
-    addEventListener("resize", place);
-    return () => { removeEventListener("resize", place); document.documentElement.style.removeProperty("--nm-note-l"); document.documentElement.style.removeProperty("--nm-note-w"); };
-  }, [note]);
 
   const [menu, setMenu] = useState(null);   // { id, passage, section, rect } — the menu over a line
   const [spot, setSpot] = useState(null);   // { id, passage, section, first, phone } — the answer open
@@ -659,16 +672,9 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
      end before it rather than sitting underneath. */
   const docked = !!spot && !spot.phone;
   useEffect(() => {
-    const noteEl = document.querySelector(".nm-note");
-    if (!noteEl) return;
-    if (docked) {
-      noteEl.style.maxWidth = "";
-      const r = noteEl.getBoundingClientRect();
-      noteEl.style.maxWidth = `${Math.max(320, Math.min(r.width, innerWidth - 400 - 32 - r.left))}px`;
-    } else noteEl.style.maxWidth = "";
-    dispatchEvent(new Event("resize"));
-    /* The text reflows, so bring the line being asked about back into view. */
-    if (docked && spot) document.querySelector(`[data-ai="${spot.id}"]`)?.scrollIntoView({ block: "center" });
+    /* The column narrows the note (CSS, .is-asking), so the text reflows:
+       bring the line being asked about back into view. */
+    if (docked && spot) requestAnimationFrame(() => document.querySelector(`[data-ai="${spot.id}"]`)?.scrollIntoView({ block: "center" }));
     // Only when the column opens or closes, not on every new question in it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docked]);
@@ -694,95 +700,91 @@ function Topic({ slug, land, index, onBack, onOpen, onDone, onTest }) {
     : null;
   const title = note?.title || meta?.title || "";
 
+  /* Focus reader, N1 (Rafil's pick, 2026-12-15): no band, one centred
+     column, and the app's sidebar hidden while focus is on. */
+  const [toc, setToc] = useState(false);
+  const inGroup = (index ?? []).filter(n => meta && n.year === meta.year && n.block === meta.block && (n.grp || "") === (meta.grp || ""));
+  const words = body ? JSON.stringify(body).split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.round(words / 200));
+  const jump = k => e => { setToc(false); go(k)(e); };
+
   return (
-    <div className={`nm-page${bar ? " is-bar" : ""}${docked ? " is-asking" : ""}`}>
-      {createPortal(
-        <div className={`nm-bar${bar && !(spot && spot.phone) ? " is-on" : ""}`} aria-hidden={!bar}>
-          <div className="nm-bar__pill">
-            <span className="nm-bar__title">{title}</span>
-            {testBtn("nm-bar__cta", bar ? 0 : -1)}
-          </div>
-        </div>,
-        document.body
-      )}
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(20px, 3vh, 30px)" }}>
-        <div className="nm-head">
-          <nav className="nm-crumbs">
-            <button type="button" onClick={onBack}>Notes</button><span>/</span>
-            {meta && <><button type="button" onClick={onBack}>Year {meta.year}</button><span>/</span><button type="button" onClick={onBack}>{meta.block}</button></>}
-          </nav>
-          <h1 ref={titleRef} className="nm-title nm-title--topic">{title}</h1>
-          {meta?.deck_id && <div className="nm-actions">{testBtn("nm-test")}</div>}
+    <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`}>
+      <header className="nm-top">
+        <button type="button" className="nm-top__back" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /><span>{meta?.block || "Notes"}</span></button>
+        <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{title}</span>
+        <div className="nm-top__r">
+          {body && <button type="button" className={`nm-top__icon${toc ? " is-on" : ""}`} aria-label="Contents" aria-expanded={toc} title="Contents" onClick={() => setToc(t => !t)}><List size={19} aria-hidden="true" /></button>}
+          <button type="button" className="nm-top__icon nm-top__focus" aria-label={focus ? "Show the sidebar" : "Focus mode"} title={focus ? "Show the sidebar" : "Focus mode"} onClick={onFocus}>
+            {focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
+          </button>
+          {testBtn("nm-top__test")}
         </div>
-      </div>
-      <Wave from="transparent" to="var(--c-card-solid)" />
-      <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
-        {body && (
-          <nav className="nm-chips" aria-label="On this page">
-            {sections.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
-          </nav>
-        )}
-        <div className="nm-frame" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
-          {body && (
-            <nav className="nm-toc" aria-label="On this page">
-              <span className="nm-toc__h">On this page</span>
-              {sections.map(([k, l]) => <a key={k} href={`#${k}`} onClick={go(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
-            </nav>
-          )}
-          <article className="nm-note">
-            {error ? <p className="mocks-error" role="alert">{error}</p> : !body ? null : <>
-              {!note.published && <p className="nm-draftnote">Draft: only admins can see this note until it's published.</p>}
-              <section id="key" className="nm-key">
-                <h2>Key points</h2>
-                <ul>{(body.key || []).map((line, i) => <AiLine key={i} id={`key-${i}`} tag="li" ai={ai} section="key">{rich(line)}</AiLine>)}</ul>
+      </header>
+      {toc && createPortal(<>
+        <div className="nm-toc__scrim" onMouseDown={() => setToc(false)} />
+        <nav className="nm-tocpop" aria-label="Contents">
+          <p className="nm-tocpop__h">Contents</p>
+          {sections.map(([k, l]) => <a key={k} href={`#${k}`} onClick={jump(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
+          {inGroup.length > 1 && <>
+            <p className="nm-tocpop__h nm-tocpop__h2">{meta?.grp ? `Also in ${meta.grp}` : `Also in ${meta?.block}`}</p>
+            {inGroup.map(n => (
+              <button key={n.slug} type="button" className={n.slug === slug ? "is-here" : ""} onClick={() => { setToc(false); if (n.slug !== slug) onOpen(n.slug); }}>{n.title}</button>
+            ))}
+          </>}
+        </nav>
+      </>, document.body)}
+      <div className="nm-reader">
+        <article className="nm-note">
+          {meta && <p className="nm-kicker">{[`Year ${meta.year}`, meta.block, meta.grp].filter(Boolean).join(" · ")}</p>}
+          <h1 ref={titleRef} className="nm-h1">{title}</h1>
+          {body && <p className="nm-meta">{mins} min read{note.updated_at && <> · Updated {new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</>}</p>}
+          {error ? <p className="mocks-error" role="alert">{error}</p> : !body ? null : <>
+            {!note.published && <p className="nm-draftnote">Draft: only admins can see this note until it's published.</p>}
+            <section id="key" className="nm-key">
+              <h2>Key points</h2>
+              <ul>{(body.key || []).map((line, i) => <AiLine key={i} id={`key-${i}`} tag="li" ai={ai} section="key">{rich(line)}</AiLine>)}</ul>
+            </section>
+            {(body.sections || []).map(s => (
+              <section key={s.id} id={s.id}>
+                <h2>{s.title}</h2>
+                {(s.blocks || []).map((b, i) => {
+                  if (b.p) return <AiLine key={i} id={`${s.id}-p${i}`} ai={ai} section={s.id}>{rich(b.p)}</AiLine>;
+                  if (b.h3) return <h3 key={i}>{b.h3}</h3>;
+                  if (b.ul) return <ul key={i}>{b.ul.map((t, j) => <AiLine key={j} id={`${s.id}-l${i}-${j}`} tag="li" ai={ai} section={s.id}>{rich(t)}</AiLine>)}</ul>;
+                  if (b.figure) return <NoteFigure key={i} f={b.figure} />;
+                  if (b.flow) return <NoteFlow key={i} f={b.flow} rich={rich} />;
+                  if (b.chain) return <NoteChain key={i} c={b.chain} rich={rich} />;
+                  if (b.table) return (
+                    <div key={i} className={`nm-table${b.table.cmp ? " nm-cmp" : ""}`}>
+                      <table className={b.table.wide ? "is-wide" : undefined}>
+                        <thead><tr>{b.table.head.map((h, k) => <th key={k}>{h}</th>)}</tr></thead>
+                        <tbody>{b.table.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{rich(cell)}</td>)}</tr>)}</tbody>
+                      </table>
+                    </div>
+                  );
+                  return null;
+                })}
               </section>
-              {(body.sections || []).map(s => (
-                <section key={s.id} id={s.id}>
-                  <h2>{s.title}</h2>
-                  {(s.blocks || []).map((b, i) => {
-                    if (b.p) return <AiLine key={i} id={`${s.id}-p${i}`} ai={ai} section={s.id}>{rich(b.p)}</AiLine>;
-                    if (b.h3) return <h3 key={i}>{b.h3}</h3>;
-                    if (b.ul) return <ul key={i}>{b.ul.map((t, j) => <AiLine key={j} id={`${s.id}-l${i}-${j}`} tag="li" ai={ai} section={s.id}>{rich(t)}</AiLine>)}</ul>;
-                    if (b.figure) return <NoteFigure key={i} f={b.figure} />;
-                    if (b.flow) return <NoteFlow key={i} f={b.flow} rich={rich} />;
-                    if (b.chain) return <NoteChain key={i} c={b.chain} rich={rich} />;
-                    if (b.table) return (
-                      <div key={i} className={`nm-table${b.table.cmp ? " nm-cmp" : ""}`}>
-                        <table className={b.table.wide ? "is-wide" : undefined}>
-                          <thead><tr>{b.table.head.map((h, k) => <th key={k}>{h}</th>)}</tr></thead>
-                          <tbody>{b.table.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{rich(cell)}</td>)}</tr>)}</tbody>
-                        </table>
-                      </div>
-                    );
-                    return null;
-                  })}
-                </section>
-              ))}
-              <section className="nm-end">
-                {testBtn("nm-end__btn")}
-                <button type="button" className={`nm-done__btn${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
-                  {done && <Tick on />}
-                  {done ? "Completed" : "Mark as completed"}
-                </button>
-              </section>
-              {(prev || next) && (
-                <nav className="nm-pager" aria-label="Nearby notes">
-                  {prev ? <button type="button" className="nm-prev" onClick={() => onOpen(prev.slug)}>{prev.title}</button> : <span />}
-                  {next ? <button type="button" className="nm-next" onClick={() => onOpen(next.slug)}>{next.title}</button> : <span />}
-                </nav>
-              )}
-              {(body.sources || note.updated_at) && (
-                <p className="nm-sources">
-                  {body.sources && <>Source: {body.sources}</>}
-                  {body.sources && note.updated_at && " · "}
-                  {note.updated_at && <>Updated {new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</>}
-                </p>
-              )}
-            </>}
-          </article>
-          {menu && !spot && <AskMenu rect={menu.rect} onPick={pickAction} />}
-          {spot && <AskPanel key={`${spot.id}:${spot.passage}`} passage={spot.passage} topic={title} context={context} first={spot.first} phone={spot.phone} onClose={() => setSpot(null)} onShow={showLine} />}
-        </div>
+            ))}
+            <section className="nm-end">
+              {testBtn("nm-end__btn")}
+              <button type="button" className={`nm-done__btn${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
+                {done && <Tick on />}
+                {done ? "Completed" : "Mark as completed"}
+              </button>
+            </section>
+            {(prev || next) && (
+              <nav className="nm-pager" aria-label="Nearby notes">
+                {prev ? <button type="button" className="nm-prev" onClick={() => onOpen(prev.slug)}>{prev.title}</button> : <span />}
+                {next ? <button type="button" className="nm-next" onClick={() => onOpen(next.slug)}>{next.title}</button> : <span />}
+              </nav>
+            )}
+            {body.sources && <p className="nm-sources">Source: {body.sources}</p>}
+          </>}
+        </article>
+        {menu && !spot && <AskMenu rect={menu.rect} onPick={pickAction} />}
+        {spot && <AskPanel key={`${spot.id}:${spot.passage}`} passage={spot.passage} topic={title} context={context} first={spot.first} phone={spot.phone} onClose={() => setSpot(null)} onShow={showLine} />}
       </div>
     </div>
   );
@@ -795,6 +797,8 @@ export default function StudyNotesView({ studyYear, onStudy, onTest }) {
   const [index, setIndex] = useState(null);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null);   // { slug, land }
+  const [place, setPlace] = useState({ year: null, block: null });   // the library: which year, and the block page if one is open
+  const [focus, setFocus] = useState(true);   // the note reader hides the sidebar (this session only)
 
   useEffect(() => {
     rpc("notes_index").then(d => setIndex(d ?? []), e => { setIndex([]); setError(e.message || "Couldn't load the notes."); });
@@ -810,8 +814,9 @@ export default function StudyNotesView({ studyYear, onStudy, onTest }) {
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       <div key={open ? `n-${open.slug}` : "lib"} className="nm-enter" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
         {open
-          ? <Topic slug={open.slug} land={open.land} index={index} onBack={() => setOpen(null)} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} onDone={setDone} onTest={onTest} />
-          : <Library index={index} error={error} studyYear={studyYear} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} tab={tab} onTab={setTab} />}
+          ? <Topic slug={open.slug} land={open.land} index={index} focus={focus} onFocus={() => setFocus(f => !f)}
+              onBack={() => { const n = index?.find(x => x.slug === open.slug); if (n) setPlace({ year: n.year, block: n.block }); setOpen(null); }} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} onDone={setDone} onTest={onTest} />
+          : <Library index={index} error={error} studyYear={studyYear} place={place} onPlace={setPlace} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} tab={tab} onTab={setTab} />}
       </div>
     </div>
   );
