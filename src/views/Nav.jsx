@@ -110,6 +110,8 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon 
 
       <aside ref={navRef} id="app-nav" className={`app-nav${open ? " is-open" : ""}`}>
         <div className="app-nav__brand">
+          {/* Compact mark when the Notes block page shrinks the rail. */}
+          <img src="/icon-192.png" alt="" width="40" height="40" className="app-nav__mark" aria-hidden="true" />
           {christmas ? (
             /* December: Rafil's logo with a Santa hat, books cropped off
                (2026-12-04). Its lettering lands exactly where the plain
