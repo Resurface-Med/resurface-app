@@ -410,7 +410,11 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-key li:last-child { border-bottom: 0; }
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 24px; top: 25px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
 .nm-reader .nm-note h2 { margin-top: 0; font-size: 24px; }
-.nm-reader .nm-note > section:not(#key) { margin-top: 80px; padding-top: 64px; border-top: 1px solid var(--c-border); }
+.nm-reader .nm-note > section:not(#key) {
+  margin-top: 88px;
+  padding-top: 56px;
+  border-top: 2px solid color-mix(in srgb, var(--c-text) 18%, var(--c-border));
+}
 .nm-reader .nm-note > section:not(#key):first-of-type, .nm-reader .nm-key + section { border-top: 0; padding-top: 0; }
 .nm-reader .nm-table { margin: 22px 0 18px; }
 .nm-reader .nm-table table { font-size: 16.5px; line-height: 1.6; }
