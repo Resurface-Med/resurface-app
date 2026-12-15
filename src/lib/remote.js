@@ -1281,6 +1281,17 @@ export async function fetchFlags() {
   return data ?? [];
 }
 
+/* Reports of mistakes in notes (0135), open ones, newest first. */
+export async function fetchNoteReports() {
+  const { data, error } = await supabase.rpc("admin_note_reports");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+export async function resolveNoteReport(id) {
+  const { error } = await supabase.rpc("admin_note_report_resolve", { rid: id });
+  if (error) throw new Error(error.message);
+}
+
 /* Reports already dealt with, newest first (0130), for the Reported tab's
    Resolved view. */
 export async function fetchResolvedFlags() {

@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
-import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, List, Maximize2, Minimize2, Search, BookOpen, Clock, ChevronLeft } from "lucide-react";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, Clock, ChevronLeft } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -288,6 +288,7 @@ const ACTIONS = [
   { k: "simpler", label: "Simplify", Icon: Feather, msg: "Explain this in simpler terms" },
   { k: "test", label: "Test me", Icon: ListChecks, msg: "Test me on this" },
   { k: "ask", label: "Ask", Icon: MessageCircle, msg: null },
+  { k: "report", label: "Report", Icon: Flag, msg: null },
 ];
 const ACTION = Object.fromEntries(ACTIONS.map(a => [a.k, a]));
 
@@ -314,8 +315,67 @@ const phoneNow = () => window.matchMedia("(max-width: 900px)").matches;
 
 /* The menu over a selection or a tapped line. Above it, or below when
    there's no room above. */
+/* Reporting a mistake in a note (0135): from the menu over a line, which
+   names that line, or from the end of the note for the note as a whole.
+   The NamePrompt layout, like every popup. One tap on a reason sends it;
+   "Something else" asks for words, as question reports do. */
+const NOTE_REASONS = [
+  { k: "wrong", label: "Wrong or out of date" },
+  { k: "unclear", label: "Unclear" },
+  { k: "typo", label: "Typo" },
+  { k: "other", label: "Something else" },
+];
+function ReportPrompt({ noteId, title, passage, section, onClose }) {
+  const [reason, setReason] = useState(null);
+  const [text, setText] = useState("");
+  const [state, setState] = useState("ask");   // ask | sending | sent
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    const k = e => { if (e.key === "Escape") onClose(); };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [onClose]);
+  const send = async () => {
+    if (!reason || (reason === "other" && !text.trim())) return;
+    setState("sending"); setErr("");
+    try { await rpc("note_report", { nid: noteId, reason_: reason, passage_: passage || null, section_: section || null, note_: text.trim() || null }); setState("sent"); }
+    catch (e) { setErr(e?.message?.includes("lot of reports") ? e.message : "That didn't go through. Check your connection and try again."); setState("ask"); }
+  };
+  return createPortal(
+    <div className="np-scrim" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      {state === "sent" ? (
+        <div className="np nm-rep" role="dialog" aria-modal="true" aria-label="Report sent">
+          <span className="nm-rep__ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg></span>
+          <h2 className="np__title">Thanks for telling us</h2>
+          <p className="np__sub">We'll check it against the guidance and fix the note if it's wrong.</p>
+          <div className="np__row"><button type="button" className="np__save btn-press" autoFocus onClick={onClose}>Done</button></div>
+        </div>
+      ) : (
+        <form className="np nm-rep" role="dialog" aria-modal="true" aria-label="Report a mistake" onSubmit={e => { e.preventDefault(); send(); }}>
+          <h2 className="np__title">Report a mistake</h2>
+          <p className="np__sub">{passage ? `In ${title}${section ? `, ${section}` : ""}:` : `Something wrong in ${title}?`}</p>
+          {passage && <blockquote className="nm-rep__line">{passage.length > 240 ? `${passage.slice(0, 238)}…` : passage}</blockquote>}
+          <div className="nm-rep__reasons" role="radiogroup" aria-label="What's wrong">
+            {NOTE_REASONS.map(r => (
+              <button key={r.k} type="button" role="radio" aria-checked={reason === r.k} className={`nm-rep__reason${reason === r.k ? " is-on" : ""}`} onClick={() => setReason(r.k)}>{r.label}</button>
+            ))}
+          </div>
+          <textarea className="np__field nm-rep__text" rows={3} maxLength={500} value={text} onChange={e => setText(e.target.value)}
+            placeholder={reason === "other" ? "What's wrong?" : "Add a detail, or what it should say (optional)"} aria-label="Details" />
+          {err && <p className="name-err" role="alert">{err}</p>}
+          <div className="np__row">
+            <button type="button" className="np__skip" onClick={onClose}>Cancel</button>
+            <button type="submit" className="np__save btn-press" disabled={!reason || (reason === "other" && !text.trim()) || state === "sending"}>Send report</button>
+          </div>
+        </form>
+      )}
+    </div>,
+    document.body
+  );
+}
+
 function AskMenu({ rect, onPick }) {
-  const W = 4 * 70 + 12, H = 64;
+  const W = ACTIONS.length * 70 + 12, H = 64;
   const left = Math.max(12, Math.min(innerWidth - W - 12, rect.left + rect.width / 2 - W / 2));
   const above = rect.top - H - 12 > 70;
   const top = above ? rect.top - H - 12 : rect.bottom + 12;
@@ -663,8 +723,16 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
     active: spot?.id || (menu?.whole ? menu.id : null), landId, look,
     openMenu: (id, passage, partial, section, rect) => { setLandId(null); setMenu({ id, passage, section, rect, whole: true }); },
   };
+  const [report, setReport] = useState(null);   // { passage, section } while reporting a mistake
   const pickAction = k => {
     if (!menu) return;
+    if (k === "report") {
+      const sec = menu.section === "key" ? "Key points" : (body?.sections || []).find(s => s.id === menu.section)?.title;
+      setReport({ passage: plain(menu.passage), section: sec || null });
+      setMenu(null);
+      window.getSelection()?.removeAllRanges();
+      return;
+    }
     setSpot({ id: menu.id, passage: menu.passage, section: menu.section, first: k, phone: phoneNow() });
     setMenu(null);
     window.getSelection()?.removeAllRanges();
@@ -912,9 +980,11 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
               </nav>
             )}
             {body.sources && <p className="nm-sources">Source: {body.sources}</p>}
+            <button type="button" className="nm-reportlink" onClick={() => setReport({ passage: null, section: null })}><Flag size={15} aria-hidden="true" />Report a mistake</button>
           </>}
         </article>
         {menu && !spot && <AskMenu rect={menu.rect} onPick={pickAction} />}
+        {report && note && <ReportPrompt noteId={note.id} title={title} passage={report.passage} section={report.section} onClose={() => setReport(null)} />}
         {spot && <AskPanel key={`${spot.id}:${spot.passage}`} passage={spot.passage} topic={title} context={context} first={spot.first} phone={spot.phone} onClose={() => setSpot(null)} onShow={showLine} />}
       </div>
     </div>

@@ -5,7 +5,7 @@ import PopupPreview from "./PopupPreview";
 import { QUESTIONS } from "../data";
 import {
   fetchOverview, fetchOverviewDaily, fetchStorage, fetchPeople, fetchPeopleDaily, fetchGeneratedDaily,
-  setAdmin, fetchIsOwner, fetchFlags, fetchResolvedFlags, clearFlags, fetchAiQuota, adminDeleteFeatured, fetchLeaderboardWeek,
+  setAdmin, fetchIsOwner, fetchFlags, fetchResolvedFlags, fetchNoteReports, resolveNoteReport, clearFlags, fetchAiQuota, adminDeleteFeatured, fetchLeaderboardWeek,
   fetchAdminDashboard, kickAdminDashboard,
 } from "../lib/remote";
 import { readAdminCopy, saveAdminCopy } from "../lib/offlineStore";
@@ -762,23 +762,69 @@ function FlagRow({ row, index, onCleared, resolved = false }) {
   );
 }
 
+/* Mistakes reported in notes (0135): the note, the line if one was
+   picked, the reason and words, and who sent it. */
+const NOTE_REASON = { wrong: "Wrong or out of date", unclear: "Unclear", typo: "Typo", other: "Something else" };
+function NoteReports({ rows, onResolved }) {
+  const [busy, setBusy] = useState(null);
+  if (!rows.length) return <Empty>No note reports. A note shows up here when a student reports a mistake in it.</Empty>;
+  return (
+    <ul className="flagq-list">
+      {rows.map((r, i) => (
+        <li key={r.id} className="flagq" data-in="rise" style={{ "--i": i }}>
+          <div className="flagq__head">
+            <span className="flagq__count">{r.title}</span>
+            <span className="flagq__reasons">{NOTE_REASON[r.reason] ?? r.reason}</span>
+            <span className="flagq__acts">
+              <button type="button" className="gen-link" disabled={busy === r.id}
+                onClick={async () => { setBusy(r.id); try { await resolveNoteReport(r.id); onResolved(r.id); } finally { setBusy(null); } }}>
+                {busy === r.id ? "…" : "Mark as dealt with"}
+              </button>
+            </span>
+          </div>
+          {r.passage ? <p className="flagq__stem">“{r.passage}”</p> : <p className="flagq__stem adm-dim">The note as a whole</p>}
+          <p className="flagq__where">Year {r.year} › {r.block}{r.section ? ` › ${r.section}` : ""}</p>
+          <p className="flagq__who-label">Reported by</p>
+          <ul className="flagq__who">
+            <li>
+              <span className="flagq__who-name">{r.name || <span className="adm-dim">No name yet</span>}</span>
+              <span className="flagq__who-email">{new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+              {r.note && <span className="flagq__who-note">“{r.note}”</span>}
+            </li>
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* Due and Resolved (2026-12-14): the history of reports already dealt with
    sits behind a switch, so the due list stays the default. */
 function Flags({ onCount }) {
   const [view, setView] = useState("due");
   const [{ rows, error }, setState] = useSection("flags", fetchFlags);
   const [{ rows: done, error: doneError }, setDone] = useSection("flagsResolved", fetchResolvedFlags);
-  useEffect(() => { if (rows) onCount?.(rows.length); }, [rows, onCount]);
+  const [{ rows: noteRows, error: noteError }, setNotes] = useSection("noteReports", fetchNoteReports);
+  useEffect(() => { if (rows) onCount?.(rows.length + (noteRows?.length ?? 0)); }, [rows, noteRows, onCount]);
 
   const switcher = (
     <div className="ax-filters" role="tablist" aria-label="Reports">
-      {[["due", `Due${rows ? ` · ${rows.length}` : ""}`], ["resolved", "Resolved"]].map(([k, label]) => (
+      {[["due", `Due${rows ? ` · ${rows.length}` : ""}`], ["notes", `Notes${noteRows?.length ? ` · ${noteRows.length}` : ""}`], ["resolved", "Resolved"]].map(([k, label]) => (
         <button key={k} type="button" role="tab" aria-selected={view === k}
           className={`ax-filter${view === k ? " is-on" : ""}`} onClick={() => setView(k)}>{label}</button>
       ))}
     </div>
   );
 
+  if (view === "notes") {
+    return (
+      <>
+        {switcher}
+        {noteError ? <Empty>{noteError}</Empty> : !noteRows ? <Empty>&nbsp;</Empty>
+          : <NoteReports rows={noteRows} onResolved={id => setNotes(s => ({ ...s, rows: s.rows.filter(x => x.id !== id) }))} />}
+      </>
+    );
+  }
   if (view === "resolved") {
     return (
       <>
