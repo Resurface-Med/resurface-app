@@ -274,6 +274,7 @@ function BlockPage({ block, onBack, onOpen }) {
             <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
           </div>
         </div>
+        <div className="nm-bprog" role="progressbar" aria-label={`${read} of ${block.all.length} read`} aria-valuenow={read} aria-valuemax={block.all.length}><i style={{ width: `${(read / block.all.length) * 100}%` }} /></div>
         <label className="nm-search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
           <input placeholder={`Search ${block.name}`} value={q} onChange={e => setQ(e.target.value)} aria-label={`Search ${block.name}`} />
@@ -293,24 +294,31 @@ function BlockPage({ block, onBack, onOpen }) {
                 <ul>{hits.map((h, i) => <li key={i}><button type="button" onClick={() => onOpen(h.slug, plain(h.line))}><span className="nm-results__line"><Hi text={snippet(plain(h.line), query)} q={query} /></span><span className="nm-results__where">{h.title}, {h.section}</span><Go /></button></li>)}</ul>
               ) : <p className="nm-results__none">No line in {block.name} matches that.</p>}
             </section>
-          ) : groups.map(([g, ns], i) => (
-            <section key={g || i} className="nm-bgroup">
-              {(g || groups.length > 1) && (
-                <h2 className="nm-bgroup__h"><span>{g || "Other"}</span><small>{readOf(ns) ? `${readOf(ns)} of ${ns.length} read` : `${ns.length} ${ns.length === 1 ? "note" : "notes"}`}</small></h2>
-              )}
-              <ul>
-                {ns.map(n => (
-                  <li key={n.slug}>
-                    <button type="button" className="nm-nrow" onClick={() => onOpen(n.slug)}>
-                      <Tick on={n.done} />
-                      <span className="nm-nrow__t">{n.title}</span>
-                      <ChevR />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          ) : groups.map(([g, ns], i) => {
+            /* M3 (Rafil's pick, 2026-12-15): each group a numbered module
+               with its own progress, its notes on a path. */
+            const r = readOf(ns);
+            return (
+              <section key={g || i} className="nm-mod">
+                <div className="nm-mod__h">
+                  <span className="nm-mod__n">{i + 1}</span>
+                  <span className="nm-mod__t"><b>{g || "Other"}</b><small>{r} of {ns.length} read</small></span>
+                  <span className="nm-mod__bar" aria-hidden="true"><i style={{ width: `${(r / ns.length) * 100}%` }} /></span>
+                </div>
+                <ol className="nm-path">
+                  {ns.map(n => (
+                    <li key={n.slug} className={n.done ? "is-done" : ""}>
+                      <button type="button" onClick={() => onOpen(n.slug)}>
+                        <span className="nm-path__dot" aria-hidden="true">{n.done && <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg>}</span>
+                        <span className="nm-path__t">{n.title}</span>
+                        {n.mins ? <span className="nm-path__m">{n.mins} min</span> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            );
+          })}
         </div>
       </div>
     </div>
