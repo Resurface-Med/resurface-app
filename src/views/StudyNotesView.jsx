@@ -243,7 +243,12 @@ function BlockPage({ block, onBack, onOpen }) {
   const groups = [...block.groups].sort((a, b) => a[0].localeCompare(b[0]));
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
   useEffect(() => {
-    const key = e => { if (e.key === "Escape" && !e.target.closest?.("input, textarea")) onBack(); };
+    const key = e => {
+      if (e.key !== "Escape" || e.target.closest?.("input, textarea")) return;
+      /* Burger drawer owns Escape while it’s open. */
+      if (document.body.classList.contains("is-nav-open")) return;
+      onBack();
+    };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, [onBack]);

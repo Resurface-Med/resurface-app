@@ -310,119 +310,12 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .app-shell:has(.nm-page.is-focus) .app-content { width: 100%; }
 @media (max-width: 900px) { .app-shell:has(.nm-page) .app-nav__burger { display: none !important; } .nm-top__focus { display: none !important; } }
 
-/* Block page: sidebar shrinks to an icon rail so the list has the room
-   (Rafil, 2026-12-15). Opens again when a note is opened. */
-.app-nav__mark {
-  display: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  flex: none;
-  object-fit: cover;
-}
-@media (min-width: 901px) {
-  .app-shell .app-nav {
-    transition:
-      width .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
-      padding .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1));
-  }
-  .app-shell .app-nav__label,
-  .app-shell .app-nav__soon,
-  .app-shell .app-nav__profile-text,
-  .app-shell .app-nav__logo,
-  .app-shell .app-nav__logo-wrap,
-  .app-shell .app-nav__mark {
-    transition:
-      opacity .28s ease,
-      max-width .5s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
-      transform .45s var(--nm-ease, cubic-bezier(.32, .72, 0, 1));
-  }
-  .app-shell:has(.nm-block) .app-nav {
-    width: 76px;
-  }
-  .app-shell:has(.nm-block) .app-nav__brand {
-    justify-content: center;
-    padding: 16px 10px 14px;
-  }
-  .app-shell:has(.nm-block) .app-nav__logo,
-  .app-shell:has(.nm-block) .app-nav__logo-wrap {
-    opacity: 0;
-    max-width: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .app-shell:has(.nm-block) .app-nav__mark {
-    display: block;
-    opacity: 1;
-    max-width: 32px;
-  }
-  .app-shell:has(.nm-block) .app-nav__list {
-    padding: 10px 8px;
-    align-items: stretch;
-  }
-  .app-shell:has(.nm-block) .app-nav__item {
-    justify-content: center;
-    gap: 0;
-    padding: 12px 0;
-  }
-  .app-shell:has(.nm-block) .app-nav__item.is-active::before {
-    left: 5px;
-    height: 18px;
-  }
-  .app-shell:has(.nm-block) .app-nav__label,
-  .app-shell:has(.nm-block) .app-nav__soon,
-  .app-shell:has(.nm-block) .app-nav__profile-text {
-    opacity: 0;
-    max-width: 0;
-    overflow: hidden;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    pointer-events: none;
-    white-space: nowrap;
-  }
-  .app-shell:has(.nm-block) .app-nav__review {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    margin: 0;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    font-size: 10px;
-  }
-  .app-shell:has(.nm-block) .app-nav__foot {
-    padding: 8px;
-  }
-  .app-shell:has(.nm-block) .app-nav__account {
-    flex-direction: column;
-    gap: 6px;
-    padding: 6px 0;
-  }
-  .app-shell:has(.nm-block) .app-nav__profile {
-    justify-content: center;
-    padding: 4px;
-  }
-  .app-shell:has(.nm-block) .app-nav__signout {
-    margin: 0 auto;
-  }
-  /* List sits in the middle of the width the rail freed. */
-  .app-shell:has(.nm-block) .nm-blist > .nm-index {
-    max-width: min(720px, 100%);
-    margin-inline: auto;
-  }
-}
-@media (prefers-reduced-motion: reduce) and (min-width: 901px) {
-  .app-shell .app-nav,
-  .app-shell .app-nav__label,
-  .app-shell .app-nav__soon,
-  .app-shell .app-nav__profile-text,
-  .app-shell .app-nav__logo,
-  .app-shell .app-nav__logo-wrap,
-  .app-shell .app-nav__mark {
-    transition: none;
-  }
-}
+/* Block page: sidebar slides away (same motion as note focus). Burger
+   opens the full menu as a drawer. Restores when you leave the block.
+   (Rafil, 2026-12-15). */
+.app-shell:has(.nm-block) { gap: 0; }
+.app-shell:has(.nm-block) .app-content { width: 100%; }
+.nm-blist > .nm-index { max-width: min(720px, 100%); margin-inline: auto; }
 .nm-page { display: flex; flex-direction: column; flex: 1; background: var(--c-card-solid); }
 .nm-top { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px clamp(14px, 3vw, 32px); padding-top: calc(10px + var(--safe-t, 0px)); background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .nm-top__back { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--c-sub); cursor: pointer; transition: color .16s ease; }
@@ -544,9 +437,89 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   /* Focus: the sidebar slides away and the reader widens into its place */
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
-  .app-shell:has(.nm-page) { transition: gap .5s var(--nm-ease); }
-  .app-shell:has(.nm-page) .app-nav { transition: margin-left .5s var(--nm-ease), opacity .35s ease, transform .5s var(--nm-ease); }
-  .app-shell:has(.nm-page.is-focus) .app-nav { display: flex !important; margin-left: -262px; opacity: 0; transform: scale(.97); pointer-events: none; }
+  .app-shell:has(.nm-page),
+  .app-shell:has(.nm-block) { transition: gap .5s var(--nm-ease); }
+  .app-shell:has(.nm-page) .app-nav,
+  .app-shell:has(.nm-block) .app-nav {
+    transition: margin-left .5s var(--nm-ease), opacity .35s ease, transform .5s var(--nm-ease);
+  }
+  .app-shell:has(.nm-page.is-focus) .app-nav,
+  .app-shell:has(.nm-block) .app-nav:not(.is-open) {
+    display: flex !important;
+    margin-left: -262px;
+    opacity: 0;
+    transform: scale(.97);
+    pointer-events: none;
+  }
+}
+
+/* Block page on desktop: burger opens the full nav as an overlay drawer. */
+@media (min-width: 901px) {
+  .app-shell:has(.nm-block) .app-nav__burger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    z-index: 500;
+    top: calc(var(--safe-t, 0px) + 14px);
+    left: 12px;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--r-pill);
+    box-shadow: 0 10px 24px rgba(15, 27, 61, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+  }
+  .app-shell:has(.nm-block) .app-nav__burger-line {
+    display: block;
+    width: 17px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--c-on-field);
+  }
+  .app-shell:has(.nm-block) .app-nav__burger-line + .app-nav__burger-line { margin-top: 4px; }
+  .app-shell:has(.nm-block) .app-nav__burger.is-on-light {
+    border-color: rgba(15, 27, 61, 0.12);
+  }
+  .app-shell:has(.nm-block) .app-nav__burger.is-on-light .app-nav__burger-line {
+    background: var(--c-text);
+  }
+  .app-shell:has(.nm-block) .app-nav.is-open {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    width: min(300px, 82vw);
+    margin: 0;
+    border: none;
+    border-right: 1px solid var(--c-border);
+    border-radius: 0 var(--r-panel) var(--r-panel) 0;
+    z-index: 600;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    box-shadow: 0 24px 60px rgba(15, 27, 61, 0.28);
+  }
+  .app-shell:has(.nm-block) .app-nav.is-open .app-nav__close {
+    display: inline-flex;
+  }
+  .app-shell:has(.nm-block) .app-nav__scrim.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 550;
+    background: rgba(15, 27, 61, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 901px) {
+  .app-shell:has(.nm-block) .app-nav:not(.is-open) {
+    display: none !important;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
 
