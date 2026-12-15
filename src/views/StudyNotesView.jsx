@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
-import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, ArrowLeft, List, Maximize2, Minimize2, Search, BookOpen, Clock, ChevronLeft } from "lucide-react";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, List, Maximize2, Minimize2, Search, BookOpen, Clock, ChevronLeft } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -223,6 +223,15 @@ function BlockPage({ block, onBack, onOpen }) {
   const read = readOf(block.all);
   /* Rows within a card come in just after their card. */
   const groups = [...block.groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const titleRef = useRef(null);
+  const [bar, setBar] = useState(false);
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
   useEffect(() => {
     const key = e => { if (e.key === "Escape" && !e.target.closest?.("input, textarea")) onBack(); };
@@ -230,13 +239,21 @@ function BlockPage({ block, onBack, onOpen }) {
     return () => removeEventListener("keydown", key);
   }, [onBack]);
   return (
-    <>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
-        <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" />Notes</button>
-        <h1 className="nm-title">{block.name}</h1>
-        <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
-      </div>
-      <Wave from="transparent" to="var(--c-card-solid)" />
+    <div className="nm-page nm-bpage">
+      <header className="nm-top">
+        <button type="button" className="nm-backbtn" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" />Notes</button>
+        <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{block.name}</span>
+        <span className="nm-top__r" />
+      </header>
+      <header className="nm-bhero">
+        <div className="nm-bhero__in" style={{ ...band }}>
+          {BLOCK_ICON[block.name] && <span className="nm-hero__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[block.name]}.svg)` }} aria-hidden="true" /></span>}
+          <div>
+            <h1 ref={titleRef} className="nm-h1">{block.name}</h1>
+            <p className="nm-meta">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
+          </div>
+        </div>
+      </header>
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div className="nm-cards" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           {groups.map(([g, ns], i) => (
@@ -255,7 +272,7 @@ function BlockPage({ block, onBack, onOpen }) {
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -788,7 +805,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   return (
     <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`}>
       <header className="nm-top">
-        <button type="button" className="nm-top__back" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /><span>{meta?.block || "Notes"}</span></button>
+        <button type="button" className="nm-backbtn" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" /><span>{meta?.block || "Notes"}</span></button>
         <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{title}</span>
         <div className="nm-top__r">
           {body && <button type="button" className={`nm-top__icon${toc ? " is-on" : ""}`} aria-label="Contents" aria-expanded={toc} title="Contents" onClick={() => (toc ? closeToc() : setToc(true))}><List size={19} aria-hidden="true" /></button>}

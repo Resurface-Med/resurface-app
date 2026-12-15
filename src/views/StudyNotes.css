@@ -277,12 +277,6 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-chevr { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) { .nm-brow { gap: 12px; padding: 16px; } .nm-brow__bar { width: 48px; } }
 
-/* Back from a block page: a frosted pill on the band. */
-.nm-bandback { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 14px -4px; padding: 7px 14px 7px 8px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16); font: inherit; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; transition: background .2s ease, transform .2s cubic-bezier(.32, .72, 0, 1); }
-@media (hover: hover) { .nm-bandback:hover { background: rgba(255, 255, 255, .26); } .nm-bandback:hover svg { transform: translateX(-2px); } }
-.nm-bandback svg { transition: transform .25s cubic-bezier(.32, .72, 0, 1); }
-.nm-bandback:active { transform: scale(.96); }
-.nm-bandback:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .nm-bandsub { margin: 10px 0 0; font-size: 15.5px; color: rgba(255,255,255,.8); }
 .nm-cards { columns: 2; column-gap: 20px; }
 .nm-card { break-inside: avoid; display: flex; flex-direction: column; margin-bottom: 20px; border: 1px solid var(--c-border); border-radius: 20px; overflow: hidden; background: var(--c-card-solid); }
@@ -483,4 +477,29 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
      header and key points carry the entrance instead. */
   .nm-enter:has(> .nm-page) { animation: none; background: var(--c-card-solid); }
   .nm-enter > .nm-page > .nm-top { animation: nm-fade .4s ease both; }
+}
+
+/* Back: an outlined pill in the white top bar, on block pages and notes. */
+.nm-backbtn { display: inline-flex; align-items: center; gap: 2px; flex: none; max-width: 46vw; padding: 8px 16px 8px 10px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); box-shadow: 0 1px 3px rgba(15, 27, 61, .08); font: inherit; font-size: 15px; font-weight: 600; color: var(--c-text); cursor: pointer; transition: background .2s ease, transform .2s var(--nm-ease, ease), box-shadow .2s ease; }
+.nm-backbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-backbtn svg { flex: none; color: var(--c-accent); transition: transform .25s var(--nm-ease, ease); }
+@media (hover: hover) { .nm-backbtn:hover { background: var(--c-surface2); } .nm-backbtn:hover svg { transform: translateX(-2px); } }
+.nm-backbtn:active { transform: scale(.96); }
+.nm-backbtn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+/* Block page: white, the organ and the name on a soft fade, no band. */
+.nm-bpage .nm-top__r { min-width: 1px; }
+.nm-bhero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
+.nm-bhero__in { display: flex; align-items: center; gap: 20px; padding-top: 22px; padding-bottom: 10px; }
+.nm-bhero .nm-hero__tile { margin: 0; }
+.nm-bhero .nm-meta { margin-top: 6px !important; }
+.nm-bpage .nm-cards { padding-top: 22px !important; }
+.nm-page.nm-bpage .nm-top { background: color-mix(in srgb, var(--c-surface2) 92%, transparent); }
+.nm-page.nm-bpage .nm-top:has(.nm-top__title.is-on) { background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); }
+@media (max-width: 600px) { .nm-bhero__in { gap: 14px; padding-top: 12px; } .nm-bhero .nm-hero__tile { width: 52px; height: 52px; border-radius: 15px; } .nm-bhero .nm-hero__tile .nm-bicon { width: 32px; height: 32px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nm-bhero .nm-hero__tile { animation: nm-pop .6s var(--nm-spring) both; animation-delay: .04s; }
+  .nm-bhero .nm-h1 { animation: nm-up .5s var(--nm-ease) both; animation-delay: .1s; }
+  .nm-bhero .nm-meta { animation: nm-up .5s var(--nm-ease) both; animation-delay: .16s; }
+  .nm-bpage .nm-card { animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
 }
