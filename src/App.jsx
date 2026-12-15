@@ -1816,12 +1816,10 @@ export default function App() {
 
           {v === V.LEADERBOARD && <LeaderboardView userId={user.id} />}
 
-          {v === V.NOTES && (TEASE_SOON
-            ? <ComingSoonView title="Notes" />
-            : (
-              <StudyNotesView studyYear={studyYear} onStudy={() => go(V.STUDY)}
-                onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
-            ))}
+          {v === V.NOTES && (
+            <StudyNotesView studyYear={studyYear} onStudy={() => go(V.STUDY)}
+              onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
+          )}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}
 

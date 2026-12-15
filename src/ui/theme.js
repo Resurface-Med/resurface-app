@@ -393,7 +393,7 @@ export const NAV_GROUPS = [
     { k: V.DASH,        label: "Home" },
     { k: V.STUDY,       label: "Study" },
     { k: V.GENERATE,    label: "Generate" },
-    { k: V.NOTES,       label: "Notes", soon: true },
+    { k: V.NOTES,       label: "Notes" },
   ],
   [
     { k: V.LEADERBOARD, label: "Leaderboard" },
