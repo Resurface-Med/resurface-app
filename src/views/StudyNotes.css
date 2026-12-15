@@ -277,6 +277,12 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-chevr { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) { .nm-brow { gap: 12px; padding: 16px; } .nm-brow__bar { width: 48px; } }
 
+/* Back from a block page: a frosted pill on the band. */
+.nm-bandback { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 14px -4px; padding: 7px 14px 7px 8px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16); font: inherit; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; transition: background .2s ease, transform .2s cubic-bezier(.32, .72, 0, 1); }
+@media (hover: hover) { .nm-bandback:hover { background: rgba(255, 255, 255, .26); } .nm-bandback:hover svg { transform: translateX(-2px); } }
+.nm-bandback svg { transition: transform .25s cubic-bezier(.32, .72, 0, 1); }
+.nm-bandback:active { transform: scale(.96); }
+.nm-bandback:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .nm-bandsub { margin: 10px 0 0; font-size: 15.5px; color: rgba(255,255,255,.8); }
 .nm-cards { columns: 2; column-gap: 20px; }
 .nm-card { break-inside: avoid; display: flex; flex-direction: column; margin-bottom: 20px; border: 1px solid var(--c-border); border-radius: 20px; overflow: hidden; background: var(--c-card-solid); }

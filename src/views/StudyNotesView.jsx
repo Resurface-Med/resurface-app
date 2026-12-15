@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
-import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, ArrowLeft, List, Maximize2, Minimize2, Search, BookOpen, Clock } from "lucide-react";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, ArrowLeft, List, Maximize2, Minimize2, Search, BookOpen, Clock, ChevronLeft } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -142,7 +142,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
   const block = place.block && shownYear?.blocks.find(b => b.name === place.block);
   const titleHits = query.length >= 2 ? (index ?? []).filter(n => n.title.toLowerCase().includes(query.toLowerCase())) : [];
 
-  if (block) return <BlockPage key={`${shownYear.year}:${block.name}`} year={shownYear.year} block={block} onBack={() => onPlace({ year: shownYear.year, block: null })} onOpen={onOpen} />;
+  if (block) return <BlockPage key={`${shownYear.year}:${block.name}`} block={block} onBack={() => onPlace({ year: shownYear.year, block: null })} onOpen={onOpen} />;
 
   return (
     <>
@@ -219,15 +219,20 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
 
 /* One block: each topic a card of its notes, biggest topic first, in two
    columns (one on a phone). B2, Rafil's pick (2026-12-15). */
-function BlockPage({ year, block, onBack, onOpen }) {
+function BlockPage({ block, onBack, onOpen }) {
   const read = readOf(block.all);
   /* Rows within a card come in just after their card. */
   const groups = [...block.groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
+  useEffect(() => {
+    const key = e => { if (e.key === "Escape" && !e.target.closest?.("input, textarea")) onBack(); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [onBack]);
   return (
     <>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
-        <nav className="nm-crumbs"><button type="button" onClick={onBack}>Notes</button><span>/</span><button type="button" onClick={onBack}>Year {year}</button></nav>
+        <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" />Notes</button>
         <h1 className="nm-title">{block.name}</h1>
         <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
       </div>
