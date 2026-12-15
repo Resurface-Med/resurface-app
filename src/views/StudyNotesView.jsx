@@ -199,13 +199,11 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
   );
 }
 
-/* One block: its headings down the left (chips on a phone), its notes in
-   one column on the right. L1, Rafil's pick (2026-12-15). */
+/* One block: each topic a card of its notes, biggest topic first, in two
+   columns (one on a phone). B2, Rafil's pick (2026-12-15). */
 function BlockPage({ year, block, onBack, onOpen }) {
   const read = readOf(block.all);
-  const ids = block.groups.map((_, i) => `nm-g${i}`);
-  const [cur, pick] = useCurrent(ids);
-  const go = id => e => { e.preventDefault(); pick(id); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const groups = [...block.groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
   return (
     <>
@@ -216,32 +214,21 @@ function BlockPage({ year, block, onBack, onOpen }) {
       </div>
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
-        <div className="nm-bp" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
-          {block.groups.length > 1 && (
-            <nav className="nm-bp__idx" aria-label="Topics">
-              {block.groups.map(([g, ns], i) => (
-                <a key={g || i} href={`#${ids[i]}`} onClick={go(ids[i])} className={cur === ids[i] ? "is-on" : ""}>{g || "Other"}<span>{ns.length}</span></a>
+        <div className="nm-cards" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
+          {groups.map(([g, ns], i) => (
+            <section key={g || i} className="nm-card">
+              {(g || groups.length > 1) && (
+                <div className="nm-card__h"><h2>{g || "Other"}</h2><span>{ns.length} {ns.length === 1 ? "note" : "notes"}</span></div>
+              )}
+              {ns.map(n => (
+                <button key={n.slug} type="button" className="nm-nrow" onClick={() => onOpen(n.slug)}>
+                  <Tick on={n.done} />
+                  <span className="nm-nrow__t">{n.title}</span>
+                  <ChevR />
+                </button>
               ))}
-            </nav>
-          )}
-          <div className="nm-bp__main">
-            {block.groups.map(([g, ns], i) => (
-              <section key={g || i} id={ids[i]} className="nm-bp__grp">
-                {g && <h2>{g}</h2>}
-                <ul>
-                  {ns.map(n => (
-                    <li key={n.slug}>
-                      <button type="button" className="nm-nrow" onClick={() => onOpen(n.slug)}>
-                        <span className="nm-nrow__t">{n.title}</span>
-                        {n.done && <span className="nm-nrow__done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" /></svg>Read</span>}
-                        <Go />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+            </section>
+          ))}
         </div>
       </div>
     </>
