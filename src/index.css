@@ -4868,6 +4868,34 @@ html.is-deck-dragging * {
   min-width: 0;
 }
 
+/* Notes / Mocks before they ship: a quiet word, not a badge. */
+.app-nav__soon {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.app-nav__item.is-active .app-nav__soon { color: var(--c-sub); }
+.app-nav__item.is-soon .app-nav__review { margin-left: 8px; }
+
+.soon-lead {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--c-on-field);
+  opacity: 0.88;
+}
+.soon-body {
+  margin: 0;
+  max-width: 36em;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--c-sub);
+}
+
 .app-nav__review {
   margin-left: auto;
   font-size: 12px;

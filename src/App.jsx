@@ -94,6 +94,7 @@ const CHUNK = {
   [V.ADMIN]:       chunk(() => import("./views/AdminView")),
   [V.NEWS]:        chunk(() => import("./views/AnnouncementsView")),
   [V.NOTES]:       chunk(() => import("./views/StudyNotesView")),
+  soon:            chunk(() => import("./views/ComingSoonView")),
 };
 const StudyMode       = lazy(CHUNK[V.STUDY]);
 const ProgressView    = lazy(CHUNK[V.PROGRESS]);
@@ -103,6 +104,11 @@ const GenerateMode    = lazy(CHUNK[V.GENERATE]);
 const AdminView       = lazy(CHUNK[V.ADMIN]);
 const AnnouncementsView = lazy(CHUNK[V.NEWS]);
 const StudyNotesView = lazy(CHUNK[V.NOTES]);
+const ComingSoonView = lazy(CHUNK.soon);
+
+/* Notes in the nav with “Soon”, opening a tease page. The real
+   page stays on ?soon=0 while the mockup is reviewed. */
+const TEASE_SOON = new URLSearchParams(location.search).get("soon") !== "0";
 
 const PRACTICE_SESSION_KEY = "pq_practice_session";
 
@@ -1524,6 +1530,7 @@ export default function App() {
        2026-10-30); still shown while you're on it, so deleting your last
        note doesn't pull the page out from under you. */
     showNotes: true,
+    teaseSoon: TEASE_SOON,
     email: user?.email,
     displayName,
     avatar: avatarSrc(user?.id, ownAvatar(avatarV)),
@@ -1809,10 +1816,12 @@ export default function App() {
 
           {v === V.LEADERBOARD && <LeaderboardView userId={user.id} />}
 
-          {v === V.NOTES && (
-            <StudyNotesView studyYear={studyYear} onStudy={() => go(V.STUDY)}
-              onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
-          )}
+          {v === V.NOTES && (TEASE_SOON
+            ? <ComingSoonView title="Notes" />
+            : (
+              <StudyNotesView studyYear={studyYear} onStudy={() => go(V.STUDY)}
+                onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
+            ))}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}
 

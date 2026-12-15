@@ -16,7 +16,7 @@ const ICONS = {
   [V.NOTES]: NotePencil,
 };
 
-export function Sidebar({ view, setView, dueCount, showNotes = false, email, displayName, avatar = null, onSignOut, isAdmin = false, unreadAnnouncements = 0, onOpenAnnouncements = null }) {
+export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon = false, email, displayName, avatar = null, onSignOut, isAdmin = false, unreadAnnouncements = 0, onOpenAnnouncements = null }) {
   const activeProfile = view === V.PROFILE;
   const christmas = isChristmas();
   const [open, setOpen] = useState(false);
@@ -175,18 +175,20 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, email, dis
                   const Icon = ICONS[item.k];
                   const review = item.k === V.STUDY ? dueCount : 0;
                   const fresh = item.k === V.NEWS ? unreadAnnouncements : 0;
+                  const soon = teaseSoon && item.soon;
 
                   return (
                     <button
                       key={item.k}
                       type="button"
                       onClick={() => (item.k === V.NEWS && onOpenAnnouncements ? (onOpenAnnouncements(), setOpen(false)) : go(item.k))}
-                      className={`btn-press app-nav__item${active ? " is-active" : ""}`}
+                      className={`btn-press app-nav__item${active ? " is-active" : ""}${soon ? " is-soon" : ""}`}
                       aria-current={active ? "page" : undefined}
-                      title={item.label}
+                      title={soon ? `${item.label} — coming soon` : item.label}
                     >
                       {Icon && <Icon className="app-nav__icon" size={20} active={active} />}
                       <span className="app-nav__label">{item.label}</span>
+                      {soon && <span className="app-nav__soon">Soon</span>}
                       {fresh > 0 && <span className="app-nav__review app-nav__fresh" title={`${fresh} new`} aria-label={`${fresh} new`}>{fresh > 9 ? "9+" : fresh}</span>}
                       {review > 0 && <span className="app-nav__review" title={`${review} to review`} aria-label={`${review} to review`}>{review > 99 ? "99+" : review}</span>}
                     </button>
