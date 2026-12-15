@@ -323,7 +323,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .app-shell:has(.view-swap:not(.is-leaving) .nm-block) { gap: 0; }
 .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-content { width: 100%; }
 .nm-page { display: flex; flex-direction: column; flex: 1; background: var(--c-card-solid); }
-.nm-top { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px clamp(14px, 3vw, 32px); padding-top: calc(10px + var(--safe-t, 0px)); background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.nm-top { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px clamp(14px, 3vw, 32px); padding-top: calc(10px + var(--safe-t, 0px)); background: var(--c-card-solid); }
 .nm-top__back { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--c-sub); cursor: pointer; transition: color .16s ease; }
 .nm-top__back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) { .nm-top__back:hover { color: var(--c-text); } }
@@ -408,8 +408,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 }
 .nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .nm-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); font-size: 13.5px; color: var(--c-sub); }
-.nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, var(--c-surface2) 92%, transparent); }
-.nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); }
+.nm-page:has(.nm-hero) .nm-top { background: var(--c-surface2); }
+.nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: var(--c-card-solid); }
 
 .nm-reader { flex: 1; padding: 28px 20px 88px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
 .nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 18px; line-height: 1.85; }
@@ -445,9 +445,15 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-table td { padding: 18px 22px 18px 0; }
 .nm-reader .nm-table td:first-child { width: auto; min-width: 120px; max-width: 220px; }
 @media (max-width: 600px) { .nm-reader { padding-top: 16px; } .nm-reader .nm-note { font-size: 17px; } .nm-h1 { font-size: 29px; } .nm-reader .nm-key li { font-size: 16.5px; padding: 12px 16px 12px 38px; } .nm-reader .nm-key li::before { left: 18px; top: 22px; } .nm-reader .nm-note .nm-key h2 { padding: 11px 16px; } .nm-hero__in { padding-top: 18px; } }
-/* Let the document scroll under the note, so its top bar can stick. */
-.app-main:has(.nm-page) { overflow: visible; }
-.app-content:has(.nm-page) { overflow: clip; }
+/* Let the document scroll under the note, so its top bar can stick.
+   Kill rubber-band so the blue field can’t peek above the white chrome. */
+.app-main:has(.nm-page) { overflow: visible; overscroll-behavior-y: none; }
+.app-content:has(.nm-page) { overflow: clip; overscroll-behavior-y: none; }
+/* Xmas leaves 56px of blue under the lights for band titles — a note is a
+   white sheet, so pull that padding and let the bar cover the bulbs. */
+.app-shell.is-xmas:not(.is-session):has(.view-swap:not(.is-leaving) .nm-page) > .app-content {
+  padding-top: 0;
+}
 
 /* ── Motion (2026-12-15): iOS curves, short, nothing that loops ─────── */
 :root { --nm-ease: cubic-bezier(.32, .72, 0, 1); --nm-spring: cubic-bezier(.34, 1.4, .64, 1); }
@@ -717,7 +723,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-page .nm-hero .nm-kicker { color: var(--c-muted); }
 .nm-page .nm-reader .nm-key li::before { background: var(--bc, var(--c-accent)); }
 .nm-page .nm-hero { background: linear-gradient(color-mix(in srgb, var(--bc, var(--c-accent)) 5%, var(--c-card-solid)), var(--c-card-solid)); }
-.nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, color-mix(in srgb, var(--bc, var(--c-accent)) 5%, var(--c-card-solid)) 92%, transparent); }
+.nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, var(--bc, var(--c-accent)) 5%, var(--c-card-solid)); }
 .nm-sources a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Block page: one straight list, Zero to Finals style (Jacob, 2026-12-15). */
