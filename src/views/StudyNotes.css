@@ -26,7 +26,7 @@
 .nm-done__btn.is-on { color: var(--c-success); }
 @media (hover: hover) { .nm-done__btn:hover { color: var(--c-text); } .nm-done__btn.is-on:hover { color: var(--c-success); } }
 .nm-done__btn--hero {
-  margin-top: 22px;
+  margin-top: 16px;
   padding: 11px 18px;
   border: 1.5px solid var(--c-border);
   border-radius: 999px;
@@ -375,12 +375,18 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
 
-/* The top of a note: centred, on a soft fade (S6, Rafil's pick 2026-12-15). */
+/* The top of a note: centred, lighter stack (no block icon). */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
-.nm-hero__in { max-width: min(84%, 1280px); margin: 0 auto; padding: 34px 20px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.nm-hero__tile { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 18px; border-radius: 18px; background: var(--c-card-solid); border: 1px solid var(--c-border); box-shadow: 0 6px 18px rgba(20, 44, 130, .08); }
-.nm-hero__tile .nm-bicon { width: 40px; height: 40px; }
-.nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.nm-hero__in {
+  max-width: min(84%, 1280px);
+  margin: 0 auto;
+  padding: 20px 20px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .nm-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); font-size: 13.5px; color: var(--c-sub); }
 .nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, var(--c-surface2) 92%, transparent); }
 .nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); }
@@ -397,8 +403,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-note h2 { margin-bottom: 22px; }
 .nm-page.is-asking .nm-reader { padding-right: 420px; }
 .nm-page.is-asking .nm-top { padding-right: 412px; }
-.nm-kicker { margin: 0 0 12px !important; font-size: 14.5px; font-weight: 500; color: var(--c-accent); }
-.nm-h1 { margin: 0; font-size: clamp(30px, 3.4vw, 40px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; color: var(--c-text); }
+.nm-kicker { margin: 0 0 8px !important; font-size: 14.5px; font-weight: 500; color: var(--c-accent); }
+.nm-h1 { margin: 0; font-size: clamp(28px, 3.2vw, 38px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; color: var(--c-text); }
 .nm-meta { margin: 12px 0 0 !important; font-size: 15px; color: var(--c-muted); }
 .nm-reader .nm-draftnote { margin: 22px 0 0; }
 .nm-reader .nm-key { margin-top: 32px; padding: 0; border: 1px solid var(--c-border); border-radius: 20px; background: var(--c-card-solid); overflow: hidden; }
@@ -712,12 +718,20 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* "Written for Resurface" in the note header (W2, Rafil 2026-12-15). */
-.nm-hero { position: relative; }
-.nm-madefor { position: absolute; top: 18px; right: max(20px, calc(50% - 640px)); display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--c-muted); }
-.nm-madefor img { height: 17px; width: auto; opacity: .8; }
+/* "Written for Resurface" sits in the hero stack under the title. */
+.nm-madefor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+.nm-madefor img { height: 15px; width: auto; opacity: .8; }
 .nm-madefor .nav-logo-night { display: none; }
-@media (max-width: 600px) { .nm-hero .nm-madefor { position: static; display: flex; justify-content: center; margin: 4px 0 -4px; padding-top: 10px; } }
+.nm-done__btn--hero { margin-top: 16px; }
 
 /* Block page: one scroll list of groups (2026-12-15). Headings lead;
    space between groups does the separation — not a packed index. */

@@ -961,11 +961,10 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       )}
       {meta && (
         <header className="nm-hero">
-          <span className="nm-madefor" aria-label="Written for Resurface">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></span>
           <div className="nm-hero__in">
-            {BLOCK_ICON[meta.block] && <span className="nm-hero__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[meta.block]}.svg)` }} aria-hidden="true" /></span>}
             <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
             <h1 ref={titleRef} className="nm-h1">{title}</h1>
+            <p className="nm-madefor" aria-label="Written for Resurface">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></p>
             {body && (
               <div className="nm-pills">
                 <span><Clock size={15} aria-hidden="true" />{mins} min read</span>
