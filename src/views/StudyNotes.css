@@ -310,16 +310,19 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 
 /* ── One note: the focus reader (N1, 2026-12-15) ─────────────────── */
 /* Focus hides the app's sidebar, as a practice session does. */
-.app-shell:has(.nm-page.is-focus) { gap: 0; }
-.app-shell:has(.nm-page.is-focus) .app-nav, .app-shell:has(.nm-page.is-focus) .app-nav__scrim { display: none !important; }
-.app-shell:has(.nm-page.is-focus) .app-content { width: 100%; }
-@media (max-width: 900px) { .app-shell:has(.nm-page) .app-nav__burger { display: none !important; } .nm-top__focus { display: none !important; } }
+/* :not(.is-leaving) — a departing Notes view still has .nm-block/.nm-page
+   during the tab swap; counting it would park the rail then slide it back. */
+.app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) { gap: 0; }
+.app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
+.app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav__scrim { display: none !important; }
+.app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-content { width: 100%; }
+@media (max-width: 900px) { .app-shell:has(.view-swap:not(.is-leaving) .nm-page) .app-nav__burger { display: none !important; } .nm-top__focus { display: none !important; } }
 
 /* Block page: sidebar slides away (same motion as note focus). Burger
    opens the full menu as a drawer. Restores when you leave the block.
    (Rafil, 2026-12-15). */
-.app-shell:has(.nm-block) { gap: 0; }
-.app-shell:has(.nm-block) .app-content { width: 100%; }
+.app-shell:has(.view-swap:not(.is-leaving) .nm-block) { gap: 0; }
+.app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-content { width: 100%; }
 .nm-page { display: flex; flex-direction: column; flex: 1; background: var(--c-card-solid); }
 .nm-top { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px clamp(14px, 3vw, 32px); padding-top: calc(10px + var(--safe-t, 0px)); background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .nm-top__back { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--c-sub); cursor: pointer; transition: color .16s ease; }
@@ -468,18 +471,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
       transform .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
       box-shadow .35s ease;
   }
-  /* Burger → another tab: the rail slides back in as the page arrives. */
-  html.nav-enter-from-block .app-shell .app-nav {
-    animation: nav-from-block .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)) both;
-  }
-  @keyframes nav-from-block {
-    from { margin-left: -262px; opacity: 0; transform: scale(.97); }
-    to   { margin-left: 14px; opacity: 1; transform: none; }
-  }
-  .app-shell:has(.nm-page),
-  .app-shell:has(.nm-block) { transition: gap .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)); }
-  .app-shell:has(.nm-page.is-focus) .app-nav,
-  .app-shell:has(.nm-block) .app-nav:not(.is-open) {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-page),
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) { transition: gap .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)); }
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav:not(.is-open) {
     display: flex !important;
     margin-left: -262px;
     opacity: 0;
@@ -487,7 +482,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
     pointer-events: none;
   }
   /* Burger slides the normal sidebar back in — no fixed overlay. */
-  .app-shell:has(.nm-block) .app-nav.is-open {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav.is-open {
     z-index: 600;
     margin-left: 0;
     opacity: 1;
@@ -495,17 +490,17 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
     pointer-events: auto;
     box-shadow: var(--c-card-shadow-lift), 0 18px 40px rgba(15, 27, 61, 0.12);
   }
-  .app-shell:has(.nm-block) .app-nav.is-open .app-nav__close {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav.is-open .app-nav__close {
     display: inline-flex;
   }
-  .app-shell:has(.nm-block) .app-nav__scrim.is-open {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__scrim.is-open {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 550;
     background: rgba(15, 27, 61, 0.28);
   }
-  .app-shell:has(.nm-block) .app-nav__burger {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__burger {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -522,26 +517,26 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
     box-shadow: 0 10px 28px rgba(15, 27, 61, 0.22);
     cursor: pointer;
   }
-  .app-shell:has(.nm-block):has(.app-nav.is-open) .app-nav__burger {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block):has(.app-nav.is-open) .app-nav__burger {
     opacity: 0;
     pointer-events: none;
   }
-  .app-shell:has(.nm-block) .app-nav__burger-line {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__burger-line {
     display: block;
     width: 20px;
     height: 2.5px;
     border-radius: 2px;
     background: var(--c-text);
   }
-  .app-shell:has(.nm-block) .app-nav__burger-line + .app-nav__burger-line { margin-top: 5px; }
-  .app-shell:has(.nm-block) .app-nav__burger.is-on-light {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__burger-line + .app-nav__burger-line { margin-top: 5px; }
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__burger.is-on-light {
     background: #fff;
     border-color: rgba(15, 27, 61, 0.1);
   }
-  .app-shell:has(.nm-block) .app-nav__burger.is-on-light .app-nav__burger-line {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__burger.is-on-light .app-nav__burger-line {
     background: var(--c-text);
   }
-  .app-shell:has(.nm-block) .app-nav__burger-dot {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav__burger-dot {
     position: absolute;
     top: -4px;
     right: -4px;
@@ -560,7 +555,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 }
 @media (prefers-reduced-motion: reduce) and (min-width: 901px) {
   .app-shell .app-nav { transition: none; }
-  .app-shell:has(.nm-block) .app-nav:not(.is-open) {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav:not(.is-open) {
     display: none !important;
   }
 }
