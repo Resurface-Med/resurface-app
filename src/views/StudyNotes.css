@@ -329,6 +329,16 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-cmd__none { margin: 18px 10px 8px; font-size: 15px; color: var(--c-sub); }
 @media (max-width: 600px) { .nm-cmd { top: calc(8px + var(--safe-t, 0px)); max-height: 80vh; } }
 
+/* Outline in the margin (F4). */
+.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; gap: 4px; max-width: 220px; transform: translateY(-50%); }
+.nm-rail a { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 13.5px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
+.nm-rail i { width: 16px; height: 2px; flex: none; border-radius: 1px; background: var(--c-surface3); transition: width .22s ease, background .22s ease; }
+.nm-rail a.is-past i { background: color-mix(in srgb, var(--c-accent) 45%, var(--c-surface3)); }
+.nm-rail a.is-on i { width: 26px; background: var(--c-accent); }
+.nm-rail a.is-on span { color: var(--c-text); font-weight: 600; }
+@media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
+@media (max-width: 900px) { .nm-rail { display: none; } }
+
 /* The top of a note: centred, on a soft fade (S6, Rafil's pick 2026-12-15). */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
 .nm-hero__in { max-width: 680px; margin: 0 auto; padding: 34px 20px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; }

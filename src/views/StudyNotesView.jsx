@@ -719,6 +719,24 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
     return () => removeEventListener("keydown", key);
   });
   useEffect(() => { document.querySelector(".nm-cmd .is-hi")?.scrollIntoView({ block: "nearest" }); }, [hi]);
+  /* Outline in the margin (F4, 2026-12-15): a short line per section, the
+     one being read longer and named. Only where the margin has room; it
+     sits just inside the content area so it clears the sidebar. */
+  const [rail, setRail] = useState(null);   // left offset, or null when there isn't room
+  useEffect(() => {
+    if (!body) return;
+    const place = () => {
+      const content = document.querySelector(".app-content")?.getBoundingClientRect();
+      if (!content) return setRail(null);
+      setRail((content.width - 680) / 2 >= 230 ? Math.round(content.left + 28) : null);
+    };
+    place();
+    addEventListener("resize", place);
+    const t = setTimeout(place, 320);   // after the sidebar shows or hides
+    return () => { removeEventListener("resize", place); clearTimeout(t); };
+  }, [body, focus, docked]);
+  const curAt = sections.findIndex(([k]) => k === cur);
+  const railGo = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (
@@ -762,6 +780,14 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
           </div>
         </div>
       </>, document.body)}
+      {body && rail !== null && !docked && createPortal(
+        <nav className="nm-rail" style={{ left: rail }} aria-label="Outline">
+          {sections.map(([k, l], i) => (
+            <a key={k} href={`#${k}`} onClick={railGo(k)} className={i === curAt ? "is-on" : i < curAt ? "is-past" : ""}><i aria-hidden="true" /><span>{l}</span></a>
+          ))}
+        </nav>,
+        document.body
+      )}
       {meta && (
         <header className="nm-hero">
           <div className="nm-hero__in">
