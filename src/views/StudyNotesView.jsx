@@ -992,7 +992,6 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         <article className="nm-note">
           {!meta && <h1 ref={titleRef} className="nm-h1">{title}</h1>}
           {error ? <p className="mocks-error" role="alert">{error}</p> : !body ? null : <>
-            {!note.published && <p className="nm-draftnote">Draft: only admins can see this note until it's published.</p>}
             <section id="key" className="nm-key">
               <h2>Key points</h2>
               <ul>{(body.key || []).map((line, i) => <AiLine key={i} id={`key-${i}`} tag="li" ai={ai} section="key">{rich(line)}</AiLine>)}</ul>

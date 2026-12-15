@@ -155,7 +155,6 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-switch button.is-on { background: #fff; color: #3562f5; }
 .nm-switch + .nm-search { margin-top: 16px; }
 .nm-draft { font-size: 11.5px; font-weight: 600; color: var(--c-muted); margin-left: 8px; }
-.nm-draftnote { margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; background: var(--c-surface2); font-size: 13.5px; color: var(--c-sub); }
 
 /* Resurface AI on a line, design A (StudyNotesView AskMenu / AskPanel). */
 .nm-note .is-ai { outline: 0; background: color-mix(in srgb, var(--c-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-accent) 9%, transparent); border-radius: 6px; }
@@ -427,7 +426,6 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-kicker { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 500; color: var(--c-accent); }
 .nm-h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 600; letter-spacing: -.03em; line-height: 1.18; color: var(--c-text); }
 .nm-meta { margin: 12px 0 0 !important; font-size: 15px; color: var(--c-muted); }
-.nm-reader .nm-draftnote { margin: 22px 0 0; }
 .nm-reader .nm-key { margin-top: 32px; padding: 0; border: 1px solid var(--c-border); border-radius: 20px; background: var(--c-card-solid); overflow: hidden; }
 .nm-reader .nm-note .nm-key h2 { margin: 0; padding: 12px 22px; border-bottom: 1px solid var(--c-border); font-size: 15px; font-weight: 600; color: var(--c-muted); letter-spacing: 0; }
 .nm-reader .nm-key ul { list-style: none; margin: 0; padding: 0; }
