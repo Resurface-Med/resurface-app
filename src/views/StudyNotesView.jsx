@@ -75,13 +75,13 @@ const BLOCK_ICON = {
 };
 /* Each block's own colour on the topic screens: the block list and the
    block page (Rafil, 2026-12-15). The notes themselves stay in the app's
-   blue. */
+   blue. Colours live in StudyNotes.css, with lighter values for dark mode. */
 const BLOCK_COLOR = {
-  Cardiology: "#e5484d", Respiratory: "#0ea5e9", Gastrointestinal: "#ea8a1a", Principles: "#6366f1",
-  Endocrine: "#0d9488", Haematology: "#db2777", MSK: "#65a30d", Renal: "#ca8a04",
-  Neurology: "#8b5cf6", Psychiatry: "#0284c7", "Sexual Health & Reproduction": "#e11d48", "Child & Family": "#f97316",
+  Cardiology: "card", Respiratory: "resp", Gastrointestinal: "gi", Principles: "prin",
+  Endocrine: "endo", Haematology: "haem", MSK: "msk", Renal: "renal",
+  Neurology: "neuro", Psychiatry: "psych", "Sexual Health & Reproduction": "shr", "Child & Family": "cf",
 };
-const bc = name => (BLOCK_COLOR[name] ? { "--bc": BLOCK_COLOR[name] } : {});
+const bc = name => (BLOCK_COLOR[name] ? { "--bc": `var(--b-${BLOCK_COLOR[name]})` } : {});
 
 /* NICE guideline codes in a note's sources link straight to the guideline. */
 function Sources({ text }) {
@@ -274,7 +274,6 @@ function BlockPage({ block, onBack, onOpen }) {
             <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
           </div>
         </div>
-        <div className="nm-bprog" role="progressbar" aria-label={`${read} of ${block.all.length} read`} aria-valuenow={read} aria-valuemax={block.all.length}><i style={{ width: `${(read / block.all.length) * 100}%` }} /></div>
         <label className="nm-search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
           <input placeholder={`Search ${block.name}`} value={q} onChange={e => setQ(e.target.value)} aria-label={`Search ${block.name}`} />
@@ -294,31 +293,29 @@ function BlockPage({ block, onBack, onOpen }) {
                 <ul>{hits.map((h, i) => <li key={i}><button type="button" onClick={() => onOpen(h.slug, plain(h.line))}><span className="nm-results__line"><Hi text={snippet(plain(h.line), query)} q={query} /></span><span className="nm-results__where">{h.title}, {h.section}</span><Go /></button></li>)}</ul>
               ) : <p className="nm-results__none">No line in {block.name} matches that.</p>}
             </section>
-          ) : groups.map(([g, ns], i) => {
-            /* M3 (Rafil's pick, 2026-12-15): each group a numbered module
-               with its own progress, its notes on a path. */
-            const r = readOf(ns);
-            return (
-              <section key={g || i} className="nm-mod">
-                <div className="nm-mod__h">
-                  <span className="nm-mod__n">{i + 1}</span>
-                  <span className="nm-mod__t"><b>{g || "Other"}</b><small>{r} of {ns.length} read</small></span>
-                  <span className="nm-mod__bar" aria-hidden="true"><i style={{ width: `${(r / ns.length) * 100}%` }} /></span>
-                </div>
-                <ol className="nm-path">
-                  {ns.map(n => (
-                    <li key={n.slug} className={n.done ? "is-done" : ""}>
-                      <button type="button" onClick={() => onOpen(n.slug)}>
-                        <span className="nm-path__dot" aria-hidden="true">{n.done && <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg>}</span>
-                        <span className="nm-path__t">{n.title}</span>
-                        {n.mins ? <span className="nm-path__m">{n.mins} min</span> : null}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            );
-          })}
+          ) : (
+            /* A reference index, like a textbook's contents page or Zero to
+               Finals (Rafil, 2026-12-15: notes are looked up, not worked
+               through, so no course furniture). Group headings, note titles
+               as plain links in columns; read notes go grey with a tick. */
+            <div className="nm-index">
+              {groups.map(([g, ns], i) => (
+                <section key={g || i} className="nm-index__grp">
+                  {(g || groups.length > 1) && <h2>{g || "Other"}</h2>}
+                  <ul>
+                    {ns.map(n => (
+                      <li key={n.slug}>
+                        <button type="button" className={n.done ? "is-done" : ""} onClick={() => onOpen(n.slug)}>
+                          <span>{n.title}</span>
+                          {n.done && <svg viewBox="0 0 16 16" aria-label="Read"><path d="M3.5 8.5l3 3 6-6.5" /></svg>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

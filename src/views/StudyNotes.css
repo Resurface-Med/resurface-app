@@ -589,3 +589,33 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-madefor img { height: 17px; width: auto; opacity: .8; }
 .nm-madefor .nav-logo-night { display: none; }
 @media (max-width: 600px) { .nm-hero .nm-madefor { position: static; display: flex; justify-content: center; margin: 4px 0 -4px; padding-top: 10px; } }
+
+/* Block page as a reference index (2026-12-15). */
+.nm-blist > .nm-index { max-width: none; }
+.nm-index { columns: 3 260px; column-gap: 56px; }
+.nm-index__grp { break-inside: avoid; margin-bottom: 34px; }
+.nm-index__grp h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--c-border); font-size: 13.5px; font-weight: 600; letter-spacing: .01em; color: var(--c-muted); }
+.nm-index__grp ul { list-style: none; margin: 0; padding: 0; }
+.nm-index__grp button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 7px 0; border: 0; background: none; font: inherit; font-size: 16.5px; line-height: 1.4; text-align: left; color: var(--c-text); cursor: pointer; }
+.nm-index__grp button span { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .15s ease; }
+@media (hover: hover) { .nm-index__grp button:hover span { text-decoration-color: currentColor; } }
+.nm-index__grp button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 4px; }
+.nm-index__grp button.is-done { color: var(--c-muted); }
+.nm-index__grp button svg { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-success); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: translateY(2px); }
+@media (max-width: 600px) { .nm-index { columns: 1; } .nm-index__grp button { padding: 10px 0; } }
+
+/* Block colours (2026-12-15): one brightness band per mode, so no block
+   shouts louder than another; dark mode gets lighter, softer values. */
+:root {
+  --b-card: #e5484d; --b-resp: #2f9bd6; --b-gi: #e08a2c; --b-prin: #6b6fe0; --b-endo: #1d9d8f; --b-haem: #d6487e;
+  --b-msk: #4f9d3a; --b-renal: #b8862b; --b-neuro: #8c63d9; --b-psych: #3a7fd4; --b-shr: #d94b6a; --b-cf: #e07a3c;
+}
+[data-theme="dark"] {
+  --b-card: #ff7b7f; --b-resp: #5cc0f2; --b-gi: #f5ad5c; --b-prin: #9597ff; --b-endo: #4fd1c0; --b-haem: #f47aa8;
+  --b-msk: #86d16b; --b-renal: #e8bd63; --b-neuro: #b494ff; --b-psych: #6fb0ff; --b-shr: #ff7d97; --b-cf: #ffa66b;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --b-card: #ff7b7f; --b-resp: #5cc0f2; --b-gi: #f5ad5c; --b-prin: #9597ff; --b-endo: #4fd1c0; --b-haem: #f47aa8;
+  --b-msk: #86d16b; --b-renal: #e8bd63; --b-neuro: #b494ff; --b-psych: #6fb0ff; --b-shr: #ff7d97; --b-cf: #ffa66b;
+} }
+.nm-block { display: flex; flex-direction: column; flex: 1; }
