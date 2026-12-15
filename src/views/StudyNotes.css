@@ -582,3 +582,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-path__m { flex: none; font-size: 14px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
+
+/* "Written for Resurface" in the note header (W2, Rafil 2026-12-15). */
+.nm-hero { position: relative; }
+.nm-madefor { position: absolute; top: 18px; right: max(20px, calc(50% - 640px)); display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--c-muted); }
+.nm-madefor img { height: 17px; width: auto; opacity: .8; }
+.nm-madefor .nav-logo-night { display: none; }
+@media (max-width: 600px) { .nm-hero .nm-madefor { position: static; display: flex; justify-content: center; margin: 4px 0 -4px; padding-top: 10px; } }

@@ -73,6 +73,16 @@ const BLOCK_ICON = {
   Endocrine: "thyroid", Haematology: "blood-cells", MSK: "joints", Renal: "kidneys",
   "Child & Family": "child-care", Neurology: "neurology", Psychiatry: "mental-health", "Sexual Health & Reproduction": "female-reproductive_system",
 };
+/* Each block's own colour on the topic screens: the block list and the
+   block page (Rafil, 2026-12-15). The notes themselves stay in the app's
+   blue. */
+const BLOCK_COLOR = {
+  Cardiology: "#e5484d", Respiratory: "#0ea5e9", Gastrointestinal: "#ea8a1a", Principles: "#6366f1",
+  Endocrine: "#0d9488", Haematology: "#db2777", MSK: "#65a30d", Renal: "#ca8a04",
+  Neurology: "#8b5cf6", Psychiatry: "#0284c7", "Sexual Health & Reproduction": "#e11d48", "Child & Family": "#f97316",
+};
+const bc = name => (BLOCK_COLOR[name] ? { "--bc": BLOCK_COLOR[name] } : {});
+
 /* NICE guideline codes in a note's sources link straight to the guideline. */
 function Sources({ text }) {
   const parts = String(text).split(/(\bNICE\s+(?:NG|CG|QS|TA|DG|IPG|PH|NM)\s?\d{1,4}\b|\b(?:NG|CG|QS|TA|DG|IPG|PH)\d{1,4}\b)/);
@@ -207,7 +217,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
               {shownYear.blocks.map((b, i) => {
                 const read = readOf(b.all);
                 return (
-                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
+                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i, ...bc(b.name) }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
                     <BlockIcon name={b.name} />
                     <span className="nm-brow__txt">
                       <span className="nm-brow__name">{b.name}</span>
@@ -254,7 +264,7 @@ function BlockPage({ block, onBack, onOpen }) {
   const titleHits = query.length >= 2 ? block.all.filter(n => n.title.toLowerCase().includes(query.toLowerCase())) : [];
 
   return (
-    <div className="nm-block">
+    <div className="nm-block" style={bc(block.name)}>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
         <div className="nm-bhead">
@@ -950,6 +960,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       )}
       {meta && (
         <header className="nm-hero">
+          <span className="nm-madefor" aria-label="Written for Resurface">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></span>
           <div className="nm-hero__in">
             {BLOCK_ICON[meta.block] && <span className="nm-hero__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[meta.block]}.svg)` }} aria-hidden="true" /></span>}
             <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
