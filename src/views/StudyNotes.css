@@ -590,19 +590,68 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-madefor .nav-logo-night { display: none; }
 @media (max-width: 600px) { .nm-hero .nm-madefor { position: static; display: flex; justify-content: center; margin: 4px 0 -4px; padding-top: 10px; } }
 
-/* Block page as a reference index (2026-12-15). */
-.nm-blist > .nm-index { max-width: none; }
-.nm-index { columns: 3 260px; column-gap: 56px; }
-.nm-index__grp { break-inside: avoid; margin-bottom: 34px; }
-.nm-index__grp h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--c-border); font-size: 13.5px; font-weight: 600; letter-spacing: .01em; color: var(--c-muted); }
+/* Block page: one scroll list of groups (2026-12-15). */
+.nm-blist > .nm-index { max-width: 720px; }
+.nm-index {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nm-index__grp { margin: 0 0 18px; }
+.nm-index__grp h2 {
+  margin: 0 0 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--c-border);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--c-muted);
+}
 .nm-index__grp ul { list-style: none; margin: 0; padding: 0; }
-.nm-index__grp button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 7px 0; border: 0; background: none; font: inherit; font-size: 16.5px; line-height: 1.4; text-align: left; color: var(--c-text); cursor: pointer; }
-.nm-index__grp button span { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .15s ease; }
-@media (hover: hover) { .nm-index__grp button:hover span { text-decoration-color: currentColor; } }
-.nm-index__grp button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 4px; }
+.nm-index__grp button {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  font-size: 16.5px;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--c-text);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.nm-index__grp button span {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color .15s ease;
+}
+@media (hover: hover) {
+  .nm-index__grp button:hover { background: var(--c-surface2); }
+  .nm-index__grp button:hover span { text-decoration-color: currentColor; }
+}
+.nm-index__grp button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .nm-index__grp button.is-done { color: var(--c-muted); }
-.nm-index__grp button svg { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-success); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: translateY(2px); }
-@media (max-width: 600px) { .nm-index { columns: 1; } .nm-index__grp button { padding: 10px 0; } }
+.nm-index__grp button svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: var(--c-success);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nm-index__grp { animation: nm-up .45s var(--nm-ease, ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+}
 
 /* Block colours (2026-12-15): one brightness band per mode, so no block
    shouts louder than another; dark mode gets lighter, softer values. */

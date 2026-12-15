@@ -236,11 +236,11 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
   );
 }
 
-/* One block: each topic a card of its notes, biggest topic first, in two
-   columns (one on a phone). B2, Rafil's pick (2026-12-15). */
+/* One block: groups stacked in a single scroll list (Rafil, 2026-12-15 —
+   clearer than packing every topic into columns at once). */
 function BlockPage({ block, onBack, onOpen }) {
   const read = readOf(block.all);
-  const groups = [...block.groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const groups = [...block.groups].sort((a, b) => a[0].localeCompare(b[0]));
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
   useEffect(() => {
     const key = e => { if (e.key === "Escape" && !e.target.closest?.("input, textarea")) onBack(); };
@@ -294,13 +294,11 @@ function BlockPage({ block, onBack, onOpen }) {
               ) : <p className="nm-results__none">No line in {block.name} matches that.</p>}
             </section>
           ) : (
-            /* A reference index, like a textbook's contents page or Zero to
-               Finals (Rafil, 2026-12-15: notes are looked up, not worked
-               through, so no course furniture). Group headings, note titles
-               as plain links in columns; read notes go grey with a tick. */
+            /* One group after another down the page. Note titles as plain
+               links; read notes go grey with a tick. */
             <div className="nm-index">
               {groups.map(([g, ns], i) => (
-                <section key={g || i} className="nm-index__grp">
+                <section key={g || i} className="nm-index__grp" style={{ "--i": i }}>
                   {(g || groups.length > 1) && <h2>{g || "Other"}</h2>}
                   <ul>
                     {ns.map(n => (
