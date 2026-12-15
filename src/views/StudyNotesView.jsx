@@ -221,17 +221,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
    columns (one on a phone). B2, Rafil's pick (2026-12-15). */
 function BlockPage({ block, onBack, onOpen }) {
   const read = readOf(block.all);
-  /* Rows within a card come in just after their card. */
   const groups = [...block.groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-  const titleRef = useRef(null);
-  const [bar, setBar] = useState(false);
-  useEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting), { threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
   useEffect(() => {
     const key = e => { if (e.key === "Escape" && !e.target.closest?.("input, textarea")) onBack(); };
@@ -239,21 +229,18 @@ function BlockPage({ block, onBack, onOpen }) {
     return () => removeEventListener("keydown", key);
   }, [onBack]);
   return (
-    <div className="nm-page nm-bpage">
-      <header className="nm-top">
-        <button type="button" className="nm-backbtn" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" />Notes</button>
-        <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{block.name}</span>
-        <span className="nm-top__r" />
-      </header>
-      <header className="nm-bhero">
-        <div className="nm-bhero__in" style={{ ...band }}>
-          {BLOCK_ICON[block.name] && <span className="nm-hero__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[block.name]}.svg)` }} aria-hidden="true" /></span>}
+    <>
+      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+        <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
+        <div className="nm-bhead">
+          {BLOCK_ICON[block.name] && <span className="nm-bhead__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[block.name]}.svg)` }} aria-hidden="true" /></span>}
           <div>
-            <h1 ref={titleRef} className="nm-h1">{block.name}</h1>
-            <p className="nm-meta">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
+            <h1 className="nm-title">{block.name}</h1>
+            <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
           </div>
         </div>
-      </header>
+      </div>
+      <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div className="nm-cards" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           {groups.map(([g, ns], i) => (
@@ -272,7 +259,7 @@ function BlockPage({ block, onBack, onOpen }) {
           ))}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -673,6 +660,10 @@ function Rich({ text, bySlugTitle, onOpen }) {
 
 const sectionText = s => (s.blocks || []).flatMap(b => b.p ? [b.p] : b.h3 ? [b.h3] : b.ul ? b.ul : b.table ? [b.table.head.join(" | "), ...b.table.rows.map(r => r.join(" | "))] : []).map(plain).join("\n");
 
+/* The reading column: most of the width (Rafil, 2026-12-15, "use the width
+   of the screen more"), capped on very wide screens. Mirrors .nm-reader. */
+const readerWidth = w => Math.min(w * 0.84, 1280);
+
 function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTest }) {
   const [note, setNote] = useState(null);
   const [error, setError] = useState("");
@@ -842,7 +833,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
     const place = () => {
       const content = document.querySelector(".app-content")?.getBoundingClientRect();
       if (!content) return setRail(null);
-      setRail((content.width - 680) / 2 >= 230 ? Math.round(content.left + 28) : null);
+      setRail((content.width - readerWidth(content.width)) / 2 >= 170 ? Math.round(content.left + 20) : null);
     };
     place();
     /* Follows the content area frame by frame while the sidebar slides. */
@@ -854,20 +845,6 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   }, [body]);
   const curAt = sections.findIndex(([k]) => k === cur);
   const railGo = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  /* Sections rise in as they scroll into view, once each. */
-  useEffect(() => {
-    if (!body || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const els = [...document.querySelectorAll(".nm-reader .nm-note > section:not(#key), .nm-reader .nm-end, .nm-reader .nm-pager")];
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -8% 0px" });
-    for (const el of els) {
-      if (el.getBoundingClientRect().top < innerHeight * .92) continue;   // already on screen: no reveal
-      el.classList.add("nm-reveal");
-      io.observe(el);
-    }
-    return () => io.disconnect();
-  }, [body]);
   const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (

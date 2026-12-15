@@ -277,6 +277,17 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-chevr { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 600px) { .nm-brow { gap: 12px; padding: 16px; } .nm-brow__bar { width: 48px; } }
 
+/* Back from a block page: a solid white pill on the band (2026-12-15). */
+.nm-bandback { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 18px; padding: 9px 18px 9px 11px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 6px 18px rgba(10, 30, 100, .18); font: inherit; font-size: 15px; font-weight: 600; color: #0f1b3d; cursor: pointer; transition: transform .2s cubic-bezier(.32, .72, 0, 1), box-shadow .2s ease; }
+.nm-bandback svg { color: #3562f5; transition: transform .25s cubic-bezier(.32, .72, 0, 1); }
+@media (hover: hover) { .nm-bandback:hover { box-shadow: 0 8px 24px rgba(10, 30, 100, .26); } .nm-bandback:hover svg { transform: translateX(-2px); } }
+.nm-bandback:active { transform: scale(.96); }
+.nm-bandback:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.nm-bhead { display: flex; align-items: center; gap: 18px; }
+.nm-bhead__tile { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; flex: none; border-radius: 17px; background: rgba(255, 255, 255, .18); }
+.nm-bhead__tile .nm-bicon { width: 36px; height: 36px; background: #fff; }
+.nm-bhead .nm-bandsub { margin-top: 6px; }
+@media (max-width: 600px) { .nm-bhead { gap: 14px; } .nm-bhead__tile { width: 48px; height: 48px; border-radius: 14px; } .nm-bhead__tile .nm-bicon { width: 30px; height: 30px; } }
 .nm-bandsub { margin: 10px 0 0; font-size: 15.5px; color: rgba(255,255,255,.8); }
 .nm-cards { columns: 2; column-gap: 20px; }
 .nm-card { break-inside: avoid; display: flex; flex-direction: column; margin-bottom: 20px; border: 1px solid var(--c-border); border-radius: 20px; overflow: hidden; background: var(--c-card-solid); }
@@ -343,7 +354,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 
 /* The top of a note: centred, on a soft fade (S6, Rafil's pick 2026-12-15). */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
-.nm-hero__in { max-width: 680px; margin: 0 auto; padding: 34px 20px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.nm-hero__in { max-width: min(84%, 1280px); margin: 0 auto; padding: 34px 20px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .nm-hero__tile { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 18px; border-radius: 18px; background: var(--c-card-solid); border: 1px solid var(--c-border); box-shadow: 0 6px 18px rgba(20, 44, 130, .08); }
 .nm-hero__tile .nm-bicon { width: 40px; height: 40px; }
 .nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
@@ -352,7 +363,15 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); }
 
 .nm-reader { flex: 1; padding: 28px 20px 88px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
-.nm-reader .nm-note { max-width: 680px; margin: 0 auto; font-size: 18px; line-height: 1.75; }
+.nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 18px; line-height: 1.85; }
+@media (max-width: 1000px) { .nm-reader .nm-note { max-width: 100%; } }
+/* Room between paragraphs, list items and subheadings (Rafil, 2026-12-15). */
+.nm-reader .nm-note p { margin: 0 0 26px; }
+.nm-reader .nm-note section > ul { margin: 0 0 28px; }
+.nm-reader .nm-note section > ul > li { margin: 0 0 14px; }
+.nm-reader .nm-note h3 { margin: 48px 0 16px; font-size: 20px; }
+.nm-reader .nm-note h2 + h3, .nm-reader .nm-note h2 + p { margin-top: 18px; }
+.nm-reader .nm-note h2 { margin-bottom: 22px; }
 .nm-page.is-asking .nm-reader { padding-right: 420px; }
 .nm-page.is-asking .nm-top { padding-right: 412px; }
 .nm-kicker { margin: 0 0 12px !important; font-size: 14.5px; font-weight: 500; color: var(--c-accent); }
@@ -365,7 +384,14 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-key li { position: relative; margin: 0; padding: 14px 22px 14px 48px; border-bottom: 1px solid var(--c-border); font-size: 17.5px; line-height: 1.6; }
 .nm-reader .nm-key li:last-child { border-bottom: 0; }
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 24px; top: 25px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
-.nm-reader .nm-note h2 { margin-top: 56px; font-size: 23px; }
+.nm-reader .nm-note h2 { margin-top: 0; font-size: 24px; }
+.nm-reader .nm-note > section:not(#key) { margin-top: 80px; padding-top: 64px; border-top: 1px solid var(--c-border); }
+.nm-reader .nm-note > section:not(#key):first-of-type, .nm-reader .nm-key + section { border-top: 0; padding-top: 0; }
+.nm-reader .nm-table { margin: 22px 0 18px; }
+.nm-reader .nm-table table { font-size: 16.5px; line-height: 1.6; }
+.nm-reader .nm-table th { padding: 0 22px 12px 0; }
+.nm-reader .nm-table td { padding: 18px 22px 18px 0; }
+.nm-reader .nm-table td:first-child { width: auto; min-width: 120px; max-width: 220px; }
 @media (max-width: 600px) { .nm-reader { padding-top: 16px; } .nm-reader .nm-note { font-size: 17px; } .nm-h1 { font-size: 29px; } .nm-reader .nm-key li { font-size: 16.5px; padding: 12px 16px 12px 38px; } .nm-reader .nm-key li::before { left: 18px; top: 22px; } .nm-reader .nm-note .nm-key h2 { padding: 11px 16px; } .nm-hero__in { padding-top: 18px; } }
 /* Let the document scroll under the note, so its top bar can stick. */
 .app-main:has(.nm-page) { overflow: visible; }
@@ -421,24 +447,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .nm-top__focus svg { transition: transform .35s var(--nm-spring); }
   .nm-top__focus:active svg { transform: scale(.8); }
 
-  /* Note header: icon pops, then the words rise in turn */
-  .nm-hero__tile { animation: nm-pop .6s var(--nm-spring) both; animation-delay: .06s; }
-  .nm-hero__in > .nm-kicker { animation: nm-up .5s var(--nm-ease) both; animation-delay: .12s; }
-  .nm-hero__in > .nm-h1 { animation: nm-up .55s var(--nm-ease) both; animation-delay: .17s; }
-  .nm-pills span { animation: nm-up .5s var(--nm-ease) both; }
-  .nm-pills span:nth-child(1) { animation-delay: .24s; } .nm-pills span:nth-child(2) { animation-delay: .28s; } .nm-pills span:nth-child(3) { animation-delay: .32s; }
-  .nm-reader .nm-draftnote { animation: nm-up .5s var(--nm-ease) both; animation-delay: .3s; }
-  .nm-reader .nm-key { animation: nm-up .6s var(--nm-ease) both; animation-delay: .34s; }
-  .nm-reader .nm-key li { animation: nm-up .5s var(--nm-ease) both; }
-  .nm-reader .nm-key li:nth-child(1) { animation-delay: .42s; } .nm-reader .nm-key li:nth-child(2) { animation-delay: .48s; }
-  .nm-reader .nm-key li:nth-child(3) { animation-delay: .54s; } .nm-reader .nm-key li:nth-child(4) { animation-delay: .60s; }
-  .nm-reader .nm-key li:nth-child(n+5) { animation-delay: .66s; }
-  .nm-reader .nm-key li::before { animation: nm-pop .5s var(--nm-spring) both; animation-delay: inherit; }
-  .nm-reader .nm-note > section:not(#key):not(.nm-reveal):not(.is-in) { animation: nm-up .6s var(--nm-ease) both; animation-delay: .5s; }
 
-  /* Sections below rise in as they scroll into view */
-  .nm-reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--nm-ease), transform .8s var(--nm-ease); }
-  .nm-reveal.is-in { opacity: 1; transform: none; }
 
   /* Links, completion */
   .nm-done__btn .nm-tick { transition: background .3s ease, box-shadow .3s ease, transform .4s var(--nm-spring); }
@@ -460,8 +469,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .nm-cmd__row.is-hi .nm-cmd__t { transform: translateX(2px); }
 
   /* Margin outline: lines draw in, names slide out on hover, the current one grows */
-  .nm-rail { animation: nm-fade .5s ease both; animation-delay: .5s; transition: left .5s var(--nm-ease); }
-  .nm-rail i { transform-origin: left; animation: nm-grow .5s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 30ms + .55s); transition: width .4s var(--nm-ease), background .3s ease; }
+  .nm-rail { transition: left .5s var(--nm-ease); }
+  .nm-rail i { transition: width .4s var(--nm-ease), background .3s ease; }
   .nm-rail span { display: inline-block; transform: translateX(-4px); transition: color .25s ease, transform .35s var(--nm-ease); transition-delay: calc(var(--i, 0) * 12ms); }
   .nm-rail:hover span, .nm-rail a.is-on span { transform: none; }
 
@@ -470,7 +479,6 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 }
 @media (prefers-reduced-motion: reduce) {
   .nm-years__pill, .nm-rail, .nm-cmd, .nm-cmd__scrim { transition: none; animation: none; }
-  .nm-reveal { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* A note opens on white at once (no blue showing through a fade); its
