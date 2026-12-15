@@ -526,9 +526,9 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-rep__ok svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: no-preference) { .nm-rep__ok { animation: nm-pop .5s cubic-bezier(.34, 1.4, .64, 1) both; } }
 
-/* ── Colour by system (Jacob, 2026-12-15) ───────────────────────────
-   --bc is the block's colour, set on the library row, the block page and
-   the note page. */
+/* One accent for every block (Rafil, 2026-12-15: per-block colours
+   dropped). --bc is kept as the hook, set to the app's blue. */
+.nm-page, .nm-block { --bc: var(--c-accent); }
 .nm-brow .nm-bicon { background: var(--bc, var(--c-text)); }
 .nm-brow .nm-brow__bar i { background: var(--bc, var(--c-success)); }
 .nm-block .nm-bhead__tile { background: #fff; box-shadow: 0 8px 20px rgba(10, 30, 100, .2); }

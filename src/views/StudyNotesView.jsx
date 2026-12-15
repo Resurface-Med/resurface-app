@@ -73,16 +73,6 @@ const BLOCK_ICON = {
   Endocrine: "thyroid", Haematology: "blood-cells", MSK: "joints", Renal: "kidneys",
   "Child & Family": "child-care", Neurology: "neurology", Psychiatry: "mental-health", "Sexual Health & Reproduction": "female-reproductive_system",
 };
-/* Each block's own colour (Jacob's feedback, 2026-12-15: colour-code by
-   system so blocks don't blend together). Used for the block's icon, its
-   progress, its tile on the band, its group headings and its notes' accents. */
-const BLOCK_COLOR = {
-  Cardiology: "#e5484d", Respiratory: "#0ea5e9", Gastrointestinal: "#ea8a1a", Principles: "#6366f1",
-  Endocrine: "#0d9488", Haematology: "#db2777", MSK: "#65a30d", Renal: "#ca8a04",
-  Neurology: "#8b5cf6", Psychiatry: "#0284c7", "Sexual Health & Reproduction": "#e11d48", "Child & Family": "#f97316",
-};
-const bc = name => ({ "--bc": BLOCK_COLOR[name] || "var(--c-accent)" });
-
 /* NICE guideline codes in a note's sources link straight to the guideline. */
 function Sources({ text }) {
   const parts = String(text).split(/(\bNICE\s+(?:NG|CG|QS|TA|DG|IPG|PH|NM)\s?\d{1,4}\b|\b(?:NG|CG|QS|TA|DG|IPG|PH)\d{1,4}\b)/);
@@ -217,7 +207,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
               {shownYear.blocks.map((b, i) => {
                 const read = readOf(b.all);
                 return (
-                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i, ...bc(b.name) }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
+                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
                     <BlockIcon name={b.name} />
                     <span className="nm-brow__txt">
                       <span className="nm-brow__name">{b.name}</span>
@@ -264,7 +254,7 @@ function BlockPage({ block, onBack, onOpen }) {
   const titleHits = query.length >= 2 ? block.all.filter(n => n.title.toLowerCase().includes(query.toLowerCase())) : [];
 
   return (
-    <div className="nm-block" style={bc(block.name)}>
+    <div className="nm-block">
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
         <div className="nm-bhead">
@@ -910,7 +900,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (
-    <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`} style={bc(meta?.block)}>
+    <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`}>
       <header className="nm-top">
         <button type="button" className="nm-backbtn" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" /><span>{meta?.block || "Notes"}</span></button>
         <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{title}</span>
