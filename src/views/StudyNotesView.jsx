@@ -268,7 +268,6 @@ function BlockPage({ block, onBack, onOpen }) {
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
         <div className="nm-bhead">
-          {BLOCK_ICON[block.name] && <span className="nm-bhead__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[block.name]}.svg)` }} aria-hidden="true" /></span>}
           <div>
             <h1 className="nm-title">{block.name}</h1>
             <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
