@@ -77,10 +77,11 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon 
     };
   }, [open]);
 
-  /** Navigating is the end of the drawer's job. */
+  /** Navigating is the end of the drawer's job. Close first so the sidebar
+      can slide back in as a normal rail when leaving a Notes block page. */
   function go(k) {
-    setView(k);
     setOpen(false);
+    setView(k);
   }
 
   return (

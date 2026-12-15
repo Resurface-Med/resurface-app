@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
-import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, Clock, ChevronLeft } from "lucide-react";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, ChevronLeft } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -170,14 +170,14 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <h1 className="nm-title">Notes</h1>
         <Switcher tab={tab} onTab={onTab} />
-        {!!index?.length && (
-          <label className="nm-search">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
-            <input placeholder="Search the notes" value={q} onChange={e => setQ(e.target.value)} aria-label="Search the notes" />
-          </label>
-        )}
+        {/* Search stays in the band even while loading so the wave lands on
+            the same line as other tabs during the view swap. */}
+        <label className="nm-search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
+          <input placeholder="Search the notes" value={q} onChange={e => setQ(e.target.value)} aria-label="Search the notes" disabled={!index?.length} />
+        </label>
       </div>
-      <Wave from="transparent" to="var(--c-card-solid)" />
+      <Wave className="page-wave" from="transparent" to="var(--c-card-solid)" height="clamp(28px, min(4vw, 6vh), 64px)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 56 }}>
           {error && <p className="mocks-error" role="alert">{error}</p>}
@@ -285,7 +285,7 @@ function BlockPage({ block, onBack, onOpen }) {
           <input placeholder={`Search ${block.name}`} value={q} onChange={e => setQ(e.target.value)} aria-label={`Search ${block.name}`} />
         </label>
       </div>
-      <Wave from="transparent" to="var(--c-card-solid)" />
+      <Wave className="page-wave" from="transparent" to="var(--c-card-solid)" height="clamp(28px, min(4vw, 6vh), 64px)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div className="nm-blist nm-block-band" style={{ ...blockBand, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           {query.length >= 2 ? (
@@ -964,14 +964,22 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
           <div className="nm-hero__in">
             <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
             <h1 ref={titleRef} className="nm-h1">{title}</h1>
-            <p className="nm-madefor" aria-label="Written for Resurface">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></p>
             {body && (
-              <div className="nm-pills">
-                <span><Clock size={15} aria-hidden="true" />{mins} min read</span>
-                <span><BookOpen size={15} aria-hidden="true" />{sections.length} sections</span>
-                {updated && <span>Updated {updated}</span>}
-              </div>
+              <p className="nm-hero__meta">
+                {mins} min read
+                <span aria-hidden="true"> · </span>
+                {sections.length} {sections.length === 1 ? "section" : "sections"}
+                {updated ? <>
+                  <span aria-hidden="true"> · </span>
+                  Updated {updated}
+                </> : null}
+              </p>
             )}
+            <p className="nm-madefor">
+              <span>Written for</span>
+              <img className="nav-logo-day" src="/logo-wordmark.png" alt="Resurface" />
+              <img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" />
+            </p>
             <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
               {done && <Tick on />}
               {done ? "Completed" : "Mark as completed"}

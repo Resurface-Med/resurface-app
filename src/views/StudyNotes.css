@@ -375,16 +375,23 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
 
-/* The top of a note: centred, lighter stack (no block icon). */
+/* The top of a note: centred, light stack (no block icon, no pill row). */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
 .nm-hero__in {
-  max-width: min(84%, 1280px);
+  max-width: min(84%, 920px);
   margin: 0 auto;
-  padding: 20px 20px 8px;
+  padding: 16px 20px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+}
+.nm-hero__meta {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--c-muted);
+  line-height: 1.4;
 }
 .nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .nm-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); font-size: 13.5px; color: var(--c-sub); }
@@ -458,13 +465,18 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 
   /* Focus: the sidebar slides away and the reader widens into its place */
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
-  .app-shell:has(.nm-page),
-  .app-shell:has(.nm-block) { transition: gap .5s var(--nm-ease); }
-  .app-shell:has(.nm-page) .app-nav,
-  .app-shell:has(.nm-block) .app-nav {
-    transition: margin-left .5s var(--nm-ease), opacity .35s ease, transform .5s var(--nm-ease);
+/* Nav slide: transition always lives on .app-nav so leaving a block page
+   (or opening the burger) animates both ways — not a snap when :has drops. */
+@media (min-width: 901px) {
+  .app-shell .app-nav {
+    transition:
+      margin-left .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
+      opacity .4s ease,
+      transform .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
+      box-shadow .35s ease;
   }
+  .app-shell:has(.nm-page),
+  .app-shell:has(.nm-block) { transition: gap .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)); }
   .app-shell:has(.nm-page.is-focus) .app-nav,
   .app-shell:has(.nm-block) .app-nav:not(.is-open) {
     display: flex !important;
@@ -473,10 +485,25 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
     transform: scale(.97);
     pointer-events: none;
   }
-}
-
-/* Block page on desktop: burger opens the full nav as an overlay drawer. */
-@media (min-width: 901px) {
+  /* Burger slides the normal sidebar back in — no fixed overlay. */
+  .app-shell:has(.nm-block) .app-nav.is-open {
+    z-index: 600;
+    margin-left: 0;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    box-shadow: var(--c-card-shadow-lift), 0 18px 40px rgba(15, 27, 61, 0.12);
+  }
+  .app-shell:has(.nm-block) .app-nav.is-open .app-nav__close {
+    display: inline-flex;
+  }
+  .app-shell:has(.nm-block) .app-nav__scrim.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 550;
+    background: rgba(15, 27, 61, 0.28);
+  }
   .app-shell:has(.nm-block) .app-nav__burger {
     display: flex;
     flex-direction: column;
@@ -493,6 +520,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
     border-radius: 16px;
     box-shadow: 0 10px 28px rgba(15, 27, 61, 0.22);
     cursor: pointer;
+  }
+  .app-shell:has(.nm-block):has(.app-nav.is-open) .app-nav__burger {
+    opacity: 0;
+    pointer-events: none;
   }
   .app-shell:has(.nm-block) .app-nav__burger-line {
     display: block;
@@ -525,35 +556,9 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
     text-align: center;
     box-shadow: 0 2px 8px rgba(15, 27, 61, 0.2);
   }
-  .app-shell:has(.nm-block) .app-nav.is-open {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    height: 100dvh;
-    width: min(300px, 82vw);
-    margin: 0;
-    border: none;
-    border-right: 1px solid var(--c-border);
-    border-radius: 0 var(--r-panel) var(--r-panel) 0;
-    z-index: 600;
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-    box-shadow: 0 24px 60px rgba(15, 27, 61, 0.28);
-  }
-  .app-shell:has(.nm-block) .app-nav.is-open .app-nav__close {
-    display: inline-flex;
-  }
-  .app-shell:has(.nm-block) .app-nav__scrim.is-open {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 550;
-    background: rgba(15, 27, 61, 0.35);
-  }
 }
 @media (prefers-reduced-motion: reduce) and (min-width: 901px) {
+  .app-shell .app-nav { transition: none; }
   .app-shell:has(.nm-block) .app-nav:not(.is-open) {
     display: none !important;
   }
@@ -605,10 +610,33 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .nm-years__pill, .nm-rail, .nm-cmd, .nm-cmd__scrim { transition: none; animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* A note opens on white at once (no blue showing through a fade); its
-     header and key points carry the entrance instead. */
-  .nm-enter:has(> .nm-page) { animation: none; background: var(--c-card-solid); }
-  .nm-enter > .nm-page > .nm-top { animation: nm-fade .4s ease both; }
+  /* A note opens as one rise: page, hero, then the reading column. */
+  .nm-enter:has(> .nm-page) {
+    background: var(--c-card-solid);
+    animation: nm-note-open .58s var(--nm-ease) both;
+  }
+  @keyframes nm-note-open {
+    from { opacity: 0; transform: translateY(22px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  .nm-enter > .nm-page > .nm-top {
+    animation: nm-fade .45s ease both;
+    animation-delay: .06s;
+  }
+  .nm-enter > .nm-page > .nm-hero {
+    animation: nm-up .55s var(--nm-ease) both;
+    animation-delay: .08s;
+  }
+  .nm-enter > .nm-page > .nm-reader {
+    animation: nm-up .6s var(--nm-ease) both;
+    animation-delay: .16s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-enter:has(> .nm-page),
+  .nm-enter > .nm-page > .nm-top,
+  .nm-enter > .nm-page > .nm-hero,
+  .nm-enter > .nm-page > .nm-reader { animation: none; }
 }
 
 /* Back: an outlined pill in the white top bar, on block pages and notes. */
@@ -718,20 +746,32 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* "Written for Resurface" sits in the hero stack under the title. */
+/* "Written for" + wordmark: one baseline, optically centred. */
 .nm-madefor {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin: 10px 0 0;
-  font-size: 12.5px;
+  gap: 6px;
+  margin: 12px 0 0;
+  height: 18px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1;
   color: var(--c-muted);
 }
-.nm-madefor img { height: 15px; width: auto; opacity: .8; }
+.nm-madefor span {
+  display: block;
+  line-height: 1;
+  transform: translateY(0.5px);
+}
+.nm-madefor img {
+  display: block;
+  height: 13px;
+  width: auto;
+  opacity: .85;
+}
 .nm-madefor .nav-logo-night { display: none; }
-.nm-done__btn--hero { margin-top: 16px; }
+.nm-done__btn--hero { margin-top: 18px; }
 
 /* Block page: one scroll list of groups (2026-12-15). Headings lead;
    space between groups does the separation — not a packed index. */
