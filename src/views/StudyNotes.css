@@ -764,11 +764,12 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* Wordmark cropped to its ink bbox so it sits on the “Written for” line. */
+/* Wordmark: crop to ink (≈9,38)–(432,107) in 441×131 and sit on the
+   text baseline — centre-align made the caps float above “Written for”. */
 .nm-madefor {
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
+  align-items: baseline;
+  gap: 6px;
   margin: 0;
   font-size: 13px;
   font-weight: 600;
@@ -777,26 +778,27 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   color: var(--c-muted);
   white-space: nowrap;
 }
-/* PNG ink bbox ≈ (8,35)–(433,110) in 441×131 — crop to that. */
 .nm-madefor__mark {
+  /* Match the 13px label’s cap height so the mark doesn’t float above it. */
+  --mark-h: 9.5px;
   position: relative;
   display: inline-block;
-  height: 11px;
-  width: 62px;
+  height: var(--mark-h);
+  width: calc(var(--mark-h) * 424 / 70);
   overflow: hidden;
   flex: none;
-  vertical-align: middle;
+  /* Optical: rounded wordmark reads high against “Written for”. */
+  transform: translateY(1px);
 }
 .nm-madefor__mark img {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  height: 174.7%;
+  left: calc(var(--mark-h) * -9 / 70);
+  top: calc(var(--mark-h) * -38 / 70);
+  height: calc(var(--mark-h) * 131 / 70);
   width: auto;
   max-width: none;
   margin: 0;
   opacity: .92;
-  transform: translate(-50%, -55.3%);
 }
 .nm-madefor .nav-logo-night { display: none; }
 .nm-done__btn--hero {
