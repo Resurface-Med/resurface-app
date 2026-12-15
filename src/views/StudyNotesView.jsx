@@ -24,8 +24,8 @@ import "./StudyNotes.css";
  */
 
 const band = { maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 3vw, 40px)", width: "100%" };
-/* Block list: left-biased so the topics aren’t floating in the middle. */
-const blockBand = { maxWidth: 820, margin: "0", width: "100%" };
+/* Block list: roomy column, centred so it doesn’t hug either edge. */
+const blockBand = { maxWidth: 760, margin: "0 auto", width: "100%" };
 
 async function rpc(name, args) {
   const { data, error } = await supabase.rpc(name, args);
