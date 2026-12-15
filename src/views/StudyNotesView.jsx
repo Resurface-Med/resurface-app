@@ -6,7 +6,7 @@ import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
-import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, ArrowLeft, List, Maximize2, Minimize2 } from "lucide-react";
+import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, ArrowLeft, List, Maximize2, Minimize2, Search, BookOpen, Clock } from "lucide-react";
 import "./StudyNotes.css";
 
 /**
@@ -587,7 +587,6 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const body = note?.body;
   const sections = body ? [["key", "Key points"], ...(body.sections || []).map(s => [s.id, s.title])] : [["key", "Key points"]];
   const [cur, pick] = useCurrent(sections.map(s => s[0]));
-  const go = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const titleRef = useRef(null);
   const [bar, setBar] = useState(false);
   const bySlugTitle = useMemo(() => new Map((index ?? []).map(n => [n.title.toLowerCase(), n.slug])), [index]);
@@ -689,11 +688,38 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
 
   /* Focus reader, N1 (Rafil's pick, 2026-12-15): no band, one centred
      column, and the app's sidebar hidden while focus is on. */
+  /* Contents is a jump search (P4, Rafil's pick, 2026-12-15): a box in the
+     middle of the screen over the blurred note, listing the sections and
+     the block's other notes, filtered as you type. */
   const [toc, setToc] = useState(false);
-  const inGroup = (index ?? []).filter(n => meta && n.year === meta.year && n.block === meta.block && (n.grp || "") === (meta.grp || ""));
+  const [q, setQ] = useState("");
+  const [hi, setHi] = useState(0);
   const words = body ? JSON.stringify(body).split(/\s+/).length : 0;
   const mins = Math.max(1, Math.round(words / 200));
-  const jump = k => e => { setToc(false); go(k)(e); };
+  const ql = q.trim().toLowerCase();
+  const hitSecs = sections.filter(([, l]) => !ql || l.toLowerCase().includes(ql));
+  const hitNotes = (index ?? []).filter(n => meta && n.year === meta.year && n.block === meta.block && n.slug !== slug && (!ql || n.title.toLowerCase().includes(ql)));
+  const picks = [...hitSecs.map(([k]) => ({ k })), ...hitNotes.map(n => ({ slug: n.slug }))];
+  const closeToc = () => { setToc(false); setQ(""); setHi(0); };
+  const choose = p => {
+    if (!p) return;
+    closeToc();
+    if (p.slug) onOpen(p.slug);
+    else { pick(p.k); requestAnimationFrame(() => document.getElementById(p.k)?.scrollIntoView({ behavior: "smooth", block: "start" })); }
+  };
+  useEffect(() => {
+    if (!toc) return;
+    const key = e => {
+      if (e.key === "Escape") closeToc();
+      else if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, picks.length - 1)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
+      else if (e.key === "Enter") { e.preventDefault(); choose(picks[hi]); }
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  });
+  useEffect(() => { document.querySelector(".nm-cmd .is-hi")?.scrollIntoView({ block: "nearest" }); }, [hi]);
+  const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (
     <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`}>
@@ -701,7 +727,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         <button type="button" className="nm-top__back" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /><span>{meta?.block || "Notes"}</span></button>
         <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{title}</span>
         <div className="nm-top__r">
-          {body && <button type="button" className={`nm-top__icon${toc ? " is-on" : ""}`} aria-label="Contents" aria-expanded={toc} title="Contents" onClick={() => setToc(t => !t)}><List size={19} aria-hidden="true" /></button>}
+          {body && <button type="button" className={`nm-top__icon${toc ? " is-on" : ""}`} aria-label="Contents" aria-expanded={toc} title="Contents" onClick={() => (toc ? closeToc() : setToc(true))}><List size={19} aria-hidden="true" /></button>}
           <button type="button" className="nm-top__icon nm-top__focus" aria-label={focus ? "Show the sidebar" : "Focus mode"} title={focus ? "Show the sidebar" : "Focus mode"} onClick={onFocus}>
             {focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
           </button>
@@ -709,23 +735,52 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         </div>
       </header>
       {toc && createPortal(<>
-        <div className="nm-toc__scrim" onMouseDown={() => setToc(false)} />
-        <nav className="nm-tocpop" aria-label="Contents">
-          <p className="nm-tocpop__h">Contents</p>
-          {sections.map(([k, l]) => <a key={k} href={`#${k}`} onClick={jump(k)} className={cur === k ? "is-on" : ""}>{l}</a>)}
-          {inGroup.length > 1 && <>
-            <p className="nm-tocpop__h nm-tocpop__h2">{meta?.grp ? `Also in ${meta.grp}` : `Also in ${meta?.block}`}</p>
-            {inGroup.map(n => (
-              <button key={n.slug} type="button" className={n.slug === slug ? "is-here" : ""} onClick={() => { setToc(false); if (n.slug !== slug) onOpen(n.slug); }}>{n.title}</button>
+        <div className="nm-cmd__scrim" onMouseDown={closeToc} />
+        <div className="nm-cmd" role="dialog" aria-label="Contents">
+          <label className="nm-cmd__s">
+            <Search size={18} aria-hidden="true" />
+            <input autoFocus placeholder="Jump to a section or another note" value={q} onChange={e => { setQ(e.target.value); setHi(0); }} aria-label="Jump to a section or another note" />
+            <kbd>Esc</kbd>
+          </label>
+          <div className="nm-cmd__list">
+            {!!hitSecs.length && <p className="nm-cmd__h">Sections</p>}
+            {hitSecs.map(([k, l], i) => (
+              <a key={k} href={`#${k}`} className={`nm-cmd__row${i === hi ? " is-hi" : ""}`} onMouseEnter={() => setHi(i)} onClick={e => { e.preventDefault(); choose({ k }); }}>
+                <span className="nm-cmd__hash" aria-hidden="true">#</span><span className="nm-cmd__t">{l}</span>{cur === k && <small>You're here</small>}
+              </a>
             ))}
-          </>}
-        </nav>
+            {!!hitNotes.length && <p className="nm-cmd__h">Notes in {meta?.block}</p>}
+            {hitNotes.map((n, j) => {
+              const i = hitSecs.length + j;
+              return (
+                <button key={n.slug} type="button" className={`nm-cmd__row${i === hi ? " is-hi" : ""}`} onMouseEnter={() => setHi(i)} onClick={() => choose({ slug: n.slug })}>
+                  <BookOpen size={16} aria-hidden="true" /><span className="nm-cmd__t">{n.title}</span>{n.grp && <small>{n.grp}</small>}
+                </button>
+              );
+            })}
+            {!picks.length && <p className="nm-cmd__none">Nothing matches that.</p>}
+          </div>
+        </div>
       </>, document.body)}
+      {meta && (
+        <header className="nm-hero">
+          <div className="nm-hero__in">
+            {BLOCK_ICON[meta.block] && <span className="nm-hero__tile"><span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[meta.block]}.svg)` }} aria-hidden="true" /></span>}
+            <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
+            <h1 ref={titleRef} className="nm-h1">{title}</h1>
+            {body && (
+              <div className="nm-pills">
+                <span><Clock size={15} aria-hidden="true" />{mins} min read</span>
+                <span><BookOpen size={15} aria-hidden="true" />{sections.length} sections</span>
+                {updated && <span>Updated {updated}</span>}
+              </div>
+            )}
+          </div>
+        </header>
+      )}
       <div className="nm-reader">
         <article className="nm-note">
-          {meta && <p className="nm-kicker">{[`Year ${meta.year}`, meta.block, meta.grp].filter(Boolean).join(" · ")}</p>}
-          <h1 ref={titleRef} className="nm-h1">{title}</h1>
-          {body && <p className="nm-meta">{mins} min read{note.updated_at && <> · Updated {new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</>}</p>}
+          {!meta && <h1 ref={titleRef} className="nm-h1">{title}</h1>}
           {error ? <p className="mocks-error" role="alert">{error}</p> : !body ? null : <>
             {!note.published && <p className="nm-draftnote">Draft: only admins can see this note until it's published.</p>}
             <section id="key" className="nm-key">
