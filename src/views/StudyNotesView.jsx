@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Wave from "../ui/Wave";
 import NotesView from "./NotesView";
@@ -100,6 +100,28 @@ function useTree(index) {
   }, [index]);
 }
 
+/* Year switch: the white pill slides to the chosen year, as in iOS. */
+function YearSwitch({ years, on, onPick }) {
+  const ref = useRef(null);
+  const [pill, setPill] = useState(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const b = ref.current?.querySelector(".is-on");
+      if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth });
+    };
+    place();
+    document.fonts?.ready.then(place);
+  }, [on, years.length]);
+  return (
+    <div className="nm-years" role="tablist" aria-label="Year" ref={ref}>
+      {pill && <span className="nm-years__pill" style={{ transform: `translateX(${pill.x - 3}px)`, width: pill.w }} aria-hidden="true" />}
+      {years.map(y => (
+        <button key={y} type="button" role="tab" aria-selected={y === on} className={y === on ? "is-on" : ""} onClick={() => onPick(y)}>Year {y}</button>
+      ))}
+    </div>
+  );
+}
+
 function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState(null);
@@ -120,7 +142,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
   const block = place.block && shownYear?.blocks.find(b => b.name === place.block);
   const titleHits = query.length >= 2 ? (index ?? []).filter(n => n.title.toLowerCase().includes(query.toLowerCase())) : [];
 
-  if (block) return <BlockPage year={shownYear.year} block={block} onBack={() => onPlace({ year: shownYear.year, block: null })} onOpen={onOpen} />;
+  if (block) return <BlockPage key={`${shownYear.year}:${block.name}`} year={shownYear.year} block={block} onBack={() => onPlace({ year: shownYear.year, block: null })} onOpen={onOpen} />;
 
   return (
     <>
@@ -170,17 +192,13 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
             </section>
           ) : <>
             {years.length > 1 && (
-              <div className="nm-years" role="tablist" aria-label="Year">
-                {years.map(y => (
-                  <button key={y.year} type="button" role="tab" aria-selected={y.year === shownYear.year} className={y.year === shownYear.year ? "is-on" : ""} onClick={() => onPlace({ year: y.year, block: null })}>Year {y.year}</button>
-                ))}
-              </div>
+              <YearSwitch years={years.map(y => y.year)} on={shownYear.year} onPick={y => onPlace({ year: y, block: null })} />
             )}
-            <div className="nm-blocks">
-              {shownYear.blocks.map(b => {
+            <div className="nm-blocks" key={shownYear.year}>
+              {shownYear.blocks.map((b, i) => {
                 const read = readOf(b.all);
                 return (
-                  <button key={b.name} type="button" className="nm-brow" onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
+                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
                     <BlockIcon name={b.name} />
                     <span className="nm-brow__txt">
                       <span className="nm-brow__name">{b.name}</span>
@@ -203,6 +221,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
    columns (one on a phone). B2, Rafil's pick (2026-12-15). */
 function BlockPage({ year, block, onBack, onOpen }) {
   const read = readOf(block.all);
+  /* Rows within a card come in just after their card. */
   const groups = [...block.groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".app-main")?.scrollTo(0, 0); }, [block.name]);
   return (
@@ -216,12 +235,12 @@ function BlockPage({ year, block, onBack, onOpen }) {
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div className="nm-cards" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
           {groups.map(([g, ns], i) => (
-            <section key={g || i} className="nm-card">
+            <section key={g || i} className="nm-card" style={{ "--i": i }}>
               {(g || groups.length > 1) && (
                 <div className="nm-card__h"><h2>{g || "Other"}</h2><span>{ns.length} {ns.length === 1 ? "note" : "notes"}</span></div>
               )}
-              {ns.map(n => (
-                <button key={n.slug} type="button" className="nm-nrow" onClick={() => onOpen(n.slug)}>
+              {ns.map((n, j) => (
+                <button key={n.slug} type="button" className="nm-nrow" style={{ "--j": j }} onClick={() => onOpen(n.slug)}>
                   <Tick on={n.done} />
                   <span className="nm-nrow__t">{n.title}</span>
                   <ChevR />
@@ -692,6 +711,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
      middle of the screen over the blurred note, listing the sections and
      the block's other notes, filtered as you type. */
   const [toc, setToc] = useState(false);
+  const [tocOut, setTocOut] = useState(false);   // playing the close animation
   const [q, setQ] = useState("");
   const [hi, setHi] = useState(0);
   const words = body ? JSON.stringify(body).split(/\s+/).length : 0;
@@ -700,7 +720,11 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const hitSecs = sections.filter(([, l]) => !ql || l.toLowerCase().includes(ql));
   const hitNotes = (index ?? []).filter(n => meta && n.year === meta.year && n.block === meta.block && n.slug !== slug && (!ql || n.title.toLowerCase().includes(ql)));
   const picks = [...hitSecs.map(([k]) => ({ k })), ...hitNotes.map(n => ({ slug: n.slug }))];
-  const closeToc = () => { setToc(false); setQ(""); setHi(0); };
+  const closeToc = () => {
+    if (!toc) return;
+    setToc(false); setTocOut(true);
+    setTimeout(() => { setTocOut(false); setQ(""); setHi(0); }, 170);
+  };
   const choose = p => {
     if (!p) return;
     closeToc();
@@ -731,12 +755,29 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       setRail((content.width - 680) / 2 >= 230 ? Math.round(content.left + 28) : null);
     };
     place();
+    /* Follows the content area frame by frame while the sidebar slides. */
+    const ro = new ResizeObserver(place);
+    const content = document.querySelector(".app-content");
+    if (content) ro.observe(content);
     addEventListener("resize", place);
-    const t = setTimeout(place, 320);   // after the sidebar shows or hides
-    return () => { removeEventListener("resize", place); clearTimeout(t); };
-  }, [body, focus, docked]);
+    return () => { ro.disconnect(); removeEventListener("resize", place); };
+  }, [body]);
   const curAt = sections.findIndex(([k]) => k === cur);
   const railGo = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  /* Sections rise in as they scroll into view, once each. */
+  useEffect(() => {
+    if (!body || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = [...document.querySelectorAll(".nm-reader .nm-note > section:not(#key), .nm-reader .nm-end, .nm-reader .nm-pager")];
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    for (const el of els) {
+      if (el.getBoundingClientRect().top < innerHeight * .92) continue;   // already on screen: no reveal
+      el.classList.add("nm-reveal");
+      io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [body]);
   const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (
@@ -752,9 +793,9 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
           {testBtn("nm-top__test")}
         </div>
       </header>
-      {toc && createPortal(<>
-        <div className="nm-cmd__scrim" onMouseDown={closeToc} />
-        <div className="nm-cmd" role="dialog" aria-label="Contents">
+      {(toc || tocOut) && createPortal(<>
+        <div className={`nm-cmd__scrim${tocOut ? " is-out" : ""}`} onMouseDown={closeToc} />
+        <div className={`nm-cmd${tocOut ? " is-out" : ""}`} role="dialog" aria-label="Contents">
           <label className="nm-cmd__s">
             <Search size={18} aria-hidden="true" />
             <input autoFocus placeholder="Jump to a section or another note" value={q} onChange={e => { setQ(e.target.value); setHi(0); }} aria-label="Jump to a section or another note" />
@@ -763,7 +804,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
           <div className="nm-cmd__list">
             {!!hitSecs.length && <p className="nm-cmd__h">Sections</p>}
             {hitSecs.map(([k, l], i) => (
-              <a key={k} href={`#${k}`} className={`nm-cmd__row${i === hi ? " is-hi" : ""}`} onMouseEnter={() => setHi(i)} onClick={e => { e.preventDefault(); choose({ k }); }}>
+              <a key={k} href={`#${k}`} style={{ "--i": i }} className={`nm-cmd__row${i === hi ? " is-hi" : ""}`} onMouseEnter={() => setHi(i)} onClick={e => { e.preventDefault(); choose({ k }); }}>
                 <span className="nm-cmd__hash" aria-hidden="true">#</span><span className="nm-cmd__t">{l}</span>{cur === k && <small>You're here</small>}
               </a>
             ))}
@@ -771,7 +812,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
             {hitNotes.map((n, j) => {
               const i = hitSecs.length + j;
               return (
-                <button key={n.slug} type="button" className={`nm-cmd__row${i === hi ? " is-hi" : ""}`} onMouseEnter={() => setHi(i)} onClick={() => choose({ slug: n.slug })}>
+                <button key={n.slug} type="button" style={{ "--i": Math.min(i, 14) }} className={`nm-cmd__row${i === hi ? " is-hi" : ""}`} onMouseEnter={() => setHi(i)} onClick={() => choose({ slug: n.slug })}>
                   <BookOpen size={16} aria-hidden="true" /><span className="nm-cmd__t">{n.title}</span>{n.grp && <small>{n.grp}</small>}
                 </button>
               );
@@ -783,7 +824,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       {body && rail !== null && !docked && createPortal(
         <nav className="nm-rail" style={{ left: rail }} aria-label="Outline">
           {sections.map(([k, l], i) => (
-            <a key={k} href={`#${k}`} onClick={railGo(k)} className={i === curAt ? "is-on" : i < curAt ? "is-past" : ""}><i aria-hidden="true" /><span>{l}</span></a>
+            <a key={k} href={`#${k}`} onClick={railGo(k)} style={{ "--i": i }} className={i === curAt ? "is-on" : i < curAt ? "is-past" : ""}><i aria-hidden="true" /><span>{l}</span></a>
           ))}
         </nav>,
         document.body

@@ -256,9 +256,11 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 
 
 /* ── Library: one list of blocks, then a page per block (2026-12-15) ── */
-.nm-years { display: inline-flex; gap: 2px; padding: 3px; margin: 4px 0 24px; border-radius: 12px; background: var(--c-surface3); }
+.nm-years { position: relative; display: inline-flex; gap: 2px; padding: 3px; margin: 4px 0 24px; border-radius: 12px; background: var(--c-surface3); }
 .nm-years button { border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--c-sub); padding: 8px 20px; border-radius: 9px; cursor: pointer; transition: color .16s ease; }
-.nm-years button.is-on { background: var(--c-card-solid); color: var(--c-text); font-weight: 600; box-shadow: 0 1px 3px rgba(15, 27, 61, .12); }
+.nm-years button { position: relative; z-index: 1; }
+.nm-years button.is-on { color: var(--c-text); font-weight: 600; }
+.nm-years__pill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: var(--c-card-solid); box-shadow: 0 1px 3px rgba(15, 27, 61, .12); }
 @media (hover: hover) { .nm-years button:not(.is-on):hover { color: var(--c-text); } }
 .nm-blocks { display: flex; flex-direction: column; max-width: 760px; border: 1px solid var(--c-border); border-radius: 20px; overflow: hidden; background: var(--c-card-solid); }
 .nm-brow { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 0; border-bottom: 1px solid var(--c-border); background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
@@ -368,3 +370,111 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* Let the document scroll under the note, so its top bar can stick. */
 .app-main:has(.nm-page) { overflow: visible; }
 .app-content:has(.nm-page) { overflow: clip; }
+
+/* ── Motion (2026-12-15): iOS curves, short, nothing that loops ─────── */
+:root { --nm-ease: cubic-bezier(.32, .72, 0, 1); --nm-spring: cubic-bezier(.34, 1.4, .64, 1); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages */
+  .nm-enter { animation: nm-in .42s var(--nm-ease) both; }
+  @keyframes nm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes nm-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes nm-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes nm-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* Library: year pill slides, blocks rise in one after another, bars fill */
+  .nm-years__pill { transition: transform .42s var(--nm-ease), width .42s var(--nm-ease); }
+  .nm-years button { transition: color .25s ease; }
+  .nm-brow { animation: nm-up .5s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 45ms); transition: background .2s ease, transform .2s var(--nm-ease); }
+  .nm-brow:active { transform: scale(.985); }
+  .nm-brow__bar i, .nm-group__bar i { transform-origin: left; animation: nm-grow .9s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 45ms + 250ms); }
+  .nm-brow .nm-chevr { transition: transform .25s var(--nm-ease), stroke .2s ease; }
+  .nm-brow:hover .nm-chevr { transform: translateX(3px); stroke: var(--c-text); }
+  .nm-bicon { transition: transform .3s var(--nm-spring); }
+  .nm-brow:hover .nm-bicon { transform: scale(1.08); }
+  .nm-results { animation: nm-up .3s var(--nm-ease) both; }
+
+  /* Block page: cards rise in, their rows just after */
+  .nm-card { animation: nm-up .55s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  .nm-nrow { animation: nm-up .45s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 60ms + var(--j, 0) * 28ms + 90ms); transition: background .2s ease, transform .2s var(--nm-ease); }
+  .nm-nrow:active { transform: scale(.99); }
+  .nm-nrow .nm-chevr { transition: transform .25s var(--nm-ease), stroke .2s ease; }
+  .nm-nrow:hover .nm-chevr { transform: translateX(3px); stroke: var(--c-text); }
+  .nm-nrow .nm-tick.is-on { animation: nm-pop .45s var(--nm-spring) both; animation-delay: inherit; }
+
+  /* Focus: the sidebar slides away and the reader widens into its place */
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  .app-shell:has(.nm-page) { transition: gap .5s var(--nm-ease); }
+  .app-shell:has(.nm-page) .app-nav { transition: margin-left .5s var(--nm-ease), opacity .35s ease, transform .5s var(--nm-ease); }
+  .app-shell:has(.nm-page.is-focus) .app-nav { display: flex !important; margin-left: -262px; opacity: 0; transform: scale(.97); pointer-events: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Top bar: title slides up into place, buttons respond */
+  .nm-top { transition: background .3s ease, box-shadow .3s ease; }
+  .nm-top__title { transform: translateY(6px); transition: opacity .3s ease, transform .4s var(--nm-ease); }
+  .nm-top__title.is-on { transform: none; }
+  .nm-top__icon, .nm-top__back, .nm-top__test { transition: background .2s ease, color .2s ease, transform .2s var(--nm-ease), filter .2s ease; }
+  .nm-top__icon:active, .nm-top__test:active { transform: scale(.92); }
+  .nm-top__back:hover svg { transform: translateX(-3px); }
+  .nm-top__back svg { transition: transform .25s var(--nm-ease); }
+  .nm-top__focus svg { transition: transform .35s var(--nm-spring); }
+  .nm-top__focus:active svg { transform: scale(.8); }
+
+  /* Note header: icon pops, then the words rise in turn */
+  .nm-hero__tile { animation: nm-pop .6s var(--nm-spring) both; animation-delay: .06s; }
+  .nm-hero__in > .nm-kicker { animation: nm-up .5s var(--nm-ease) both; animation-delay: .12s; }
+  .nm-hero__in > .nm-h1 { animation: nm-up .55s var(--nm-ease) both; animation-delay: .17s; }
+  .nm-pills span { animation: nm-up .5s var(--nm-ease) both; }
+  .nm-pills span:nth-child(1) { animation-delay: .24s; } .nm-pills span:nth-child(2) { animation-delay: .28s; } .nm-pills span:nth-child(3) { animation-delay: .32s; }
+  .nm-reader .nm-draftnote { animation: nm-up .5s var(--nm-ease) both; animation-delay: .3s; }
+  .nm-reader .nm-key { animation: nm-up .6s var(--nm-ease) both; animation-delay: .34s; }
+  .nm-reader .nm-key li { animation: nm-up .5s var(--nm-ease) both; }
+  .nm-reader .nm-key li:nth-child(1) { animation-delay: .42s; } .nm-reader .nm-key li:nth-child(2) { animation-delay: .48s; }
+  .nm-reader .nm-key li:nth-child(3) { animation-delay: .54s; } .nm-reader .nm-key li:nth-child(4) { animation-delay: .60s; }
+  .nm-reader .nm-key li:nth-child(n+5) { animation-delay: .66s; }
+  .nm-reader .nm-key li::before { animation: nm-pop .5s var(--nm-spring) both; animation-delay: inherit; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-reveal):not(.is-in) { animation: nm-up .6s var(--nm-ease) both; animation-delay: .5s; }
+
+  /* Sections below rise in as they scroll into view */
+  .nm-reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--nm-ease), transform .8s var(--nm-ease); }
+  .nm-reveal.is-in { opacity: 1; transform: none; }
+
+  /* Links, completion */
+  .nm-done__btn .nm-tick { transition: background .3s ease, box-shadow .3s ease, transform .4s var(--nm-spring); }
+  .nm-done__btn.is-on .nm-tick { animation: nm-pop .5s var(--nm-spring) both; }
+  .nm-end__btn, .nm-done__btn { transition: transform .2s var(--nm-ease), filter .2s ease, color .2s ease; }
+  .nm-end__btn:active, .nm-done__btn:active { transform: scale(.96); }
+  .nm-prev, .nm-next { transition: color .2s ease, transform .3s var(--nm-ease); }
+  .nm-prev:hover { transform: translateX(-3px); } .nm-next:hover { transform: translateX(3px); }
+
+  /* Contents (jump search): blur fades in, panel settles, rows follow; reverses on close */
+  .nm-cmd__scrim { animation: nm-fade .25s ease both; transition: opacity .17s ease; }
+  .nm-cmd__scrim.is-out { opacity: 0; }
+  .nm-cmd { animation: nm-cmd-in .38s var(--nm-ease) both; transition: opacity .17s ease, transform .17s ease; }
+  .nm-cmd.is-out { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.97); }
+  @keyframes nm-cmd-in { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.96); } to { opacity: 1; transform: translateX(-50%); } }
+  .nm-cmd__row { animation: nm-up .35s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 14ms + 60ms); transition: background .14s ease; }
+  .nm-cmd__h { animation: nm-fade .3s ease both; animation-delay: .05s; }
+  .nm-cmd__row .nm-cmd__t { transition: transform .2s var(--nm-ease); }
+  .nm-cmd__row.is-hi .nm-cmd__t { transform: translateX(2px); }
+
+  /* Margin outline: lines draw in, names slide out on hover, the current one grows */
+  .nm-rail { animation: nm-fade .5s ease both; animation-delay: .5s; transition: left .5s var(--nm-ease); }
+  .nm-rail i { transform-origin: left; animation: nm-grow .5s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 30ms + .55s); transition: width .4s var(--nm-ease), background .3s ease; }
+  .nm-rail span { display: inline-block; transform: translateX(-4px); transition: color .25s ease, transform .35s var(--nm-ease); transition-delay: calc(var(--i, 0) * 12ms); }
+  .nm-rail:hover span, .nm-rail a.is-on span { transform: none; }
+
+  /* Reader widens or narrows smoothly when the AI column opens */
+  .nm-reader { transition: padding .45s var(--nm-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-years__pill, .nm-rail, .nm-cmd, .nm-cmd__scrim { transition: none; animation: none; }
+  .nm-reveal { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A note opens on white at once (no blue showing through a fade); its
+     header and key points carry the entrance instead. */
+  .nm-enter:has(> .nm-page) { animation: none; background: var(--c-card-solid); }
+  .nm-enter > .nm-page > .nm-top { animation: nm-fade .4s ease both; }
+}
