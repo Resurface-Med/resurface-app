@@ -27,7 +27,7 @@
 .nm-done__btn.is-on { color: var(--c-success); }
 @media (hover: hover) { .nm-done__btn:hover { color: var(--c-text); } .nm-done__btn.is-on:hover { color: var(--c-success); } }
 @media (hover: hover) {
-  .nm-done__btn--hero:hover { color: var(--c-text); filter: none; }
+  .nm-done__btn--hero:hover { color: var(--c-text); }
   .nm-done__btn--hero.is-on:hover { color: var(--c-success); }
 }
 
@@ -363,39 +363,24 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
 
-/* Editorial note masthead: left title, one byline under a hairline. */
+/* The top of a note: centred, quiet stack. */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
 .nm-hero__in {
   max-width: min(84%, 680px);
   margin: 0 auto;
-  padding: 22px 20px 0;
+  padding: 8px 20px 4px;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  text-align: left;
-}
-.nm-hero .nm-kicker { margin: 0 0 12px !important; }
-.nm-hero .nm-h1 {
-  max-width: 16ch;
-  font-size: clamp(28px, 3.8vw, 38px);
-  line-height: 1.15;
-}
-.nm-byline {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  margin-top: 22px;
-  padding: 14px 0 18px;
-  border-top: 1px solid var(--c-border);
+  text-align: center;
+  gap: 0;
 }
-.nm-byline__dot { color: var(--c-muted); opacity: .55; font-size: 13px; line-height: 1; }
 .nm-hero__meta {
-  margin: 0;
-  font-size: 13px;
+  margin: 10px 0 0;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--c-muted);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 .nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .nm-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); font-size: 13.5px; color: var(--c-sub); }
@@ -758,9 +743,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* Byline brand: wordmark sits on the text baseline. */
+/* "Written for" + wordmark share one line; PNG has uneven vertical padding
+   so the image is nudged to the text's optical middle, not the box middle. */
 .nm-madefor {
-  margin: 0;
+  margin: 14px 0 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
@@ -774,29 +760,24 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   width: auto;
   margin: 0 0 0 7px;
   opacity: .9;
+  /* PNG has more top padding than bottom; lift so ink matches the text. */
   vertical-align: baseline;
   transform: translateY(-1.5px);
 }
 .nm-madefor .nav-logo-night { display: none; }
 .nm-done__btn--hero {
-  margin-left: auto;
-  margin-top: 0;
-  padding: 0;
+  margin-top: 16px;
+  padding: 8px 4px;
   border: 0;
-  border-radius: 0;
+  border-radius: 8px;
   background: none;
   box-shadow: none;
-  color: var(--c-accent);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--c-sub);
+  font-size: 14.5px;
 }
 .nm-done__btn--hero.is-on {
   border: 0;
   background: none;
-  color: var(--c-success);
-}
-@media (max-width: 560px) {
-  .nm-done__btn--hero { margin-left: 0; flex-basis: 100%; }
 }
 
 /* Block page: one scroll list of groups (2026-12-15). Headings lead;
