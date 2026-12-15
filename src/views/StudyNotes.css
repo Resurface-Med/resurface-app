@@ -366,24 +366,46 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
 
-/* The top of a note: centred, quiet stack. */
+/* Quiet left masthead: same column as the reader, muted path, one meta row. */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
 .nm-hero__in {
-  max-width: min(84%, 680px);
+  max-width: min(84%, 720px);
   margin: 0 auto;
-  padding: 8px 20px 4px;
+  padding: 22px 20px 8px;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+}
+.nm-hero .nm-kicker {
+  margin: 0 0 10px !important;
+  color: var(--c-muted);
+  font-weight: 500;
+}
+.nm-hero .nm-h1 {
+  font-size: clamp(28px, 3.6vw, 36px);
+  line-height: 1.18;
+  max-width: none;
+}
+.nm-hero__row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  text-align: center;
-  gap: 0;
+  gap: 8px 10px;
+  margin-top: 16px;
+}
+.nm-hero__dot {
+  color: var(--c-muted);
+  opacity: .5;
+  font-size: 13px;
+  line-height: 1;
 }
 .nm-hero__meta {
-  margin: 10px 0 0;
-  font-size: 13.5px;
+  margin: 0;
+  font-size: 13px;
   font-weight: 500;
   color: var(--c-muted);
-  line-height: 1.35;
+  line-height: 1.3;
 }
 .nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .nm-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); font-size: 13.5px; color: var(--c-sub); }
@@ -391,7 +413,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: color-mix(in srgb, var(--c-card-solid) 92%, transparent); }
 
 .nm-reader { flex: 1; padding: 28px 20px 88px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
-.nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 18px; line-height: 1.85; }
+.nm-reader .nm-note { max-width: min(84%, 720px); margin: 0 auto; font-size: 18px; line-height: 1.85; }
 @media (max-width: 1000px) { .nm-reader .nm-note { max-width: 100%; } }
 /* Room between paragraphs, list items and subheadings (Rafil, 2026-12-15). */
 .nm-reader .nm-note p { margin: 0 0 26px; }
@@ -694,10 +716,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   }
 }
 .nm-page .nm-hero__tile .nm-bicon { background: var(--bc, var(--c-text)); }
-.nm-page .nm-hero .nm-kicker { color: var(--bc, var(--c-accent)); }
+.nm-page .nm-hero .nm-kicker { color: var(--c-muted); }
 .nm-page .nm-reader .nm-key li::before { background: var(--bc, var(--c-accent)); }
-.nm-page .nm-hero { background: linear-gradient(color-mix(in srgb, var(--bc, var(--c-accent)) 9%, var(--c-card-solid)), var(--c-card-solid)); }
-.nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, color-mix(in srgb, var(--bc, var(--c-accent)) 9%, var(--c-card-solid)) 92%, transparent); }
+.nm-page .nm-hero { background: linear-gradient(color-mix(in srgb, var(--bc, var(--c-accent)) 5%, var(--c-card-solid)), var(--c-card-solid)); }
+.nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, color-mix(in srgb, var(--bc, var(--c-accent)) 5%, var(--c-card-solid)) 92%, transparent); }
 .nm-sources a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Block page: one straight list, Zero to Finals style (Jacob, 2026-12-15). */
@@ -742,10 +764,12 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* "Written for" + wordmark share one line; PNG has uneven vertical padding
-   so the image is nudged to the text's optical middle, not the box middle. */
+/* Wordmark cropped to its ink bbox so it sits on the “Written for” line. */
 .nm-madefor {
-  margin: 14px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
@@ -753,30 +777,47 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   color: var(--c-muted);
   white-space: nowrap;
 }
-.nm-madefor img {
+/* PNG ink bbox ≈ (8,35)–(433,110) in 441×131 — crop to that. */
+.nm-madefor__mark {
+  position: relative;
   display: inline-block;
-  height: 12px;
+  height: 11px;
+  width: 62px;
+  overflow: hidden;
+  flex: none;
+  vertical-align: middle;
+}
+.nm-madefor__mark img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 174.7%;
   width: auto;
-  margin: 0 0 0 7px;
-  opacity: .9;
-  /* PNG has more top padding than bottom; lift so ink matches the text. */
-  vertical-align: baseline;
-  transform: translateY(-1.5px);
+  max-width: none;
+  margin: 0;
+  opacity: .92;
+  transform: translate(-50%, -55.3%);
 }
 .nm-madefor .nav-logo-night { display: none; }
 .nm-done__btn--hero {
-  margin-top: 16px;
-  padding: 8px 4px;
+  margin-left: auto;
+  margin-top: 0;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: none;
   box-shadow: none;
   color: var(--c-sub);
-  font-size: 14.5px;
+  font-size: 13px;
+  font-weight: 600;
 }
 .nm-done__btn--hero.is-on {
   border: 0;
   background: none;
+  color: var(--c-success);
+}
+@media (max-width: 560px) {
+  .nm-done__btn--hero { margin-left: 0; flex-basis: 100%; }
 }
 
 /* Block page: one scroll list of groups (2026-12-15). Headings lead;
