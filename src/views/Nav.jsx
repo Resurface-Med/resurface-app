@@ -77,11 +77,22 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon 
     };
   }, [open]);
 
-  /** Navigating is the end of the drawer's job. Close first so the sidebar
-      can slide back in as a normal rail when leaving a Notes block page. */
+  /** Leaving a Notes block page: play the rail sliding back in on the tab
+      you asked for (hamburger → another view). */
   function go(k) {
+    const leavingBlock = !!document.querySelector(".nm-block");
     setOpen(false);
     setView(k);
+    if (!leavingBlock) return;
+    const root = document.documentElement;
+    const nav = navRef.current;
+    root.classList.add("nav-enter-from-block");
+    const done = () => {
+      root.classList.remove("nav-enter-from-block");
+      nav?.removeEventListener("animationend", done);
+    };
+    nav?.addEventListener("animationend", done);
+    setTimeout(done, 700);
   }
 
   return (

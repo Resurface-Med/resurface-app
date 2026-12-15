@@ -1,5 +1,6 @@
-/* Notes (StudyNotesView). Moved out of the mockup's inline style block. */
-.nm-enter { animation: nm-in .32s cubic-bezier(.2,.7,.2,1) both; }
+/* Notes (StudyNotesView). Moved out of the mockup's inline style block.
+   Library mounts must NOT transform — that fights the tab-swap wave.
+   Only opening a note animates (see nm-note-open below). */
 @keyframes nm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .nm-title { margin: 0; font-size: clamp(30px, 3.6vw, 42px); font-weight: 600; letter-spacing: -0.3px; line-height: 1.14; color: var(--c-on-field); }
 .nm-title--topic { font-size: clamp(30px, 3.6vw, 42px); }
@@ -25,21 +26,8 @@
 .nm-done__btn:active { transform: scale(.98); }
 .nm-done__btn.is-on { color: var(--c-success); }
 @media (hover: hover) { .nm-done__btn:hover { color: var(--c-text); } .nm-done__btn.is-on:hover { color: var(--c-success); } }
-.nm-done__btn--hero {
-  margin-top: 16px;
-  padding: 11px 18px;
-  border: 1.5px solid var(--c-border);
-  border-radius: 999px;
-  background: var(--c-card-solid);
-  color: var(--c-text);
-  box-shadow: 0 4px 14px rgba(15, 27, 61, 0.06);
-}
-.nm-done__btn--hero.is-on {
-  border-color: color-mix(in srgb, var(--c-success) 35%, var(--c-border));
-  background: var(--c-success-dim, color-mix(in srgb, var(--c-success) 12%, var(--c-card-solid)));
-}
 @media (hover: hover) {
-  .nm-done__btn--hero:hover { background: var(--c-surface2); color: var(--c-text); }
+  .nm-done__btn--hero:hover { color: var(--c-text); }
   .nm-done__btn--hero.is-on:hover { color: var(--c-success); }
 }
 
@@ -375,23 +363,24 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
 
-/* The top of a note: centred, light stack (no block icon, no pill row). */
+/* The top of a note: centred, quiet stack. */
 .nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
 .nm-hero__in {
-  max-width: min(84%, 920px);
+  max-width: min(84%, 680px);
   margin: 0 auto;
-  padding: 16px 20px 10px;
+  padding: 8px 20px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  gap: 0;
 }
 .nm-hero__meta {
   margin: 10px 0 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--c-muted);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 .nm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .nm-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-card-solid); font-size: 13.5px; color: var(--c-sub); }
@@ -410,8 +399,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-note h2 { margin-bottom: 22px; }
 .nm-page.is-asking .nm-reader { padding-right: 420px; }
 .nm-page.is-asking .nm-top { padding-right: 412px; }
-.nm-kicker { margin: 0 0 8px !important; font-size: 14.5px; font-weight: 500; color: var(--c-accent); }
-.nm-h1 { margin: 0; font-size: clamp(28px, 3.2vw, 38px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; color: var(--c-text); }
+.nm-kicker { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 500; color: var(--c-accent); }
+.nm-h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 600; letter-spacing: -.03em; line-height: 1.18; color: var(--c-text); }
 .nm-meta { margin: 12px 0 0 !important; font-size: 15px; color: var(--c-muted); }
 .nm-reader .nm-draftnote { margin: 22px 0 0; }
 .nm-reader .nm-key { margin-top: 32px; padding: 0; border: 1px solid var(--c-border); border-radius: 20px; background: var(--c-card-solid); overflow: hidden; }
@@ -436,8 +425,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* ── Motion (2026-12-15): iOS curves, short, nothing that loops ─────── */
 :root { --nm-ease: cubic-bezier(.32, .72, 0, 1); --nm-spring: cubic-bezier(.34, 1.4, .64, 1); }
 @media (prefers-reduced-motion: no-preference) {
-  /* Pages */
-  .nm-enter { animation: nm-in .42s var(--nm-ease) both; }
+  /* nm-enter must not transform on the library — that fights the tab-swap
+     wave. Note opens use nm-note-open further down. */
   @keyframes nm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes nm-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes nm-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
@@ -474,6 +463,14 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
       opacity .4s ease,
       transform .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
       box-shadow .35s ease;
+  }
+  /* Burger → another tab: the rail slides back in as the page arrives. */
+  html.nav-enter-from-block .app-shell .app-nav {
+    animation: nav-from-block .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)) both;
+  }
+  @keyframes nav-from-block {
+    from { margin-left: -262px; opacity: 0; transform: scale(.97); }
+    to   { margin-left: 14px; opacity: 1; transform: none; }
   }
   .app-shell:has(.nm-page),
   .app-shell:has(.nm-block) { transition: gap .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)); }
@@ -610,26 +607,26 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .nm-years__pill, .nm-rail, .nm-cmd, .nm-cmd__scrim { transition: none; animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* A note opens as one rise: page, hero, then the reading column. */
+  /* A note opens as one rise: page settles, hero lifts, then the column. */
   .nm-enter:has(> .nm-page) {
     background: var(--c-card-solid);
-    animation: nm-note-open .58s var(--nm-ease) both;
+    animation: nm-note-open .7s var(--nm-ease) both;
   }
   @keyframes nm-note-open {
-    from { opacity: 0; transform: translateY(22px) scale(.985); }
+    from { opacity: 0; transform: translateY(26px) scale(.98); }
     to { opacity: 1; transform: none; }
   }
   .nm-enter > .nm-page > .nm-top {
-    animation: nm-fade .45s ease both;
-    animation-delay: .06s;
-  }
-  .nm-enter > .nm-page > .nm-hero {
-    animation: nm-up .55s var(--nm-ease) both;
+    animation: nm-fade .5s ease both;
     animation-delay: .08s;
   }
+  .nm-enter > .nm-page > .nm-hero {
+    animation: nm-up .62s var(--nm-ease) both;
+    animation-delay: .1s;
+  }
   .nm-enter > .nm-page > .nm-reader {
-    animation: nm-up .6s var(--nm-ease) both;
-    animation-delay: .16s;
+    animation: nm-up .68s var(--nm-ease) both;
+    animation-delay: .18s;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -746,32 +743,42 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* "Written for" + wordmark: one baseline, optically centred. */
+/* "Written for" + wordmark share one line; PNG has uneven vertical padding
+   so the image is nudged to the text's optical middle, not the box middle. */
 .nm-madefor {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 12px 0 0;
-  height: 18px;
+  margin: 14px 0 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
+  letter-spacing: 0.01em;
   color: var(--c-muted);
-}
-.nm-madefor span {
-  display: block;
-  line-height: 1;
-  transform: translateY(0.5px);
+  white-space: nowrap;
 }
 .nm-madefor img {
-  display: block;
-  height: 13px;
+  display: inline-block;
+  height: 12px;
   width: auto;
-  opacity: .85;
+  margin: 0 0 0 7px;
+  opacity: .9;
+  /* PNG has more top padding than bottom; lift so ink matches the text. */
+  vertical-align: baseline;
+  transform: translateY(-1.5px);
 }
 .nm-madefor .nav-logo-night { display: none; }
-.nm-done__btn--hero { margin-top: 18px; }
+.nm-done__btn--hero {
+  margin-top: 16px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: var(--c-sub);
+  font-size: 14.5px;
+}
+.nm-done__btn--hero.is-on {
+  border: 0;
+  background: none;
+}
 
 /* Block page: one scroll list of groups (2026-12-15). Headings lead;
    space between groups does the separation — not a packed index. */

@@ -975,11 +975,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
                 </> : null}
               </p>
             )}
-            <p className="nm-madefor">
-              <span>Written for</span>
-              <img className="nav-logo-day" src="/logo-wordmark.png" alt="Resurface" />
-              <img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" />
-            </p>
+            <p className="nm-madefor">Written for<img className="nav-logo-day" src="/logo-wordmark.png" alt="Resurface" /><img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" /></p>
             <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
               {done && <Tick on />}
               {done ? "Completed" : "Mark as completed"}
