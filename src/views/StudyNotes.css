@@ -590,22 +590,24 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-madefor .nav-logo-night { display: none; }
 @media (max-width: 600px) { .nm-hero .nm-madefor { position: static; display: flex; justify-content: center; margin: 4px 0 -4px; padding-top: 10px; } }
 
-/* Block page: one scroll list of groups (2026-12-15). */
-.nm-blist > .nm-index { max-width: 720px; }
+/* Block page: one scroll list of groups (2026-12-15). Headings lead;
+   space between groups does the separation — not a packed index. */
+.nm-blist > .nm-index { max-width: 680px; }
 .nm-index {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 36px;
 }
-.nm-index__grp { margin: 0 0 18px; }
+.nm-index__grp { margin: 0; }
 .nm-index__grp h2 {
-  margin: 0 0 4px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--c-border);
-  font-size: 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: .01em;
-  color: var(--c-muted);
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  color: var(--c-text);
 }
 .nm-index__grp ul { list-style: none; margin: 0; padding: 0; }
 .nm-index__grp button {
@@ -614,17 +616,18 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   gap: 10px;
   width: calc(100% + 16px);
   margin: 0 -8px;
-  padding: 12px 8px;
+  padding: 10px 8px;
   border: 0;
   border-radius: 12px;
   background: none;
   font: inherit;
-  font-size: 16.5px;
-  line-height: 1.4;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
   text-align: left;
-  color: var(--c-text);
+  color: var(--c-sub);
   cursor: pointer;
-  transition: background .15s ease;
+  transition: background .15s ease, color .15s ease;
 }
 .nm-index__grp button span {
   text-decoration: underline;
@@ -633,7 +636,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   transition: text-decoration-color .15s ease;
 }
 @media (hover: hover) {
-  .nm-index__grp button:hover { background: var(--c-surface2); }
+  .nm-index__grp button:hover { background: var(--c-surface2); color: var(--c-text); }
   .nm-index__grp button:hover span { text-decoration-color: currentColor; }
 }
 .nm-index__grp button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
