@@ -73,6 +73,25 @@ const BLOCK_ICON = {
   Endocrine: "thyroid", Haematology: "blood-cells", MSK: "joints", Renal: "kidneys",
   "Child & Family": "child-care", Neurology: "neurology", Psychiatry: "mental-health", "Sexual Health & Reproduction": "female-reproductive_system",
 };
+/* Each block's own colour (Jacob's feedback, 2026-12-15: colour-code by
+   system so blocks don't blend together). Used for the block's icon, its
+   progress, its tile on the band, its group headings and its notes' accents. */
+const BLOCK_COLOR = {
+  Cardiology: "#e5484d", Respiratory: "#0ea5e9", Gastrointestinal: "#ea8a1a", Principles: "#6366f1",
+  Endocrine: "#0d9488", Haematology: "#db2777", MSK: "#65a30d", Renal: "#ca8a04",
+  Neurology: "#8b5cf6", Psychiatry: "#0284c7", "Sexual Health & Reproduction": "#e11d48", "Child & Family": "#f97316",
+};
+const bc = name => ({ "--bc": BLOCK_COLOR[name] || "var(--c-accent)" });
+
+/* NICE guideline codes in a note's sources link straight to the guideline. */
+function Sources({ text }) {
+  const parts = String(text).split(/(\bNICE\s+(?:NG|CG|QS|TA|DG|IPG|PH|NM)\s?\d{1,4}\b|\b(?:NG|CG|QS|TA|DG|IPG|PH)\d{1,4}\b)/);
+  return parts.map((p, i) => {
+    const m = i % 2 && p.match(/(NG|CG|QS|TA|DG|IPG|PH|NM)\s?(\d{1,4})/);
+    return m ? <a key={i} href={`https://www.nice.org.uk/guidance/${m[1].toLowerCase()}${m[2]}`} target="_blank" rel="noreferrer">{p}</a> : p;
+  });
+}
+
 const BlockIcon = ({ name }) => BLOCK_ICON[name]
   ? <span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[name]}.svg)` }} aria-hidden="true" />
   : <span className="nm-bicon is-none" aria-hidden="true" />;
@@ -198,7 +217,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
               {shownYear.blocks.map((b, i) => {
                 const read = readOf(b.all);
                 return (
-                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
+                  <button key={b.name} type="button" className="nm-brow" style={{ "--i": i, ...bc(b.name) }} onClick={() => onPlace({ year: shownYear.year, block: b.name })}>
                     <BlockIcon name={b.name} />
                     <span className="nm-brow__txt">
                       <span className="nm-brow__name">{b.name}</span>
@@ -228,8 +247,24 @@ function BlockPage({ block, onBack, onOpen }) {
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, [onBack]);
+
+  /* Search within this block only (Jacob, 2026-12-15): note titles here,
+     then lines from this block's notes. */
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState(null);
+  const query = q.trim();
+  useEffect(() => {
+    if (query.length < 2) return;
+    let live = true;
+    const t = setTimeout(() => {
+      rpc("notes_search", { q: query }).then(d => { if (live) setHits((d ?? []).filter(h => h.block === block.name)); }, () => { if (live) setHits([]); });
+    }, 220);
+    return () => { live = false; clearTimeout(t); };
+  }, [query, block.name]);
+  const titleHits = query.length >= 2 ? block.all.filter(n => n.title.toLowerCase().includes(query.toLowerCase())) : [];
+
   return (
-    <>
+    <div className="nm-block" style={bc(block.name)}>
       <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
         <div className="nm-bhead">
@@ -239,27 +274,46 @@ function BlockPage({ block, onBack, onOpen }) {
             <p className="nm-bandsub">{block.all.length} {block.all.length === 1 ? "note" : "notes"}{read ? ` · ${read} read` : ""}</p>
           </div>
         </div>
+        <label className="nm-search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
+          <input placeholder={`Search ${block.name}`} value={q} onChange={e => setQ(e.target.value)} aria-label={`Search ${block.name}`} />
+        </label>
       </div>
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
-        <div className="nm-cards" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
-          {groups.map(([g, ns], i) => (
-            <section key={g || i} className="nm-card" style={{ "--i": i }}>
+        <div className="nm-blist" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
+          {query.length >= 2 ? (
+            <section className="nm-results">
+              {!!titleHits.length && <>
+                <h2 className="nm-h2">Notes</h2>
+                <ul>{titleHits.map(n => <li key={n.slug}><button type="button" onClick={() => onOpen(n.slug)}><span className="nm-results__line"><Hi text={n.title} q={query} /></span><span className="nm-results__where">{n.grp}</span><Go /></button></li>)}</ul>
+              </>}
+              <h2 className={`nm-h2${titleHits.length ? " nm-results__h2" : ""}`}>{`Lines that mention "${query}"`}</h2>
+              {hits === null ? null : hits.length ? (
+                <ul>{hits.map((h, i) => <li key={i}><button type="button" onClick={() => onOpen(h.slug, plain(h.line))}><span className="nm-results__line"><Hi text={snippet(plain(h.line), query)} q={query} /></span><span className="nm-results__where">{h.title}, {h.section}</span><Go /></button></li>)}</ul>
+              ) : <p className="nm-results__none">No line in {block.name} matches that.</p>}
+            </section>
+          ) : groups.map(([g, ns], i) => (
+            <section key={g || i} className="nm-bgroup">
               {(g || groups.length > 1) && (
-                <div className="nm-card__h"><h2>{g || "Other"}</h2><span>{ns.length} {ns.length === 1 ? "note" : "notes"}</span></div>
+                <h2 className="nm-bgroup__h"><span>{g || "Other"}</span><small>{readOf(ns) ? `${readOf(ns)} of ${ns.length} read` : `${ns.length} ${ns.length === 1 ? "note" : "notes"}`}</small></h2>
               )}
-              {ns.map((n, j) => (
-                <button key={n.slug} type="button" className="nm-nrow" style={{ "--j": j }} onClick={() => onOpen(n.slug)}>
-                  <Tick on={n.done} />
-                  <span className="nm-nrow__t">{n.title}</span>
-                  <ChevR />
-                </button>
-              ))}
+              <ul>
+                {ns.map(n => (
+                  <li key={n.slug}>
+                    <button type="button" className="nm-nrow" onClick={() => onOpen(n.slug)}>
+                      <Tick on={n.done} />
+                      <span className="nm-nrow__t">{n.title}</span>
+                      <ChevR />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -848,7 +902,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (
-    <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`}>
+    <div className={`nm-page${focus ? " is-focus" : ""}${docked ? " is-asking" : ""}`} style={bc(meta?.block)}>
       <header className="nm-top">
         <button type="button" className="nm-backbtn" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" /><span>{meta?.block || "Notes"}</span></button>
         <span className={`nm-top__title${bar ? " is-on" : ""}`} aria-hidden={!bar}>{title}</span>
@@ -956,7 +1010,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
                 {next ? <button type="button" className="nm-next" onClick={() => onOpen(next.slug)}>{next.title}</button> : <span />}
               </nav>
             )}
-            {body.sources && <p className="nm-sources">Source: {body.sources}</p>}
+            {body.sources && <p className="nm-sources">Source: <Sources text={body.sources} /></p>}
             <button type="button" className="nm-reportlink" onClick={() => setReport({ passage: null, section: null })}><Flag size={15} aria-hidden="true" />Report a mistake</button>
           </>}
         </article>

@@ -1,7 +1,7 @@
 /* Notes (StudyNotesView). Moved out of the mockup's inline style block. */
 .nm-enter { animation: nm-in .32s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes nm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.nm-title { margin: 0; font-size: clamp(30px, 3.6vw, 42px); font-weight: 600; letter-spacing: -1.1px; line-height: 1.14; color: var(--c-on-field); }
+.nm-title { margin: 0; font-size: clamp(30px, 3.6vw, 42px); font-weight: 600; letter-spacing: -0.3px; line-height: 1.14; color: var(--c-on-field); }
 .nm-title--topic { font-size: clamp(30px, 3.6vw, 42px); }
 .nm-go { width: 14px; height: 14px; flex: none; margin-left: auto; fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .45; transform: none; transition: opacity .18s ease, transform .18s ease, stroke .18s ease; }
 .nm-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s cubic-bezier(.2,.7,.2,1); }
@@ -525,3 +525,29 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-rep__ok { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: 14px; border-radius: 50%; background: var(--c-success); }
 .nm-rep__ok svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: no-preference) { .nm-rep__ok { animation: nm-pop .5s cubic-bezier(.34, 1.4, .64, 1) both; } }
+
+/* ── Colour by system (Jacob, 2026-12-15) ───────────────────────────
+   --bc is the block's colour, set on the library row, the block page and
+   the note page. */
+.nm-brow .nm-bicon { background: var(--bc, var(--c-text)); }
+.nm-brow .nm-brow__bar i { background: var(--bc, var(--c-success)); }
+.nm-block .nm-bhead__tile { background: var(--bc); box-shadow: 0 8px 20px rgba(10, 30, 100, .22); }
+.nm-block .page-band .nm-search { margin-top: 20px; }
+.nm-page .nm-hero__tile .nm-bicon { background: var(--bc, var(--c-text)); }
+.nm-page .nm-hero .nm-kicker { color: var(--bc, var(--c-accent)); }
+.nm-page .nm-reader .nm-key li::before { background: var(--bc, var(--c-accent)); }
+.nm-page .nm-hero { background: linear-gradient(color-mix(in srgb, var(--bc, var(--c-accent)) 9%, var(--c-card-solid)), var(--c-card-solid)); }
+.nm-page:has(.nm-hero) .nm-top { background: color-mix(in srgb, color-mix(in srgb, var(--bc, var(--c-accent)) 9%, var(--c-card-solid)) 92%, transparent); }
+.nm-sources a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Block page: one straight list, Zero to Finals style (Jacob, 2026-12-15). */
+.nm-blist > * { max-width: 900px; }
+.nm-bgroup + .nm-bgroup { margin-top: 40px; }
+.nm-bgroup__h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 2px solid var(--bc); font-size: 19px; font-weight: 600; letter-spacing: -.01em; color: var(--c-text); }
+.nm-bgroup__h small { font-size: 14px; font-weight: 500; color: var(--c-muted); }
+.nm-bgroup ul { list-style: none; margin: 0; padding: 0; }
+.nm-bgroup .nm-nrow { padding: 15px 4px; border-bottom: 1px solid var(--c-border); }
+.nm-bgroup li:last-child .nm-nrow { border-bottom: 0; }
+.nm-bgroup .nm-tick.is-on { background: var(--bc); }
+@media (hover: hover) { .nm-bgroup .nm-nrow:hover { background: color-mix(in srgb, var(--bc) 6%, var(--c-card-solid)); } }
+@media (prefers-reduced-motion: no-preference) { .nm-bgroup { animation: nm-up .45s var(--nm-ease, ease) both; } }
