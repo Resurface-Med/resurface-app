@@ -184,11 +184,20 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon 
                       onClick={() => (item.k === V.NEWS && onOpenAnnouncements ? (onOpenAnnouncements(), setOpen(false)) : go(item.k))}
                       className={`btn-press app-nav__item${active ? " is-active" : ""}${soon ? " is-soon" : ""}`}
                       aria-current={active ? "page" : undefined}
+                      aria-label={soon ? `${item.label}, coming soon` : undefined}
                       title={soon ? `${item.label} — coming soon` : item.label}
                     >
-                      {Icon && <Icon className="app-nav__icon" size={20} active={active} />}
+                      {Icon && <Icon className="app-nav__icon" size={20} active={active && !soon} />}
                       <span className="app-nav__label">{item.label}</span>
-                      {soon && <span className="app-nav__soon">Soon</span>}
+                      {soon && (
+                        <span className="app-nav__soon">
+                          <svg className="app-nav__soon-lock" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                            <path d="M3.5 5.25V4a2.5 2.5 0 0 1 5 0v1.25" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                            <rect x="2.25" y="5.25" width="7.5" height="5.25" rx="1.4" stroke="currentColor" strokeWidth="1.4" />
+                          </svg>
+                          Coming soon
+                        </span>
+                      )}
                       {fresh > 0 && <span className="app-nav__review app-nav__fresh" title={`${fresh} new`} aria-label={`${fresh} new`}>{fresh > 9 ? "9+" : fresh}</span>}
                       {review > 0 && <span className="app-nav__review" title={`${review} to review`} aria-label={`${review} to review`}>{review > 99 ? "99+" : review}</span>}
                     </button>

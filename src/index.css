@@ -4868,21 +4868,48 @@ html.is-deck-dragging * {
   min-width: 0;
 }
 
-/* Notes / Mocks before they ship: the usual product “Soon” chip. */
+/* Notes / Mocks before they ship: read as locked / not open yet. */
+.app-nav__item.is-soon:not(.is-active) {
+  color: var(--c-muted);
+}
+.app-nav__item.is-soon:not(.is-active):hover {
+  color: var(--c-sub);
+  background: var(--c-surface2);
+}
+.app-nav__item.is-soon:not(.is-active) .app-nav__icon {
+  opacity: 0.62;
+}
+.app-nav__item.is-soon.is-active {
+  color: var(--c-sub);
+  font-weight: 500;
+}
+.app-nav__item.is-soon.is-active .app-nav__icon {
+  color: var(--c-muted);
+  opacity: 0.9;
+}
 .app-nav__soon {
   margin-left: auto;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  border: 1px dashed var(--c-border);
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--c-accent);
-  background: var(--c-accent-dim);
+  letter-spacing: 0.01em;
+  color: var(--c-muted);
+  background: var(--c-surface2);
   white-space: nowrap;
 }
+.app-nav__soon-lock {
+  flex: none;
+  opacity: 0.9;
+}
 .app-nav__item.is-active .app-nav__soon {
-  color: var(--c-accent);
-  background: color-mix(in srgb, var(--c-accent) 16%, transparent);
+  color: var(--c-sub);
+  background: var(--c-surface3);
+  border-color: color-mix(in srgb, var(--c-border) 80%, var(--c-sub));
 }
 .app-nav__item.is-soon .app-nav__review { margin-left: 8px; }
 
