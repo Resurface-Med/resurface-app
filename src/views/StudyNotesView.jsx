@@ -640,7 +640,10 @@ function LectureStill({ video }) {
       <span className="nm-lecture__still">
         <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" />
         <span className="nm-lecture__play" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z" /></svg>
+          <svg viewBox="0 0 68 48">
+            <path fill="#FF0033" d="M66.52 7.74a8.3 8.3 0 0 0-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55a8.3 8.3 0 0 0-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26a8.3 8.3 0 0 0 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55a8.3 8.3 0 0 0 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" />
+            <path fill="#fff" d="M45 24 27 14v20z" />
+          </svg>
         </span>
       </span>
       <span className="nm-lecture__cap">
