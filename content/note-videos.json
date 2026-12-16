@@ -227,7 +227,12 @@
       "title": "TCA cycle, oxidative phosphorylation and gluconeogenesis",
       "year": 1,
       "block": "Principles",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Metabolism | The Krebs Cycle",
+        "url": "https://www.youtube.com/watch?v=rr7IRYLqleg",
+        "minutes": 32
+      }
     },
     {
       "slug": "lymphatic-system",
