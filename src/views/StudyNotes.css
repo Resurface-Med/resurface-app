@@ -366,11 +366,15 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 900px) { .nm-rail { display: none; } }
 
 /* Quiet left masthead: same column as the reader, muted path, one meta row. */
-.nm-hero { background: linear-gradient(var(--c-surface2), var(--c-card-solid)); }
+.nm-hero {
+  background: linear-gradient(var(--c-surface2), var(--c-card-solid));
+  border-bottom: 1px solid var(--c-border);
+}
 .nm-hero__in {
+  position: relative;
   max-width: min(84%, 1280px);
   margin: 0 auto;
-  padding: 22px 20px 8px;
+  padding: 22px 20px 18px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -378,6 +382,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 }
 .nm-hero .nm-kicker {
   margin: 0 0 10px !important;
+  padding-right: 110px;
   color: var(--c-muted);
   font-weight: 500;
 }
@@ -385,6 +390,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   font-size: clamp(28px, 3.6vw, 36px);
   line-height: 1.18;
   max-width: none;
+  padding-right: 110px;
 }
 .nm-hero__row {
   display: flex;
@@ -775,24 +781,32 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* Stacked “Written by / Resurface” watermark — black on light, white on dark. */
+/* Stacked watermark — top-right of the hero (black on light, white on dark). */
 .nm-madefor {
+  position: absolute;
+  top: 22px;
+  right: 20px;
   display: inline-flex;
   align-items: center;
   margin: 0;
-  flex: none;
   line-height: 0;
+  pointer-events: none;
 }
 .nm-madefor img {
   display: block;
-  /* Stacked “Written by / Resurface” — keep Resurface near the old wordmark weight. */
-  height: 22px;
+  height: 26px;
   width: auto;
   max-width: none;
   margin: 0;
-  opacity: .78;
+  opacity: .7;
 }
 .nm-madefor .nav-logo-night { display: none; }
+@media (max-width: 600px) {
+  .nm-madefor { top: 18px; right: 14px; }
+  .nm-madefor img { height: 22px; }
+  .nm-hero .nm-kicker,
+  .nm-hero .nm-h1 { padding-right: 96px; }
+}
 .nm-done__btn--hero {
   margin-left: auto;
   margin-top: 0;

@@ -962,15 +962,14 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       {meta && (
         <header className="nm-hero">
           <div className="nm-hero__in">
+            <span className="nm-madefor">
+              <img className="nav-logo-day" src="/notes-written-by.png" alt="Written by Resurface" width="1045" height="267" />
+              <img className="nav-logo-night" src="/notes-written-by-white.png" alt="" width="1045" height="267" />
+            </span>
             <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
             <h1 ref={titleRef} className="nm-h1">{title}</h1>
             <div className="nm-hero__row">
-              <span className="nm-madefor">
-                <img className="nav-logo-day" src="/notes-written-by.png" alt="Written by Resurface" width="1045" height="267" />
-                <img className="nav-logo-night" src="/notes-written-by-white.png" alt="" width="1045" height="267" />
-              </span>
               {body ? <>
-                <span className="nm-hero__dot" aria-hidden="true">·</span>
                 <span className="nm-hero__meta">{mins} min read</span>
                 {updated ? <>
                   <span className="nm-hero__dot" aria-hidden="true">·</span>
