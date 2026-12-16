@@ -388,7 +388,8 @@ function Limits() {
 /* ── Activity ─────────────────────────────────────────────────────────
    Who studied, signed up or generated on a day: a month at a time, Monday
    first, back through six months, with the day's people beside it. The
-   day is the student's own local day. */
+   day is the student's own local day. Search narrows that list by name
+   or email, for whichever category is selected. */
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const parseDay = key => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
 function monthCells(year, month) {
@@ -419,6 +420,7 @@ function Activity() {
   const [cursor, setCursor] = useState({ y: todayDate.getFullYear(), m: todayDate.getMonth() });
   const [day, setDay] = useState(today);
   const [mode, setMode] = useState("studied");
+  const [find, setFind] = useState("");
   const cells = useMemo(() => monthCells(cursor.y, cursor.m), [cursor]);
   const at = cursor.y * 12 + cursor.m;
   const canPrev = at > earliest.getFullYear() * 12 + earliest.getMonth();
@@ -457,6 +459,10 @@ function Activity() {
       || b.n - a.n || nameOf(a.p).localeCompare(nameOf(b.p)));
   const total = list.reduce((a, x) => a + x.n, 0);
   const m = MODES.find(x => x.k === mode);
+  const q = find.trim().toLowerCase();
+  const shown = q
+    ? list.filter(({ p }) => [p.display_name, p.email].some(t => (t ?? "").toLowerCase().includes(q)))
+    : list;
 
   if (error || daily.error) return <Empty>{error || daily.error}</Empty>;
   if (!rows || !daily.rows) return <Empty>&nbsp;</Empty>;
@@ -505,9 +511,11 @@ function Activity() {
             <span><strong>{list.length}</strong> {mode === "signed" ? (list.length === 1 ? "sign-up" : "sign-ups") : list.length === 1 ? "person" : "people"}</span>
             {mode !== "signed" && <span><strong>{nf(total)}</strong> {mode === "generated" ? "generated" : mode === "notes" ? "opened" : "answered"}</span>}
           </div>
-          {(mode === "generated" && generated.error) || (mode === "notes" && notes.error) ? <Empty>{mode === "notes" ? notes.error : generated.error}</Empty> : list.length === 0 ? <p className="ax-quiet">{m.none}</p> : (
+          <input className="ax-search ax-act__search" type="search" value={find} onChange={e => setFind(e.target.value)}
+            placeholder="Search names and emails" aria-label="Search names and emails" />
+          {(mode === "generated" && generated.error) || (mode === "notes" && notes.error) ? <Empty>{mode === "notes" ? notes.error : generated.error}</Empty> : list.length === 0 ? <p className="ax-quiet">{m.none}</p> : shown.length === 0 ? <p className="ax-quiet">Nobody matches.</p> : (
             <ul className="ax-rows">
-              {list.map(({ p, n }) => (
+              {shown.map(({ p, n }) => (
                 <li key={p.user_id}>
                   <span className="ax-who">{nameOf(p)}{p.study_year ? <span className="ax-year">Y{p.study_year}</span> : null}</span>
                   {mode === "signed" && <span className="ax-when" title={new Date(p.joined).toLocaleString("en-GB")}>{joinedAgo(p.joined)}</span>}
