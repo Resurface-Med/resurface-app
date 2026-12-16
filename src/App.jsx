@@ -56,6 +56,7 @@ import NewPasswordPage from "./views/NewPasswordPage";
 import MarketingPrompt from "./views/MarketingPrompt";
 import { Sidebar } from "./views/Nav";
 import NamePrompt from "./ui/NamePrompt";
+import NotesLaunch, { notesLaunchSeen, markNotesLaunchSeen } from "./ui/NotesLaunch";
 import ReviewPicker from "./ui/ReviewPicker";
 import { reviewGroups } from "./lib/reviewGroups";
 import { YearPrompt } from "./ui/YearSelect";
@@ -441,6 +442,8 @@ export default function App() {
   /* Reports of theirs that have been resolved (ui/ReportResolved). Asked
      once per opening of the app, after the data is in. */
   const [resolvedReports, setResolvedReports] = useState(null);
+  /* Notes launch: once per account on this device, after the app is up. */
+  const [notesLaunchOn, setNotesLaunchOn] = useState(false);
   const askedResolved = useRef(false);
   /* Set when the sign-in snapshot could not be fetched. Without this the
      effect had no catch at all, so a throw left the app on "Loading your
@@ -964,10 +967,16 @@ export default function App() {
   }
   const deckActions = { createDeck, renameDeck, deleteDeck, moveDeck, deleteQuestion, moveQuestion, deleteQuestions, moveQuestions, addQuestions };
 
+  /* The launch popup waits for this, so a resolved report keeps the visit
+     instead of both appearing. */
+  const [reportsChecked, setReportsChecked] = useState(false);
   useEffect(() => {
     if (!user || dataLoading || askedResolved.current) return;
     askedResolved.current = true;
-    fetchResolvedReports().then(rows => { if (rows.length) setResolvedReports(rows); }, () => {});
+    fetchResolvedReports().then(
+      rows => { if (rows?.length) setResolvedReports(rows); setReportsChecked(true); },
+      () => setReportsChecked(true),
+    );
   }, [user, dataLoading]);
   /* Seen whichever way it was closed, so it shows once. If the write fails
      it shows again next time, which is the better way to be wrong. */
@@ -1478,6 +1487,47 @@ export default function App() {
     return () => clearTimeout(t);
   }, [practiceSessionActive]);
 
+  /* Notes launch, once, for someone signed in. Same rules as the other
+     popups: not during a session, and not on top of the name, year,
+     welcome, marketing, or a resolved report. If this opening is already
+     taken, it waits for the next one. Dismissing is what marks it seen. */
+  const notesLaunchGate = useRef({});
+  notesLaunchGate.current = {
+    nameChosen, studyYear, reveal,
+    marketing: isGoogleUser(user) && marketingOptIn === null,
+    reports: (resolvedReports?.length ?? 0) > 0,
+  };
+  const notesLaunchTaken = useRef(false);
+  const notesLaunchDecided = useRef(false);
+  const notesLaunchUser = useRef(user?.id ?? null);
+  useEffect(() => {
+    const id = user?.id ?? null;
+    if (notesLaunchUser.current === id) return;
+    notesLaunchUser.current = id;
+    notesLaunchDecided.current = false;
+    notesLaunchTaken.current = false;
+    setNotesLaunchOn(false);
+  }, [user?.id]);
+  useEffect(() => {
+    if (practiceSessionActive || autoStart || (resolvedReports?.length ?? 0) > 0) {
+      notesLaunchTaken.current = true;
+      setNotesLaunchOn(false);
+    }
+  }, [practiceSessionActive, autoStart, resolvedReports]);
+  useEffect(() => {
+    if (!user?.id || dataLoading || !reportsChecked || notesLaunchDecided.current) return;
+    if (notesLaunchSeen(user.id)) { notesLaunchDecided.current = true; return; }
+    const t = setTimeout(() => {
+      notesLaunchDecided.current = true;
+      const g = notesLaunchGate.current;
+      if (notesLaunchTaken.current || notesLaunchSeen(user.id)) return;
+      if (!g.nameChosen || g.studyYear === null || g.reveal || g.marketing || g.reports) return;
+      if (document.querySelector(".nudge, .update-note")) return;
+      setNotesLaunchOn(true);
+    }, 500);
+    return () => clearTimeout(t);
+  }, [user?.id, dataLoading, reportsChecked]);
+
   /* New means newer than when you last opened the panel — or, if you never
      have, than when your account was made, so a new account is not greeted
      by a backlog. */
@@ -1674,6 +1724,14 @@ export default function App() {
         onClose={closeResolved}
       />
     )}
+    {notesLaunchOn && nameChosen && studyYear !== null && !practiceSessionActive && !autoStart && !reveal
+      && !(isGoogleUser(user) && marketingOptIn === null)
+      && !(resolvedReports?.length && !blockedResolved) && !pendingView && (
+      <NotesLaunch
+        onOpen={() => { markNotesLaunchSeen(user.id); setNotesLaunchOn(false); go(V.NOTES); }}
+        onClose={() => { markNotesLaunchSeen(user.id); setNotesLaunchOn(false); }}
+      />
+    )}
     <PullToRefresh onRefresh={refreshData} />
     <UndoToast />
     <UpdateNotice hold={practiceSessionActive} />
@@ -1689,6 +1747,7 @@ export default function App() {
     {isAdmin && <PreviewHost render={(p, close) => {
       const C = { streak: StreakNudge, flames: FlamesNudge, leader: LeaderNudge, milestone: MilestoneNudge, improve: ImproveNudge, home: HomeScreenNudge, invite: InviteNudge, dayone: DayOneNudge, passed: PassedNudge, best: BestNudge }[p.kind];
       if (C) return <C {...p.props} onAction={close} onClose={close} onDone={close} />;
+      if (p.kind === "notes") return <NotesLaunch onOpen={() => { close(); go(V.NOTES); }} onClose={close} />;
       if (p.kind === "welcome" && welcomeNote) return <WelcomeReveal welcome={welcomeNote} actions={[welcomeStart]} onAction={close} onClose={close} />;
       if (p.kind === "name") return <NamePrompt suggestion={displayName || "Preview"} onSave={close} />;
       if (p.kind === "resolved") return <ReportResolved reports={p.props.reports} canOpen={() => !p.props.gone} onOpen={close} onClose={close} />;

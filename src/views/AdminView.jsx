@@ -978,6 +978,9 @@ function Popups({ me = null }) {
     { group: "Once, for new accounts" },
     { k: "name", label: "Name and year", short: "The first thing they see", when: "Once, the first thing a new account sees. Full screen.", full: true },
     { k: "welcome", label: "Welcome note", short: "Straight after name and year", when: "Once, straight after a new account picks its name and year. Full screen.", full: true },
+    { group: "Once, for everyone" },
+    { k: "notes", label: "Notes are here", short: "The notes launch", full: true,
+      when: "Once, on opening the app, after name and year, when no other popup is up and a session is not running. Open Notes goes to Notes. Either button dismisses it on this device." },
   ];
   const item = ITEMS.find(x => x.k === pick);
   const v = variant[pick] ?? item.variants?.[0]?.[0];

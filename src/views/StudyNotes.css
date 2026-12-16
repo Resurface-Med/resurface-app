@@ -513,12 +513,12 @@ html:has(.nm-page.is-focus) {
 @media (max-width: 600px) { .nm-cmd { top: calc(8px + var(--safe-t, 0px)); max-height: 80vh; } }
 
 /* Outline in the margin (F4). */
-.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 180px; transform: translateY(-50%); }
-.nm-rail a { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 2px 0; font-size: 12px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
+.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 200px; transform: translateY(-50%); }
+.nm-rail a { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 3px 0; font-size: 13px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
 .nm-rail a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nm-rail i { width: 10px; height: 1.5px; flex: none; border-radius: 1px; background: var(--c-surface3); transition: width .22s ease, background .22s ease; }
+.nm-rail i { width: 14px; height: 2px; flex: none; border-radius: 1px; background: var(--c-surface3); transition: width .22s ease, background .22s ease; }
 .nm-rail a.is-past i { background: color-mix(in srgb, var(--c-accent) 40%, var(--c-surface3)); }
-.nm-rail a.is-on i { width: 16px; background: var(--c-accent); }
+.nm-rail a.is-on i { width: 22px; background: var(--c-accent); }
 .nm-rail a.is-on span { color: var(--c-sub); font-weight: 500; }
 .nm-rail.is-tight span { display: none; }
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
