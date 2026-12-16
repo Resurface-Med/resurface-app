@@ -614,16 +614,42 @@ function AiLine({ id, tag: Tag = "p", ai, section, children }) {
    by the app from data, so they match the theme and dark mode. */
 
 function NoteFigure({ f }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = e => { if (e.key === "Escape") setOpen(false); };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [open]);
+  const caption = (
+    <>
+      {f.caption && <span>{f.caption}</span>}
+      {f.credit && <span className="nm-fig__credit">{f.href ? <a href={f.href} target="_blank" rel="noreferrer">{f.credit}</a> : f.credit}</span>}
+    </>
+  );
   return (
-    <figure className="nm-fig">
-      <div className={`nm-fig__img${f.dark === false ? " is-light" : ""}`}><img src={f.src} alt={f.alt || ""} loading="lazy" /></div>
-      {(f.caption || f.credit) && (
-        <figcaption>
-          {f.caption && <span>{f.caption}</span>}
-          {f.credit && <span className="nm-fig__credit">{f.href ? <a href={f.href} target="_blank" rel="noreferrer">{f.credit}</a> : f.credit}</span>}
-        </figcaption>
+    <>
+      <figure className="nm-fig">
+        <div className={`nm-fig__img${f.dark === false ? " is-light" : ""}`}>
+          <button type="button" className="nm-fig__open" onClick={() => setOpen(true)} aria-label="Expand image">
+            <img src={f.src} alt={f.alt || ""} loading="lazy" />
+            <span className="nm-fig__expand" aria-hidden="true"><Maximize2 size={16} strokeWidth={2.4} /></span>
+          </button>
+        </div>
+        {(f.caption || f.credit) && <figcaption>{caption}</figcaption>}
+      </figure>
+      {open && createPortal(
+        <div className="nm-figx" role="dialog" aria-modal="true" aria-label={f.alt || f.caption || "Expanded image"}>
+          <button type="button" className="nm-figx__scrim" aria-label="Close" onClick={() => setOpen(false)} />
+          <div className="nm-figx__panel">
+            <button type="button" className="nm-figx__close" aria-label="Close" onClick={() => setOpen(false)}><X size={20} strokeWidth={2.4} /></button>
+            <img src={f.src} alt={f.alt || ""} />
+            {(f.caption || f.credit) && <div className="nm-figx__cap">{caption}</div>}
+          </div>
+        </div>,
+        document.body
       )}
-    </figure>
+    </>
   );
 }
 
