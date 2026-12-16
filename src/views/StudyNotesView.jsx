@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
 import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, ChevronLeft } from "lucide-react";
+import lecturesFile from "../../content/note-videos.json";
 import "./StudyNotes.css";
 
 /**
@@ -22,7 +23,21 @@ import "./StudyNotes.css";
  * intro is the opening under the title. key was the old summary box.
  * A block is { p }, { h3 }, { ul: [lines] } or { table: { head, rows } }.
  * Lines take **bold** and [[Another note's title]] links.
+ * A lecture, when the note has one, sits in the header on the right of the
+ * title: the video's own still, its title, and who made it. It opens on
+ * YouTube. Notes with no lecture are unchanged.
  */
+
+const youtubeId = url => {
+  try { return new URL(url).searchParams.get("v") || ""; }
+  catch { return ""; }
+};
+const lectureBySlug = new Map(
+  (lecturesFile.notes || []).flatMap(n => {
+    const id = n.video?.url ? youtubeId(n.video.url) : "";
+    return n.video && id ? [[n.slug, { ...n.video, id }]] : [];
+  }),
+);
 
 const band = { maxWidth: 1180, margin: "0 auto", padding: "0 clamp(20px, 3vw, 40px)", width: "100%" };
 /* Block list: roomy column, centred so it doesn’t hug either edge. */
@@ -618,6 +633,24 @@ function AiLine({ id, tag: Tag = "p", ai, section, className, children }) {
   );
 }
 
+/* The lecture's own still, on the right of the title. Opens on YouTube. */
+function LectureStill({ video }) {
+  return (
+    <a className="nm-lecture" href={video.url} target="_blank" rel="noreferrer" aria-label={`${video.title}. ${video.by}, ${video.minutes} minutes. Opens on YouTube.`}>
+      <span className="nm-lecture__still">
+        <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" />
+        <span className="nm-lecture__play" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z" /></svg>
+        </span>
+      </span>
+      <span className="nm-lecture__cap">
+        {video.title}
+        <small>{video.by} · {video.minutes} min</small>
+      </span>
+    </a>
+  );
+}
+
 /* ── Diagrams ────────────────────────────────────────────────────────
    A labelled diagram can carry srcPhone: the same art stacked, with
    numbered dots and a key, so its labels stay legible on a phone.
@@ -783,6 +816,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   }, [slug]);
 
   const meta = index?.find(n => n.slug === slug);
+  const lecture = lectureBySlug.get(slug) || null;
   const done = meta?.done ?? note?.done ?? false;
   const body = note?.body;
   const sections = (body?.sections || []).map(s => [s.id, s.title]);
@@ -1008,21 +1042,24 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       {meta && (
         <header className="nm-hero">
           <div className="nm-hero__in">
-            <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
-            <h1 ref={titleRef} className="nm-h1">{title}</h1>
-            <div className="nm-hero__row">
-              {body ? <>
-                <span className="nm-hero__meta">{mins} min read</span>
-                {updated ? <>
-                  <span className="nm-hero__dot" aria-hidden="true">·</span>
-                  <span className="nm-hero__meta">Updated {updated}</span>
+            <div className="nm-hero__copy">
+              <p className="nm-kicker">{[meta.block, meta.grp].filter(Boolean).join(" · ")}</p>
+              <h1 ref={titleRef} className="nm-h1">{title}</h1>
+              <div className="nm-hero__row">
+                {body ? <>
+                  <span className="nm-hero__meta">{mins} min read</span>
+                  {updated ? <>
+                    <span className="nm-hero__dot" aria-hidden="true">·</span>
+                    <span className="nm-hero__meta">Updated {updated}</span>
+                  </> : null}
                 </> : null}
-              </> : null}
-              <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
-                {done && <Tick on />}
-                {done ? "Completed" : "Mark as completed"}
-              </button>
+                <button type="button" className={`nm-done__btn nm-done__btn--hero${done ? " is-on" : ""}`} aria-pressed={done} onClick={() => meta && onDone(meta.id, !done)}>
+                  {done && <Tick on />}
+                  {done ? "Completed" : "Mark as completed"}
+                </button>
+              </div>
             </div>
+            {lecture && <LectureStill video={lecture} />}
           </div>
         </header>
       )}
