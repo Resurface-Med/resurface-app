@@ -559,11 +559,6 @@ html:has(.nm-page.is-focus) {
   column-gap: 40px;
   align-items: start;
 }
-/* The still used to live in the header and, being taller than the title,
-   held the opening down. Keep that gap, so the first line stays put. */
-@media (min-width: 801px) {
-  .nm-reader:has(.nm-lecture) { padding-top: 96px; }
-}
 .nm-reader .nm-note .nm-open > p.nm-intro { margin-bottom: 0; }
 .nm-open:has(.nm-lecture) > .nm-intro { grid-column: 1; min-width: 0; }
 .nm-open:has(.nm-lecture) > .nm-lecture { grid-column: 2; }
