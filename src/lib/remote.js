@@ -1039,6 +1039,13 @@ export async function fetchGeneratedDaily(days = 180) {
   return data ?? [];
 }
 
+/* Who opened Notes on a day, and how many notes (migration 0138). */
+export async function fetchNotesDaily(days = 180) {
+  const { data, error } = await supabase.rpc("admin_notes_daily", { days });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 export async function fetchTokenTotals() {
   const { data, error } = await supabase.rpc("admin_tokens_totals");
   if (error) throw new Error(error.message);

@@ -4,7 +4,7 @@ import Wave from "../ui/Wave";
 import PopupPreview from "./PopupPreview";
 import { QUESTIONS } from "../data";
 import {
-  fetchOverview, fetchOverviewDaily, fetchStorage, fetchPeople, fetchPeopleDaily, fetchGeneratedDaily,
+  fetchOverview, fetchOverviewDaily, fetchStorage, fetchPeople, fetchPeopleDaily, fetchGeneratedDaily, fetchNotesDaily,
   setAdmin, fetchIsOwner, fetchFlags, fetchResolvedFlags, fetchNoteReports, resolveNoteReport, clearFlags, fetchAiQuota, adminDeleteFeatured, fetchLeaderboardWeek,
   fetchAdminDashboard, kickAdminDashboard,
 } from "../lib/remote";
@@ -136,6 +136,7 @@ const SECTIONS = [
   ["peopleDaily:30", "peopleDaily:30", () => fetchPeopleDaily(30)],
   [`peopleDaily:${CAL_SPAN + 2}`, "peopleDaily:cal", () => fetchPeopleDaily(CAL_SPAN + 2)],
   [`generatedDaily:${CAL_SPAN + 2}`, "generatedDaily:cal", () => fetchGeneratedDaily(CAL_SPAN + 2)],
+  [`notesDaily:${CAL_SPAN + 2}`, "notesDaily:cal", () => fetchNotesDaily(CAL_SPAN + 2)],
   ["flags", "flags", fetchFlags],
 ];
 const asRows = v => v ?? [];
@@ -400,15 +401,17 @@ function monthCells(year, month) {
 }
 const dayTitle = key => parseDay(key).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const MODES = [
-  { k: "studied", label: "Studied", none: "Nobody answered a question.", col: "Answered" },
+  { k: "studied", label: "Questions", none: "Nobody answered a question.", col: "Answered" },
   { k: "signed", label: "Signed up", none: "Nobody signed up.", col: "Answered since" },
   { k: "generated", label: "Generated", none: "Nobody generated a question.", col: "Generated" },
+  { k: "notes", label: "Notes", none: "Nobody opened Notes.", col: "Opened" },
 ];
 
 function Activity() {
   const [{ rows, error }] = useSection("people", fetchPeople);
   const [daily] = useSection(`peopleDaily:${CAL_SPAN + 2}`, () => fetchPeopleDaily(CAL_SPAN + 2));
   const [generated] = useSection(`generatedDaily:${CAL_SPAN + 2}`, () => fetchGeneratedDaily(CAL_SPAN + 2));
+  const [notes] = useSection(`notesDaily:${CAL_SPAN + 2}`, () => fetchNotesDaily(CAL_SPAN + 2));
   const today = dayKey(Date.now());
   const todayDate = parseDay(today);
   const earliest = parseDay(dayKey(Date.now() - (CAL_SPAN - 1) * DAY));
@@ -426,12 +429,13 @@ function Activity() {
     for (const r of rowsIn ?? []) {
       const key = String(r.day).slice(0, 10);
       if (!all.has(key)) all.set(key, new Map());
-      all.get(key).set(r.user_id, Number(r.answers ?? r.questions) || 0);
+      all.get(key).set(r.user_id, Number(r.answers ?? r.questions ?? r.notes) || 0);
     }
     return all;
   };
   const studiedBy = useMemo(() => index(daily.rows), [daily.rows]);
   const generatedBy = useMemo(() => index(generated.rows), [generated.rows]);
+  const notesBy = useMemo(() => index(notes.rows), [notes.rows]);
   const signedBy = useMemo(() => {
     const all = new Map();
     for (const p of rows ?? []) {
@@ -441,7 +445,7 @@ function Activity() {
     }
     return all;
   }, [rows]);
-  const source = mode === "signed" ? signedBy : mode === "generated" ? generatedBy : studiedBy;
+  const source = mode === "signed" ? signedBy : mode === "generated" ? generatedBy : mode === "notes" ? notesBy : studiedBy;
   const countOn = key => source.get(key)?.size ?? 0;
 
   const byId = useMemo(() => new Map((rows ?? []).map(p => [p.user_id, p])), [rows]);
@@ -499,15 +503,15 @@ function Activity() {
           {day === today && <p className="ax-note">{dayTitle(day)}</p>}
           <div className="ax-act__stats">
             <span><strong>{list.length}</strong> {mode === "signed" ? (list.length === 1 ? "sign-up" : "sign-ups") : list.length === 1 ? "person" : "people"}</span>
-            {mode !== "signed" && <span><strong>{nf(total)}</strong> {mode === "generated" ? "generated" : "answered"}</span>}
+            {mode !== "signed" && <span><strong>{nf(total)}</strong> {mode === "generated" ? "generated" : mode === "notes" ? "opened" : "answered"}</span>}
           </div>
-          {mode === "generated" && generated.error ? <Empty>{generated.error}</Empty> : list.length === 0 ? <p className="ax-quiet">{m.none}</p> : (
+          {(mode === "generated" && generated.error) || (mode === "notes" && notes.error) ? <Empty>{mode === "notes" ? notes.error : generated.error}</Empty> : list.length === 0 ? <p className="ax-quiet">{m.none}</p> : (
             <ul className="ax-rows">
               {list.map(({ p, n }) => (
                 <li key={p.user_id}>
                   <span className="ax-who">{nameOf(p)}{p.study_year ? <span className="ax-year">Y{p.study_year}</span> : null}</span>
                   {mode === "signed" && <span className="ax-when" title={new Date(p.joined).toLocaleString("en-GB")}>{joinedAgo(p.joined)}</span>}
-                  <span className={mode === "signed" && !n ? "ax-meta" : "ax-num"}>{mode === "signed" && !n ? "Not started" : nf(n)}</span>
+                  <span className={(mode === "signed" || mode === "notes") && !n ? "ax-meta" : "ax-num"}>{mode === "signed" && !n ? "Not started" : mode === "notes" && !n ? "Library" : nf(n)}</span>
                 </li>
               ))}
             </ul>

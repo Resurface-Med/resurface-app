@@ -1154,7 +1154,11 @@ export default function StudyNotesView({ studyYear, onStudy, onTest }) {
 
   useEffect(() => {
     rpc("notes_index").then(d => setIndex(d ?? []), e => { setIndex([]); setError(e.message || "Couldn't load the notes."); });
+    rpc("note_opened", { slug: "" }).catch(() => {});
   }, []);
+  useEffect(() => {
+    if (open?.slug) rpc("note_opened", { slug: open.slug }).catch(() => {});
+  }, [open?.slug]);
 
   const setDone = (id, on) => {
     setIndex(ix => ix?.map(n => n.id === id ? { ...n, done: on } : n));
