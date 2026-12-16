@@ -608,6 +608,8 @@ function AiLine({ id, tag: Tag = "p", ai, section, children }) {
 }
 
 /* ── Diagrams ────────────────────────────────────────────────────────
+   A labelled diagram can carry srcPhone: the same art stacked, with
+   numbered dots and a key, so its labels stay legible on a phone.
    Three kinds (2026-12-14, being trialled): a real image with caption and
    credit (open-licence or public domain only); a decision pathway (flow);
    and a cascade with where drugs block it (chain). The last two are drawn
@@ -632,7 +634,10 @@ function NoteFigure({ f }) {
       <figure className={`nm-fig${f.kind === "diagram" ? " nm-fig--diagram" : ""}`}>
         <div className={`nm-fig__img${f.dark === false ? " is-light" : ""}`}>
           <button type="button" className="nm-fig__open" onClick={() => setOpen(true)} aria-label="Expand image">
-            <img src={f.src} alt={f.alt || ""} loading="lazy" />
+            <picture>
+              {f.srcPhone && <source media="(max-width: 600px)" srcSet={f.srcPhone} />}
+              <img src={f.src} alt={f.alt || ""} loading="lazy" />
+            </picture>
             <span className="nm-fig__expand" aria-hidden="true"><Maximize2 size={16} strokeWidth={2.4} /></span>
           </button>
         </div>
@@ -643,7 +648,10 @@ function NoteFigure({ f }) {
           <button type="button" className="nm-figx__scrim" aria-label="Close" onClick={() => setOpen(false)} />
           <div className="nm-figx__panel">
             <button type="button" className="nm-figx__close" aria-label="Close" onClick={() => setOpen(false)}><X size={20} strokeWidth={2.4} /></button>
-            <img src={f.src} alt={f.alt || ""} />
+            <picture>
+              {f.srcPhone && <source media="(max-width: 600px)" srcSet={f.srcPhone} />}
+              <img src={f.src} alt={f.alt || ""} />
+            </picture>
             {(f.caption || f.credit) && <div className="nm-figx__cap">{caption}</div>}
           </div>
         </div>,

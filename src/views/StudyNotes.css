@@ -1110,3 +1110,10 @@ html:has(.nm-page.is-focus) {
   .nm-reader .nm-key li { --kp: 10px; padding: var(--kp) 16px var(--kp) 42px; }
   .nm-reader .nm-key li::before { left: 21px; }
 }
+
+/* Phone diagrams are tall (panels stacked with a key): in the lightbox they
+   scroll at full width instead of shrinking to fit the screen height. */
+@media (max-width: 600px) {
+  .nm-figx__panel:has(source) { max-height: 88vh; overflow-y: auto; }
+  .nm-figx__panel:has(source) img { max-height: none; width: 100%; }
+}
