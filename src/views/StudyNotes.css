@@ -512,13 +512,13 @@ html:has(.nm-page.is-focus) {
 @media (max-width: 600px) { .nm-cmd { top: calc(8px + var(--safe-t, 0px)); max-height: 80vh; } }
 
 /* Outline in the margin (F4). */
-.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 220px; transform: translateY(-50%); }
-.nm-rail a { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 3px 0; font-size: 13.5px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
+.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 180px; transform: translateY(-50%); }
+.nm-rail a { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 2px 0; font-size: 12px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
 .nm-rail a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nm-rail i { width: 16px; height: 2px; flex: none; border-radius: 1px; background: var(--c-surface3); transition: width .22s ease, background .22s ease; }
-.nm-rail a.is-past i { background: color-mix(in srgb, var(--c-accent) 45%, var(--c-surface3)); }
-.nm-rail a.is-on i { width: 26px; background: var(--c-accent); }
-.nm-rail a.is-on span { color: var(--c-text); font-weight: 600; }
+.nm-rail i { width: 10px; height: 1.5px; flex: none; border-radius: 1px; background: var(--c-surface3); transition: width .22s ease, background .22s ease; }
+.nm-rail a.is-past i { background: color-mix(in srgb, var(--c-accent) 40%, var(--c-surface3)); }
+.nm-rail a.is-on i { width: 16px; background: var(--c-accent); }
+.nm-rail a.is-on span { color: var(--c-sub); font-weight: 500; }
 .nm-rail.is-tight span { display: none; }
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
@@ -639,7 +639,7 @@ html:has(.nm-page.is-focus) {
   .nm-hero__in,
   .nm-reader {
     display: grid;
-    grid-template-columns: 280px minmax(0, 1280px) minmax(40px, 1fr);
+    grid-template-columns: 216px minmax(0, 1280px) minmax(40px, 1fr);
     max-width: none;
     width: 100%;
     margin: 0;
@@ -940,6 +940,18 @@ html:has(.nm-page.is-focus) {
   .nm-cmd__h { animation: nm-fade .3s ease both; animation-delay: .05s; }
   .nm-cmd__row .nm-cmd__t { transition: transform .2s var(--nm-ease); }
   .nm-cmd__row.is-hi .nm-cmd__t { transform: translateX(2px); }
+
+  /* A jump from the outline lights the heading, then lets it go. */
+  .nm-reader .nm-note h2.is-landed { animation: nm-land 1.7s var(--nm-ease) both; }
+  @keyframes nm-land {
+    0%, 100% { text-shadow: 0 0 0 transparent; }
+    36% { text-shadow: 0 0 16px color-mix(in srgb, var(--c-accent) 65%, transparent); }
+  }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2.is-landed { animation-name: nm-land-title; }
+  @keyframes nm-land-title {
+    0%, 100% { color: var(--c-text); text-shadow: 0 0 0 transparent; }
+    36% { color: var(--c-accent); text-shadow: 0 0 16px color-mix(in srgb, var(--c-accent) 45%, transparent); }
+  }
 
   /* Margin outline: lines draw in, names slide out on hover, the current one grows */
   .nm-rail { transition: left .5s var(--nm-ease); }

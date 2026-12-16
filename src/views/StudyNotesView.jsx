@@ -950,11 +950,25 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
     setToc(false); setTocOut(true);
     setTimeout(() => { setTocOut(false); setQ(""); setHi(0); }, 170);
   };
+  const landed = useRef(0);
+  const jump = k => {
+    pick(k);
+    const el = document.getElementById(k);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const head = el.querySelector("h2");
+    if (!head) return;
+    head.classList.remove("is-landed");
+    void head.offsetWidth;
+    head.classList.add("is-landed");
+    clearTimeout(landed.current);
+    landed.current = setTimeout(() => head.classList.remove("is-landed"), 1700);
+  };
   const choose = p => {
     if (!p) return;
     closeToc();
     if (p.slug) onOpen(p.slug);
-    else { pick(p.k); requestAnimationFrame(() => document.getElementById(p.k)?.scrollIntoView({ behavior: "smooth", block: "start" })); }
+    else jump(p.k);
   };
   useEffect(() => {
     if (!toc) return;
@@ -981,12 +995,12 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
       const cr = content.getBoundingClientRect();
       const nr = note.getBoundingClientRect();
       const gap = nr.left - cr.left;
-      if (gap < 140) return setRail(null);
-      const left = Math.round(cr.left + 28);
-      /* 56px of clear space between the names and the column. */
-      const room = Math.min(220, Math.round(nr.left - 56 - left));
-      if (room < 36) return setRail(null);
-      setRail({ left, room, tight: room < 150 });
+      if (gap < 120) return setRail(null);
+      const left = Math.round(cr.left + 18);
+      /* Clear of the column. The names are small, so the gutter can be too. */
+      const room = Math.min(180, Math.round(nr.left - 28 - left));
+      if (room < 28) return setRail(null);
+      setRail({ left, room, tight: room < 110 });
     };
     place();
     /* Follows the content area frame by frame while the sidebar slides. */
@@ -999,7 +1013,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
     return () => { ro.disconnect(); removeEventListener("resize", place); };
   }, [body]);
   const curAt = sections.findIndex(([k]) => k === cur);
-  const railGo = k => e => { e.preventDefault(); pick(k); document.getElementById(k)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const railGo = k => e => { e.preventDefault(); jump(k); };
   const updated = note?.updated_at ? new Date(note.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
 
   return (
