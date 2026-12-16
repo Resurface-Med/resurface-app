@@ -680,6 +680,7 @@ function NoteFigure({ f }) {
   return (
     <>
       <figure className={`nm-fig${f.kind === "diagram" ? " nm-fig--diagram" : ""}`}>
+        {f.title && <div className="nm-fig__title">{f.title}</div>}
         <div className={`nm-fig__img${f.dark === false ? " is-light" : ""}`}>
           <button type="button" className="nm-fig__open" onClick={() => setOpen(true)} aria-label="Expand image">
             <picture>
@@ -692,7 +693,7 @@ function NoteFigure({ f }) {
         {(f.caption || f.credit) && <figcaption>{caption}</figcaption>}
       </figure>
       {open && createPortal(
-        <div className="nm-figx" role="dialog" aria-modal="true" aria-label={f.alt || f.caption || "Expanded image"}>
+        <div className="nm-figx" role="dialog" aria-modal="true" aria-label={f.title || f.alt || f.caption || "Expanded image"}>
           <button type="button" className="nm-figx__scrim" aria-label="Close" onClick={() => setOpen(false)} />
           <div className="nm-figx__panel">
             <button type="button" className="nm-figx__close" aria-label="Close" onClick={() => setOpen(false)}><X size={20} strokeWidth={2.4} /></button>
@@ -700,7 +701,7 @@ function NoteFigure({ f }) {
               {f.srcPhone && <source media="(max-width: 600px)" srcSet={f.srcPhone} />}
               <img src={f.src} alt={f.alt || ""} />
             </picture>
-            {(f.caption || f.credit) && <div className="nm-figx__cap">{caption}</div>}
+            {(f.title || f.caption || f.credit) && <div className="nm-figx__cap">{f.title && <strong className="nm-figx__title">{f.title}</strong>}{caption}</div>}
           </div>
         </div>,
         document.body

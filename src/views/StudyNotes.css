@@ -275,6 +275,9 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (hover: hover) {
   .nm-fig__open:hover .nm-fig__expand { color: var(--c-text); }
 }
+/* Every figure says what it shows (Rafil, 2026-12-16): a short title above the image. */
+.nm-fig__title { margin: 0 0 10px; font-size: 15.5px; font-weight: 600; line-height: 1.35; color: var(--c-text); }
+.nm-figx__title { display: block; font-size: 15.5px; font-weight: 600; color: #fff; }
 .nm-fig figcaption { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--c-sub); }
 .nm-fig__credit { font-size: 12px; color: var(--c-muted); }
 .nm-fig__credit a { color: inherit; }
