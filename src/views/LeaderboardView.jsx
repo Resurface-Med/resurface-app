@@ -104,9 +104,9 @@ export default function LeaderboardView({ userId }) {
   }, [online, boardKey]);
 
 
-  /* A quiet day stays short: only people who answered something today.
-     The week still lists the rest, including a zero. */
-  const listed = span === "day" && rows ? rows.filter(r => r.week_count > 0) : rows;
+  /* Only people who answered in this period. A zero used to stay on the
+     week so the board didn't look empty. */
+  const listed = rows ? rows.filter(r => r.week_count > 0) : rows;
   const podium = (listed ?? []).filter(r => r.week_count > 0 && r.rank <= 3).slice(0, 3);
   const rest = (listed ?? []).slice(podium.length);
 
@@ -166,8 +166,10 @@ export default function LeaderboardView({ userId }) {
           </div>
           {year === "friends" && listed && listed.filter(r => r.user_id !== userId).length === 0 && (
             <p className="lb-friends-empty">
-              {span === "day" && rows?.some(r => r.user_id !== userId)
-                ? "None of your friends has answered anything today."
+              {rows?.some(r => r.user_id !== userId)
+                ? (span === "day"
+                  ? "None of your friends has answered anything today."
+                  : "None of your friends has answered anything this week.")
                 : "Add friends to see how you’re doing against them. Send them your link, and when they open it you’re friends."}
             </p>
           )}
@@ -189,9 +191,11 @@ export default function LeaderboardView({ userId }) {
             <p style={{ color: C.muted, fontSize: 14.5, lineHeight: 1.5 }}>
               {span === "day"
                 ? "Nobody has answered anything today."
-                : year === "all"
-                  ? "Nobody on the board yet. Add a display name and answer a few questions."
-                  : `Nobody from Year ${year} on the board yet.`}
+                : rows?.length
+                  ? "Nobody has answered anything this week."
+                  : year === "all"
+                    ? "Nobody on the board yet. Add a display name and answer a few questions."
+                    : `Nobody from Year ${year} on the board yet.`}
             </p>
           )}
 
