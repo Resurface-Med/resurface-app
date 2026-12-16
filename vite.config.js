@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { execSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
 /*
@@ -30,8 +31,30 @@ function precacheList() {
   }
 }
 
+/* Every push asks open tabs to refresh. The page carries a release, and
+   UpdateNotice asks only when it changes, so the build stamps this commit
+   on it. A redeploy of the same commit stays quiet. */
+function releaseStamp() {
+  return {
+    name: 'release-stamp',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
+      let id = sha ? sha.slice(0, 12) : ''
+      if (!id) {
+        try { id = execSync('git rev-parse --short=12 HEAD', { encoding: 'utf8' }).trim() }
+        catch { id = String(Date.now()) }
+      }
+      return html.replace(
+        /<meta name="rs-release" content="[^"]*"\s*\/?>/,
+        `<meta name="rs-release" content="${id}" />`,
+      )
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), precacheList()],
+  plugins: [react(), releaseStamp(), precacheList()],
   /* Tools for looking at the app as someone else would — the first-run
      dashboard and film, for instance — on local dev and Vercel preview
      builds (the dev branch) only. Compiled to false in production, so the

@@ -12,10 +12,8 @@ import { useEffect, useState } from "react";
  * for a refresh rather than doing one — a reload mid-question would throw
  * away what they were doing.
  *
- * Quiet deploys (2026-11-25): index.html carries a release number, and
- * only a change in it asks. Small fixes ship without bumping it and reach
- * people on their next load; bump it when a change should reach open tabs.
- * A page without the number falls back to comparing scripts.
+ * index.html carries a release, stamped with the commit at build, so every
+ * push asks. A page without the number falls back to comparing scripts.
  *
  * Held back during a practice session (`hold`) and shown once it ends.
  * Dismissed, it stays away until the next deploy.
