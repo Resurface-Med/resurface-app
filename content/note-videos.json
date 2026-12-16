@@ -1,0 +1,2739 @@
+{
+  "updated": "2026-12-16",
+  "rule": "One lecture per note. Short Osmosis review when it is that topic, otherwise the Ninja Nerd clinical lecture. Blank when neither channel has an honest match. The page does not read this file yet.",
+  "notes": [
+    {
+      "slug": "action-potentials-and-synapses",
+      "title": "Action potentials and synapses",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Osmosis",
+        "title": "Neuron action potential - physiology",
+        "url": "https://www.youtube.com/watch?v=BbUcWbtVjT4",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "adaptive-immunity",
+      "title": "Adaptive immunity and antibodies",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Immunology | Adaptive Immunity",
+        "url": "https://www.youtube.com/watch?v=7_hiaCq2rew",
+        "minutes": 42
+      }
+    },
+    {
+      "slug": "cells-and-tissues",
+      "title": "Anatomical language, cells and tissues",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "biomolecules-water-and-ph",
+      "title": "Biomolecules, water and pH",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "bones-cartilage-and-joints",
+      "title": "Bones, cartilage and joints",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "cell-injury-and-death",
+      "title": "Cell injury, adaptation and death",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Osmosis",
+        "title": "Necrosis and apoptosis",
+        "url": "https://www.youtube.com/watch?v=NhWE6gAosx0",
+        "minutes": 17
+      }
+    },
+    {
+      "slug": "chromosomes-and-inheritance",
+      "title": "Chromosomes, cell division and inheritance",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Cell Biology | Cell Cycle: Interphase & Mitosis",
+        "url": "https://www.youtube.com/watch?v=LUDws4JrIiI",
+        "minutes": 47
+      }
+    },
+    {
+      "slug": "clinical-anatomy-cardiovascular",
+      "title": "Clinical anatomy of the circulation",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Osmosis",
+        "title": "Anatomy of the heart",
+        "url": "https://www.youtube.com/watch?v=BuvuxKx7wJY",
+        "minutes": 23
+      }
+    },
+    {
+      "slug": "clinical-biochemistry",
+      "title": "Clinical biochemistry: blood and urine tests",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "dna-and-protein-synthesis",
+      "title": "DNA, genes and protein synthesis",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Cell Biology | DNA Replication 🧬",
+        "url": "https://www.youtube.com/watch?v=xvWdIi6_fGg",
+        "minutes": 67
+      }
+    },
+    {
+      "slug": "embryology",
+      "title": "Early embryology",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Embryology | Gastrulation",
+        "url": "https://www.youtube.com/watch?v=7SK-WPnF1Dc",
+        "minutes": 38
+      }
+    },
+    {
+      "slug": "glycolysis",
+      "title": "Glycolysis",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Metabolism | Glycolysis",
+        "url": "https://www.youtube.com/watch?v=gggC9vctvBQ",
+        "minutes": 35
+      }
+    },
+    {
+      "slug": "health-psychology",
+      "title": "Health psychology and behaviour change",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "hormone-signalling",
+      "title": "Hormone signalling",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Endocrinology | Receptor Pathways",
+        "url": "https://www.youtube.com/watch?v=RMV130vU8gA",
+        "minutes": 28
+      }
+    },
+    {
+      "slug": "nervous-system-organisation",
+      "title": "How the nervous system is organised",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Neurology | Neuron Anatomy & Function",
+        "url": "https://www.youtube.com/watch?v=qOmmqu6_g3s",
+        "minutes": 45
+      }
+    },
+    {
+      "slug": "infection-and-antibiotics",
+      "title": "Infection and antibiotics",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Antibiotics",
+        "url": "https://www.youtube.com/watch?v=GGtwJ-SGXTA",
+        "minutes": 138
+      }
+    },
+    {
+      "slug": "inflammation-and-healing",
+      "title": "Inflammation and wound healing",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Osmosis",
+        "title": "Inflammation - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=1BpV6p8pXDg",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "innate-immunity",
+      "title": "Innate immunity and complement",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "membranes-and-transport",
+      "title": "Membranes, transport and the resting potential",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Cell Membrane Structure & Function",
+        "url": "https://www.youtube.com/watch?v=iYG_GH1EdEc",
+        "minutes": 39
+      }
+    },
+    {
+      "slug": "muscle-physiology",
+      "title": "Muscle physiology",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Musculoskeletal System | Neuromuscular Junction | Neuromuscular Transmission: Part 1",
+        "url": "https://www.youtube.com/watch?v=OGTMvG7fN-M",
+        "minutes": 32
+      }
+    },
+    {
+      "slug": "neoplasia",
+      "title": "Neoplasia",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "parasitology",
+      "title": "Parasitology and insect vectors",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "pharmacodynamics",
+      "title": "Pharmacodynamics",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pharmacodynamics",
+        "url": "https://www.youtube.com/watch?v=JDpg2tdHdq0",
+        "minutes": 89
+      }
+    },
+    {
+      "slug": "pharmacokinetics",
+      "title": "Pharmacokinetics",
+      "year": 1,
+      "block": "Principles",
+      "video": null
+    },
+    {
+      "slug": "proteins-and-enzymes",
+      "title": "Proteins and enzymes",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Biochemistry | Michaelis-Menten Equation",
+        "url": "https://www.youtube.com/watch?v=4eLjRcHnMCk",
+        "minutes": 23
+      }
+    },
+    {
+      "slug": "tca-and-oxidative-phosphorylation",
+      "title": "TCA cycle, oxidative phosphorylation and gluconeogenesis",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Metabolism | The Krebs Cycle",
+        "url": "https://www.youtube.com/watch?v=rr7IRYLqleg",
+        "minutes": 32
+      }
+    },
+    {
+      "slug": "lymphatic-system",
+      "title": "The lymphatic system",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Osmosis",
+        "title": "Introduction to the Lymphatic System",
+        "url": "https://www.youtube.com/watch?v=QD9AdNXSQe4",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "thrombosis-and-embolism",
+      "title": "Thrombosis, embolism and infarction",
+      "year": 1,
+      "block": "Principles",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Venous Thromboembolism (DVT, PE) | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=0SVP95BOUNI",
+        "minutes": 24
+      }
+    },
+    {
+      "slug": "anaphylaxis-and-allergy",
+      "title": "Anaphylaxis and allergy",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Type I hypersensitivity (IgE-mediated hypersensitivity) - causes, symptoms, pathology",
+        "url": "https://www.youtube.com/watch?v=2tmw9x2Ot_Q",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "asthma",
+      "title": "Asthma",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Asthma - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=ovv8intb9kY",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "bronchiectasis",
+      "title": "Bronchiectasis",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Bronchiectasis - physiology, pathology, clinical manifestations, diagnosis, treatment",
+        "url": "https://www.youtube.com/watch?v=_Ql2OELYVU0",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "copd",
+      "title": "COPD",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "COPD Made Simple: Diagnosis, Exacerbations & Management",
+        "url": "https://www.youtube.com/watch?v=Uhp7uykqEcM",
+        "minutes": 14
+      }
+    },
+    {
+      "slug": "cystic-fibrosis",
+      "title": "Cystic fibrosis",
+      "year": 1,
+      "block": "Respiratory",
+      "video": null
+    },
+    {
+      "slug": "interstitial-lung-disease",
+      "title": "Idiopathic pulmonary fibrosis and interstitial lung disease",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Restrictive Lung Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=lk79h6L_vUk",
+        "minutes": 30
+      }
+    },
+    {
+      "slug": "lung-cancer",
+      "title": "Lung cancer",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Lung Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=41rLAXnlVq4",
+        "minutes": 144
+      }
+    },
+    {
+      "slug": "obstructive-sleep-apnoea",
+      "title": "Obstructive sleep apnoea",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Sleep apnea - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=GdhMnWU--HU",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "pleural-effusion",
+      "title": "Pleural effusion and empyema",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Pleural Effusion - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=gASiQ2I_4KY",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "pneumonia",
+      "title": "Pneumonia",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Pneumonia - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=IAQp2Zuqevc",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "pneumothorax",
+      "title": "Pneumothorax",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Pneumothorax - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=Bt0axpDlTd8",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "respiratory-failure",
+      "title": "Respiratory failure and oxygen",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Respiratory Failure | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=Tz_kvGImCkI",
+        "minutes": 30
+      }
+    },
+    {
+      "slug": "sarcoidosis",
+      "title": "Sarcoidosis",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Sarcoidosis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=9p3UVhk3TWU",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "tuberculosis",
+      "title": "Tuberculosis",
+      "year": 1,
+      "block": "Respiratory",
+      "video": {
+        "by": "Osmosis",
+        "title": "Tuberculosis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=6P6zBHpWiGA",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "abdominal-aortic-aneurysm",
+      "title": "Abdominal aortic aneurysm",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Aneurysms - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=A5MEe0lb0YA",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "acute-coronary-syndrome",
+      "title": "Acute coronary syndrome",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Acute Coronary Syndrome: Clinical Sciences",
+        "url": "https://www.youtube.com/watch?v=2GPZ9vK9fa8",
+        "minutes": 15
+      }
+    },
+    {
+      "slug": "aortic-dissection",
+      "title": "Aortic dissection",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Aortic Dissection - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=GUagU8YrJZc",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "aortic-regurgitation",
+      "title": "Aortic regurgitation",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
+    },
+    {
+      "slug": "aortic-stenosis",
+      "title": "Aortic stenosis",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
+    },
+    {
+      "slug": "atrial-fibrillation",
+      "title": "Atrial fibrillation",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Atrial fibrillation (A-fib, AF) - causes, symptoms, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=6FLE6HWiImM",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "atrial-flutter",
+      "title": "Atrial flutter",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Rate and Rhythm | Atrial Fibrillation and Atrial Flutter",
+        "url": "https://www.youtube.com/watch?v=-ZDudr8tqxQ",
+        "minutes": 17
+      }
+    },
+    {
+      "slug": "bradycardia-and-heart-block",
+      "title": "Bradycardia and heart block",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Bundle branch block - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=LfipQ-GYTqk",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "cardiac-arrest",
+      "title": "Cardiac arrest and advanced life support",
+      "year": 1,
+      "block": "Cardiology",
+      "video": null
+    },
+    {
+      "slug": "cardiomyopathies",
+      "title": "Cardiomyopathies",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Cardiomyopathies: Pathology review",
+        "url": "https://www.youtube.com/watch?v=723XcS61Rs4",
+        "minutes": 15
+      }
+    },
+    {
+      "slug": "venous-thromboembolism",
+      "title": "DVT and pulmonary embolism",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Venous Thromboembolism (DVT, PE) | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=0SVP95BOUNI",
+        "minutes": 24
+      }
+    },
+    {
+      "slug": "heart-failure",
+      "title": "Heart failure",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Heart failure: Pathology review",
+        "url": "https://www.youtube.com/watch?v=_WZVYB6qoVk",
+        "minutes": 19
+      }
+    },
+    {
+      "slug": "hyperlipidaemia",
+      "title": "Hyperlipidaemia and statins",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Hyperlipidemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=gE9cIQ9vz0k",
+        "minutes": 29
+      }
+    },
+    {
+      "slug": "hypertension",
+      "title": "Hypertension",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Hypertension- causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=Qm5kB5X70oA",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "infective-endocarditis",
+      "title": "Infective endocarditis",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Infective Endocarditis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=iaO8110iSzI",
+        "minutes": 109
+      }
+    },
+    {
+      "slug": "mitral-regurgitation",
+      "title": "Mitral regurgitation",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
+    },
+    {
+      "slug": "mitral-stenosis",
+      "title": "Mitral stenosis",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
+    },
+    {
+      "slug": "pericarditis-and-tamponade",
+      "title": "Pericarditis and cardiac tamponade",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Cardiac tamponade - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=PMqeYZ4voks",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "peripheral-arterial-disease",
+      "title": "Peripheral arterial disease",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Peripheral Arterial Disease | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=yBygx58g2FE",
+        "minutes": 43
+      }
+    },
+    {
+      "slug": "septal-defects-and-pda",
+      "title": "Septal defects and patent ductus arteriosus",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Atrial septal defect - physiology, pathology, clinical manifestations, diagnosis, treatment",
+        "url": "https://www.youtube.com/watch?v=zVnwpfL0WIQ",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "shock",
+      "title": "Shock",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Shock | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=07N42Ragqas",
+        "minutes": 40
+      }
+    },
+    {
+      "slug": "stable-angina",
+      "title": "Stable angina",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Angina pectoris (stable, unstable, prinzmetal, vasospastic) - symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=zD9aXZY0pdY",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "svt-and-wpw",
+      "title": "SVT and Wolff-Parkinson-White syndrome",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Rate and Rhythm | Supraventricular Tachycardia (SVT) and Wolff-Parkinson-White (WPW) Syndrome",
+        "url": "https://www.youtube.com/watch?v=U3G7sS4jGsw",
+        "minutes": 20
+      }
+    },
+    {
+      "slug": "ventricular-tachycardia",
+      "title": "Ventricular tachycardia and fibrillation",
+      "year": 1,
+      "block": "Cardiology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Ventricular tachycardia (VT) - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=xAfj5AHxC2I",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "hernias",
+      "title": "Abdominal wall hernias",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Hernias | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=zBFfVT1FoiQ",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "acute-appendicitis",
+      "title": "Acute appendicitis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Appendicitis - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=r9amif1DQMc",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "acute-liver-failure",
+      "title": "Acute liver failure and paracetamol overdose",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Acute Liver Failure | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=JZdgGm83aog",
+        "minutes": 36
+      }
+    },
+    {
+      "slug": "acute-pancreatitis",
+      "title": "Acute pancreatitis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pancreatitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=9j9G3d2gRs4",
+        "minutes": 62
+      }
+    },
+    {
+      "slug": "alcohol-related-liver-disease",
+      "title": "Alcohol-related liver disease",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Alcohol-related liver disease - causes, symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=RudR2_VVoaw",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "bowel-obstruction",
+      "title": "Bowel obstruction",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Bowel Obstruction | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=6GhdESRDkqY",
+        "minutes": 43
+      }
+    },
+    {
+      "slug": "chronic-pancreatitis",
+      "title": "Chronic pancreatitis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Chronic pancreatitis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=met9SntRZe8",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "coeliac-disease",
+      "title": "Coeliac disease",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": null
+    },
+    {
+      "slug": "colorectal-cancer",
+      "title": "Colorectal cancer",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Colorectal Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=HjIQy8FycKA",
+        "minutes": 96
+      }
+    },
+    {
+      "slug": "crohns-disease",
+      "title": "Crohn's disease",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Crohn's disease (Crohn disease) - causes, symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=thzOJV-CHRo",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "diverticular-disease",
+      "title": "Diverticular disease",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Diverticular Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=N4x3evecPoI",
+        "minutes": 30
+      }
+    },
+    {
+      "slug": "gallstone-disease",
+      "title": "Gallstone disease",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Gallstones (cholelithiasis)",
+        "url": "https://www.youtube.com/watch?v=31IZ8f6eNZo",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "gastric-cancer",
+      "title": "Gastric cancer",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Esophageal and Gastric Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=ahvwhYMk3Ng",
+        "minutes": 74
+      }
+    },
+    {
+      "slug": "gord-and-barretts",
+      "title": "GORD and Barrett's oesophagus",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Gastroesophageal Reflux Disease",
+        "url": "https://www.youtube.com/watch?v=orDIT8LbkdE",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "haemochromatosis",
+      "title": "Haemochromatosis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": null
+    },
+    {
+      "slug": "haemorrhoids",
+      "title": "Haemorrhoids",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": null
+    },
+    {
+      "slug": "hepatocellular-carcinoma",
+      "title": "Hepatocellular carcinoma",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pancreatic and Hepatobiliary Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=WN7zSTkOWfg",
+        "minutes": 99
+      }
+    },
+    {
+      "slug": "irritable-bowel-syndrome",
+      "title": "Irritable bowel syndrome",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Irritable bowel syndrome (IBS) - causes, symptoms, risk factors, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=E86eXpVBTcI",
+        "minutes": 4
+      }
+    },
+    {
+      "slug": "jaundice",
+      "title": "Jaundice",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Jaundice - causes, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=gIACp5js4MU",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "liver-cirrhosis",
+      "title": "Liver cirrhosis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Cirrhosis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=f46VFQG2S84",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "malnutrition-and-refeeding",
+      "title": "Malnutrition and refeeding syndrome",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": null
+    },
+    {
+      "slug": "fatty-liver-disease",
+      "title": "Non-alcoholic fatty liver disease (MASLD)",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": null
+    },
+    {
+      "slug": "oesophageal-cancer",
+      "title": "Oesophageal cancer",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Esophageal and Gastric Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=ahvwhYMk3Ng",
+        "minutes": 74
+      }
+    },
+    {
+      "slug": "pancreatic-cancer",
+      "title": "Pancreatic cancer",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pancreatic and Hepatobiliary Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=WN7zSTkOWfg",
+        "minutes": 99
+      }
+    },
+    {
+      "slug": "peptic-ulcer-disease",
+      "title": "Peptic ulcer disease and H. pylori",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Peptic ulcer disease - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=E0IBMWQDEH4",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "ulcerative-colitis",
+      "title": "Ulcerative colitis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Ulcerative colitis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=QPolcKbTgIE",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "upper-gi-bleeding",
+      "title": "Upper GI bleeding",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "GI Bleed | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=zERmfobGF70",
+        "minutes": 25
+      }
+    },
+    {
+      "slug": "viral-hepatitis",
+      "title": "Viral hepatitis",
+      "year": 1,
+      "block": "Gastrointestinal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Viral hepatitis (A, B, C, D, E) - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=eocRM7MhF68",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "acute-kidney-injury",
+      "title": "Acute kidney injury",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Acute Kidney Injury (AKI) | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=EgGOwekD1O8",
+        "minutes": 116
+      }
+    },
+    {
+      "slug": "bph-and-urinary-retention",
+      "title": "Benign prostatic hyperplasia and urinary retention",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Prostate Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=8smY6v3y8oA",
+        "minutes": 35
+      }
+    },
+    {
+      "slug": "bladder-cancer",
+      "title": "Bladder cancer",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Urinary Tract Malignancies | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=9U2sD00Oc1w",
+        "minutes": 75
+      }
+    },
+    {
+      "slug": "chronic-kidney-disease",
+      "title": "Chronic kidney disease",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Chronic kidney disease - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=fv53QZRk4hs",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "dialysis-and-transplant",
+      "title": "Dialysis and kidney transplant",
+      "year": 2,
+      "block": "Renal",
+      "video": null
+    },
+    {
+      "slug": "epididymo-orchitis",
+      "title": "Epididymo-orchitis",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Testicular and Scrotal Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=b4hF9QyznF8",
+        "minutes": 15
+      }
+    },
+    {
+      "slug": "glomerulonephritis",
+      "title": "Glomerulonephritis and nephritic syndrome",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Nephritic Syndrome",
+        "url": "https://www.youtube.com/watch?v=nPAcMkwzN78",
+        "minutes": 90
+      }
+    },
+    {
+      "slug": "haemolytic-uraemic-syndrome",
+      "title": "Haemolytic uraemic syndrome",
+      "year": 2,
+      "block": "Renal",
+      "video": null
+    },
+    {
+      "slug": "potassium-disorders",
+      "title": "Hyperkalaemia and hypokalaemia",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Potassium Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=DTgPBOmPRcg",
+        "minutes": 117
+      }
+    },
+    {
+      "slug": "kidney-stones",
+      "title": "Kidney stones",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Nephrolithiasis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=unFGw52Z-I8",
+        "minutes": 90
+      }
+    },
+    {
+      "slug": "nephrotic-syndrome",
+      "title": "Nephrotic syndrome",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Nephrotic Syndrome",
+        "url": "https://www.youtube.com/watch?v=I1hoGGWx_Hk",
+        "minutes": 72
+      }
+    },
+    {
+      "slug": "obstructive-uropathy",
+      "title": "Obstructive uropathy and hydronephrosis",
+      "year": 2,
+      "block": "Renal",
+      "video": null
+    },
+    {
+      "slug": "polycystic-kidney-disease",
+      "title": "Polycystic kidney disease",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Polycystic kidney disease - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=_F9600s_yBU",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "prostate-cancer",
+      "title": "Prostate cancer",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Prostate Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=YBcBOJbipgs",
+        "minutes": 64
+      }
+    },
+    {
+      "slug": "renal-cell-carcinoma",
+      "title": "Renal cell carcinoma",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Urinary Tract Malignancies | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=9U2sD00Oc1w",
+        "minutes": 75
+      }
+    },
+    {
+      "slug": "rhabdomyolysis",
+      "title": "Rhabdomyolysis",
+      "year": 2,
+      "block": "Renal",
+      "video": null
+    },
+    {
+      "slug": "testicular-cancer",
+      "title": "Testicular cancer",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Testicular Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=AUkiaZU_ZdI",
+        "minutes": 57
+      }
+    },
+    {
+      "slug": "testicular-torsion",
+      "title": "Testicular torsion",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Testicular and Scrotal Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=b4hF9QyznF8",
+        "minutes": 15
+      }
+    },
+    {
+      "slug": "urinary-incontinence",
+      "title": "Urinary incontinence",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Urinary incontinence - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=vsLBApSlPMo",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "urinary-tract-infection",
+      "title": "Urinary tract infection and pyelonephritis",
+      "year": 2,
+      "block": "Renal",
+      "video": {
+        "by": "Osmosis",
+        "title": "Acute pyelonephritis (urinary tract infection) - causes, symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=VXFRWFHx6tA",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "adrenal-insufficiency",
+      "title": "Adrenal insufficiency and Addison's disease",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Primary adrenal insufficiency - pathology, symptoms, diagnosis, treatment",
+        "url": "https://www.youtube.com/watch?v=_4UbWYsHCnE",
+        "minutes": 13
+      }
+    },
+    {
+      "slug": "cushings-syndrome",
+      "title": "Cushing's syndrome",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Cushing Syndrome - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=ea1sXgd5ui8",
+        "minutes": 14
+      }
+    },
+    {
+      "slug": "diabetes-insipidus",
+      "title": "Diabetes insipidus",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes insipidus - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=75JrAx4hBC0",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "diabetic-emergencies",
+      "title": "Diabetic emergencies",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes mellitus (type 1, type 2) & diabetic ketoacidosis (DKA)",
+        "url": "https://www.youtube.com/watch?v=-B-RVybvffU",
+        "minutes": 19
+      }
+    },
+    {
+      "slug": "gestational-diabetes",
+      "title": "Gestational diabetes and diabetes in pregnancy",
+      "year": 2,
+      "block": "Endocrine",
+      "video": null
+    },
+    {
+      "slug": "hypercalcaemia-and-hyperparathyroidism",
+      "title": "Hypercalcaemia and hyperparathyroidism",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Hypercalcemia - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=630hhyQ-jE0",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "hyperprolactinaemia",
+      "title": "Hyperprolactinaemia",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Prolactinoma - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=8gH3aYa4y7Q",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "hyperthyroidism",
+      "title": "Hyperthyroidism and Graves' disease",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Hyperthyroidism | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=epWJ2v5qy5E",
+        "minutes": 67
+      }
+    },
+    {
+      "slug": "hypocalcaemia",
+      "title": "Hypocalcaemia",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Hypocalcemia - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=KWZrSYo7xuk",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "hypogonadism",
+      "title": "Hypogonadism",
+      "year": 2,
+      "block": "Endocrine",
+      "video": null
+    },
+    {
+      "slug": "hyponatraemia",
+      "title": "Hyponatraemia and SIADH",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Syndrome of inappropriate antidiuretic hormone (SIADH)",
+        "url": "https://www.youtube.com/watch?v=0NHT8ERUBo0",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "hypothyroidism",
+      "title": "Hypothyroidism",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Hypothyroidism: Pathology review",
+        "url": "https://www.youtube.com/watch?v=iiGszR7luHY",
+        "minutes": 17
+      }
+    },
+    {
+      "slug": "phaeochromocytoma",
+      "title": "Phaeochromocytoma",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pheochromocytoma | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=nh977KoL220",
+        "minutes": 30
+      }
+    },
+    {
+      "slug": "pituitary-tumours-and-acromegaly",
+      "title": "Pituitary tumours and acromegaly",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pituitary Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=4PMdr1onCUY",
+        "minutes": 49
+      }
+    },
+    {
+      "slug": "pcos",
+      "title": "Polyendocrine metabolic ovarian syndrome (PMOS)",
+      "year": 2,
+      "block": "Endocrine",
+      "video": null
+    },
+    {
+      "slug": "primary-hyperaldosteronism",
+      "title": "Primary hyperaldosteronism",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Hyperaldosteronism - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=JBfkGNr01V8",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "thyroid-nodules-and-cancer",
+      "title": "Thyroid nodules and thyroid cancer",
+      "year": 2,
+      "block": "Endocrine",
+      "video": null
+    },
+    {
+      "slug": "type-1-diabetes",
+      "title": "Type 1 diabetes",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes mellitus: Pathology review",
+        "url": "https://www.youtube.com/watch?v=hZet58qD4Io",
+        "minutes": 27
+      }
+    },
+    {
+      "slug": "type-2-diabetes",
+      "title": "Type 2 diabetes",
+      "year": 2,
+      "block": "Endocrine",
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes mellitus: Pathology review",
+        "url": "https://www.youtube.com/watch?v=hZet58qD4Io",
+        "minutes": 27
+      }
+    },
+    {
+      "slug": "ankylosing-spondylitis",
+      "title": "Ankylosing spondylitis (axial spondyloarthritis)",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Ankylosing spondylitis (Year of the Zebra 2024)",
+        "url": "https://www.youtube.com/watch?v=Dso5p9RoyWM",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "antiphospholipid-syndrome",
+      "title": "Antiphospholipid syndrome",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "carpal-tunnel-syndrome",
+      "title": "Carpal tunnel syndrome",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Carpal tunnel syndrome - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=cEO5YG8Y554",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "cauda-equina-syndrome",
+      "title": "Cauda equina syndrome",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "compartment-syndrome",
+      "title": "Compartment syndrome",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "developmental-dysplasia-of-the-hip",
+      "title": "Developmental dysplasia of the hip",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "fibromyalgia",
+      "title": "Fibromyalgia",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "fractures-principles",
+      "title": "Fractures: principles",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "giant-cell-arteritis",
+      "title": "Giant cell arteritis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "gout",
+      "title": "Gout",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Gout - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=bznoU5bke4U",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "hip-fractures",
+      "title": "Hip fractures",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "back-pain-and-sciatica",
+      "title": "Low back pain and sciatica",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Sciatica - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=NmOrxvk96-U",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "myasthenia-gravis",
+      "title": "Myasthenia gravis",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Myasthenia gravis - causes, symptoms, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=bYGxGdu9MsQ",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "osteoarthritis",
+      "title": "Osteoarthritis",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Osteoarthritis - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=sUOlmI-naFs",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "osteomalacia-and-rickets",
+      "title": "Osteomalacia and rickets",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "osteomyelitis",
+      "title": "Osteomyelitis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "osteoporosis",
+      "title": "Osteoporosis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "pagets-disease",
+      "title": "Paget's disease of bone",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "perthes-disease",
+      "title": "Perthes disease",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "polymyalgia-rheumatica",
+      "title": "Polymyalgia rheumatica",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "psoriatic-arthritis",
+      "title": "Psoriatic arthritis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "reactive-arthritis",
+      "title": "Reactive arthritis",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Reiter syndrome (Year of the Zebra)",
+        "url": "https://www.youtube.com/watch?v=tnojIbJ-onw",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "rheumatoid-arthritis",
+      "title": "Rheumatoid arthritis",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Rheumatoid arthritis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=EB5zxdAQGzU",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "septic-arthritis",
+      "title": "Septic arthritis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "sjogrens-syndrome",
+      "title": "Sjögren's syndrome",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Sjogren syndrome: Pathology review",
+        "url": "https://www.youtube.com/watch?v=Gh4WineSF-k",
+        "minutes": 13
+      }
+    },
+    {
+      "slug": "slipped-upper-femoral-epiphysis",
+      "title": "Slipped upper femoral epiphysis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "spinal-stenosis",
+      "title": "Spinal stenosis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "systemic-lupus-erythematosus",
+      "title": "Systemic lupus erythematosus",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Osmosis",
+        "title": "Systemic lupus erythematosus (SLE) - causes, symptoms, diagnosis & pathology",
+        "url": "https://www.youtube.com/watch?v=0junqD4BLH4",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "systemic-sclerosis",
+      "title": "Systemic sclerosis",
+      "year": 2,
+      "block": "MSK",
+      "video": null
+    },
+    {
+      "slug": "anca-vasculitis",
+      "title": "Vasculitis and ANCA-associated vasculitis",
+      "year": 2,
+      "block": "MSK",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
+    },
+    {
+      "slug": "acute-leukaemia",
+      "title": "Acute leukaemia (AML and ALL)",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Acute Leukemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=fUEWCxaeVvA",
+        "minutes": 98
+      }
+    },
+    {
+      "slug": "anaemia",
+      "title": "Anaemia: the approach",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "CBC | Approach to Anemia",
+        "url": "https://www.youtube.com/watch?v=MRzxsX5YG94",
+        "minutes": 102
+      }
+    },
+    {
+      "slug": "b12-and-folate-deficiency",
+      "title": "B12 and folate deficiency",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Macrocytic Anemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=nUKG5TV4NC4",
+        "minutes": 80
+      }
+    },
+    {
+      "slug": "blood-transfusion",
+      "title": "Blood transfusion and its reactions",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Blood Transfusions | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=zH_wtXAw4CU",
+        "minutes": 158
+      }
+    },
+    {
+      "slug": "chronic-leukaemia",
+      "title": "Chronic leukaemia (CML and CLL)",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Chronic Leukemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=vE5L9qAT47w",
+        "minutes": 85
+      }
+    },
+    {
+      "slug": "dic",
+      "title": "Disseminated intravascular coagulation",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Coagulopathy | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=QpuxIc25izM",
+        "minutes": 73
+      }
+    },
+    {
+      "slug": "haemolytic-anaemia",
+      "title": "Haemolytic anaemia",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Warm autoimmune hemolytic anemia and cold agglutinin (NORD)",
+        "url": "https://www.youtube.com/watch?v=t1JT57ZvldY",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "haemophilia",
+      "title": "Haemophilia",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Hemophilia (Year of the Zebra)",
+        "url": "https://www.youtube.com/watch?v=x546zRxMxYo",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "hodgkin-lymphoma",
+      "title": "Hodgkin lymphoma",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Lymphoma | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=ycoumecc4d4",
+        "minutes": 117
+      }
+    },
+    {
+      "slug": "iron-deficiency-anaemia",
+      "title": "Iron deficiency anaemia",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Microcytic Anemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KelJAPQGlyg",
+        "minutes": 108
+      }
+    },
+    {
+      "slug": "itp-ttp-hit",
+      "title": "ITP, TTP and HIT",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Platelet Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=i_c8x7TiHN0",
+        "minutes": 132
+      }
+    },
+    {
+      "slug": "malaria",
+      "title": "Malaria",
+      "year": 2,
+      "block": "Haematology",
+      "video": null
+    },
+    {
+      "slug": "multiple-myeloma",
+      "title": "Multiple myeloma",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Plasma Cell Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=u2ACTdg0HsM",
+        "minutes": 80
+      }
+    },
+    {
+      "slug": "neutropenic-sepsis",
+      "title": "Neutropenic sepsis and haematological emergencies",
+      "year": 2,
+      "block": "Haematology",
+      "video": null
+    },
+    {
+      "slug": "non-hodgkin-lymphoma",
+      "title": "Non-Hodgkin lymphoma",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Non-hodgkin lymphoma - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=_QVO75CihYQ",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "sickle-cell-disease",
+      "title": "Sickle cell disease",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Sickle Cell Disease Explained: Pathophysiology, Symptoms, Diagnosis & Treatment",
+        "url": "https://www.youtube.com/watch?v=Pul_ll7FXiw",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "thalassaemia",
+      "title": "Thalassaemia",
+      "year": 2,
+      "block": "Haematology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Beta-thalassemia - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=6emOCXysZZc",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "bells-palsy",
+      "title": "Bell's palsy and facial nerve palsy",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Bell palsy",
+        "url": "https://www.youtube.com/watch?v=8PqSYnYRPV0",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "brain-tumours",
+      "title": "Brain tumours",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Brain Tumors | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KtnrqR7411A",
+        "minutes": 162
+      }
+    },
+    {
+      "slug": "cluster-headache",
+      "title": "Cluster headache",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Types of Headaches | Primary vs. Secondary | Migraine, Cluster, Tension Headaches",
+        "url": "https://www.youtube.com/watch?v=d2vW_CHWqo4",
+        "minutes": 82
+      }
+    },
+    {
+      "slug": "cranial-nerve-palsies",
+      "title": "Cranial nerve palsies and double vision",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "dementia",
+      "title": "Dementia",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Alzheimer's disease - plaques, tangles, causes, symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=v5gdH_Hydes",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "encephalitis",
+      "title": "Encephalitis",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "epilepsy",
+      "title": "Epilepsy and status epilepticus",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Seizures: Pathology review",
+        "url": "https://www.youtube.com/watch?v=CEjxjysgONI",
+        "minutes": 14
+      }
+    },
+    {
+      "slug": "guillain-barre-and-neuropathy",
+      "title": "Guillain-Barré syndrome and peripheral neuropathy",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "head-injury-and-intracranial-haematoma",
+      "title": "Head injury, extradural and subdural haematoma",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Subdural Hematoma | Anatomy, Etiology, Pathophysiology, Clinical Features, Treatment",
+        "url": "https://www.youtube.com/watch?v=mrtEItOokrQ",
+        "minutes": 54
+      }
+    },
+    {
+      "slug": "headache-red-flags",
+      "title": "Headache: red flags and secondary causes",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "meningitis",
+      "title": "Meningitis and meningococcal disease",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Meningitis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=gIHUJs2eTHA",
+        "minutes": 12
+      }
+    },
+    {
+      "slug": "migraine",
+      "title": "Migraine",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Migraine - physiology, pathology, clinical manifestations, diagnosis, treatment",
+        "url": "https://www.youtube.com/watch?v=DMhKBUgizO8",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "motor-neurone-disease",
+      "title": "Motor neurone disease",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "multiple-sclerosis",
+      "title": "Multiple sclerosis",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Multiple sclerosis - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=yzH8ul5PSZ8",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "parkinsons-disease",
+      "title": "Parkinson's disease",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Parkinson disease - physiology, pathology, clinical manifestations, diagnosis, treatment",
+        "url": "https://www.youtube.com/watch?v=7ptg1ec3r5w",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "raised-icp-and-hydrocephalus",
+      "title": "Raised intracranial pressure and hydrocephalus",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "spinal-cord-compression",
+      "title": "Spinal cord compression",
+      "year": 3,
+      "block": "Neurology",
+      "video": null
+    },
+    {
+      "slug": "spinal-cord-injury",
+      "title": "Spinal cord injury and cord syndromes",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Spinal Cord Lesions: Anterior Cord, Posterior Cord, Central Cord, Brown-Séquard",
+        "url": "https://www.youtube.com/watch?v=oSR-eY3bMuc",
+        "minutes": 64
+      }
+    },
+    {
+      "slug": "stroke-and-tia",
+      "title": "Stroke and TIA",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Ischemic Stroke - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=2IgFri0B85Q",
+        "minutes": 14
+      }
+    },
+    {
+      "slug": "subarachnoid-haemorrhage",
+      "title": "Subarachnoid haemorrhage",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Subarachnoid Hemorrhage | Etiology, Pathophysiology, Clinical Features, Treatment, Complications",
+        "url": "https://www.youtube.com/watch?v=7giq9aD79Ew",
+        "minutes": 81
+      }
+    },
+    {
+      "slug": "wernickes-encephalopathy",
+      "title": "Wernicke's encephalopathy",
+      "year": 3,
+      "block": "Neurology",
+      "video": {
+        "by": "Osmosis",
+        "title": "Wernicke Korsakoff Syndrome (Year of the Zebra)",
+        "url": "https://www.youtube.com/watch?v=ZxI-ieuJCGM",
+        "minutes": 4
+      }
+    },
+    {
+      "slug": "adhd",
+      "title": "ADHD",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "alcohol-misuse-and-withdrawal",
+      "title": "Alcohol misuse and withdrawal",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Alcohol withdrawal: Clinical Sciences",
+        "url": "https://www.youtube.com/watch?v=OnhMqSywhAM",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "autism",
+      "title": "Autism",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "bipolar-disorder",
+      "title": "Bipolar disorder",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Bipolar and related disorders - causes, symptoms, treatment & pathology (Updated 2024)",
+        "url": "https://www.youtube.com/watch?v=AWKFITL-ke8",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "delirium",
+      "title": "Delirium",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Delirium - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=qmMYsVaZ0zo",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "depression",
+      "title": "Depression",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Clinical depression - major, post-partum, atypical, melancholic, persistent",
+        "url": "https://www.youtube.com/watch?v=QhukM33VLgo",
+        "minutes": 11
+      }
+    },
+    {
+      "slug": "drug-misuse",
+      "title": "Drug misuse: opioids and stimulants",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Opioid Use Disorder",
+        "url": "https://www.youtube.com/watch?v=jZ7VFqvcvCU",
+        "minutes": 16
+      }
+    },
+    {
+      "slug": "eating-disorders",
+      "title": "Eating disorders",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Bulimia nervosa - causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=L2WNKH21joM",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "anxiety-disorders",
+      "title": "Generalised anxiety and panic disorder",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Panic disorder - panic attacks, causes, symptoms, diagnosis, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=YxELZyA2bJs",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "mental-capacity-act",
+      "title": "Mental Capacity Act",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "mental-health-act",
+      "title": "Mental Health Act",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "ocd",
+      "title": "Obsessive-compulsive disorder",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Obsessive compulsive disorder (OCD) - causes, symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=I8Jofzx_8p4",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "perinatal-mental-illness",
+      "title": "Perinatal mental illness",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "personality-disorders",
+      "title": "Personality disorders",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "poisoning-and-antidotes",
+      "title": "Poisoning and antidotes",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "ptsd",
+      "title": "Post-traumatic stress disorder",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": {
+        "by": "Osmosis",
+        "title": "Posttraumatic stress disorder (PTSD) - causes, symptoms, treatment & pathology",
+        "url": "https://www.youtube.com/watch?v=hzSx4rMyVjI",
+        "minutes": 5
+      }
+    },
+    {
+      "slug": "schizophrenia",
+      "title": "Schizophrenia and psychosis",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "self-harm-and-suicide",
+      "title": "Self-harm and suicide risk",
+      "year": 3,
+      "block": "Psychiatry",
+      "video": null
+    },
+    {
+      "slug": "amenorrhoea",
+      "title": "Amenorrhoea",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Primary amenorrhea - physiology, pathology, diagnosis, treatment",
+        "url": "https://www.youtube.com/watch?v=CkSmEBaOavY",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "antenatal-screening",
+      "title": "Antenatal care and screening",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "antepartum-haemorrhage",
+      "title": "Antepartum haemorrhage",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Placenta previa - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=xnRIF8SDYf8",
+        "minutes": 4
+      }
+    },
+    {
+      "slug": "benign-breast-disease",
+      "title": "Benign breast disease",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "breast-cancer",
+      "title": "Breast cancer",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Breast Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=a1Ttvmt-NG8",
+        "minutes": 122
+      }
+    },
+    {
+      "slug": "cervical-cancer-and-screening",
+      "title": "Cervical cancer and screening",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Gynecological Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=Ks-nMVgjrhs",
+        "minutes": 138
+      }
+    },
+    {
+      "slug": "chlamydia-and-gonorrhoea",
+      "title": "Chlamydia and gonorrhoea",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "STI | Chlamydia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=BEdi_SkzY5Q",
+        "minutes": 68
+      }
+    },
+    {
+      "slug": "contraception",
+      "title": "Contraception",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "ectopic-pregnancy",
+      "title": "Ectopic pregnancy",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "endometrial-cancer",
+      "title": "Endometrial cancer",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Gynecological Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=Ks-nMVgjrhs",
+        "minutes": 138
+      }
+    },
+    {
+      "slug": "endometriosis",
+      "title": "Endometriosis",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "heavy-menstrual-bleeding-and-fibroids",
+      "title": "Heavy menstrual bleeding and fibroids",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "hiv",
+      "title": "HIV",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "HIV & AIDS - signs, symptoms, transmission, causes & pathology",
+        "url": "https://www.youtube.com/watch?v=5g1ijpBI6Dk",
+        "minutes": 10
+      }
+    },
+    {
+      "slug": "labour-and-operative-birth",
+      "title": "Labour, induction and operative birth",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Stages of labor - physiology",
+        "url": "https://www.youtube.com/watch?v=8xz1Jbs972U",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "menopause-and-hrt",
+      "title": "Menopause and HRT",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "miscarriage",
+      "title": "Miscarriage",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "ovarian-cancer",
+      "title": "Ovarian cancer",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Ovarian cancer (Year of the Zebra)",
+        "url": "https://www.youtube.com/watch?v=vh56SbZoLLQ",
+        "minutes": 4
+      }
+    },
+    {
+      "slug": "pelvic-inflammatory-disease",
+      "title": "Pelvic inflammatory disease",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Pelvic inflammatory disease - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=eYk3GdBw-28",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "pelvic-organ-prolapse",
+      "title": "Pelvic organ prolapse",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "postpartum-haemorrhage",
+      "title": "Postpartum haemorrhage",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Postpartum hemorrhage - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=irXbqbOYTHk",
+        "minutes": 7
+      }
+    },
+    {
+      "slug": "pre-eclampsia",
+      "title": "Pre-eclampsia and eclampsia",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Osmosis",
+        "title": "Preeclampsia & eclampsia - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=CRhGx8A7Dqg",
+        "minutes": 6
+      }
+    },
+    {
+      "slug": "prescribing-in-pregnancy",
+      "title": "Prescribing in pregnancy and breastfeeding",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "preterm-labour",
+      "title": "Preterm labour and birth",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "shoulder-dystocia-and-cord-prolapse",
+      "title": "Shoulder dystocia and cord prolapse",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "subfertility",
+      "title": "Subfertility",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": null
+    },
+    {
+      "slug": "syphilis",
+      "title": "Syphilis",
+      "year": 3,
+      "block": "Sexual Health & Reproduction",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "STI | Syphilis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=MO-UbMtTjRU",
+        "minutes": 72
+      }
+    },
+    {
+      "slug": "atopic-eczema",
+      "title": "Atopic eczema",
+      "year": 3,
+      "block": "Child & Family",
+      "video": {
+        "by": "Osmosis",
+        "title": "Atopic dermatitis (eczema) - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=HSHMqVyiAnc",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "bronchiolitis",
+      "title": "Bronchiolitis",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "cerebral-palsy",
+      "title": "Cerebral palsy",
+      "year": 3,
+      "block": "Child & Family",
+      "video": {
+        "by": "Osmosis",
+        "title": "Cerebral palsy (CP) - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=Qq_Tzj8mUe8",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "childhood-infectious-rashes",
+      "title": "Childhood infectious rashes",
+      "year": 3,
+      "block": "Child & Family",
+      "video": {
+        "by": "Osmosis",
+        "title": "Measles - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=O7RPyrS0RNI",
+        "minutes": 8
+      }
+    },
+    {
+      "slug": "croup-and-epiglottitis",
+      "title": "Croup and epiglottitis",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "developmental-milestones",
+      "title": "Developmental milestones",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "down-syndrome",
+      "title": "Down syndrome",
+      "year": 3,
+      "block": "Child & Family",
+      "video": {
+        "by": "Osmosis",
+        "title": "Down syndrome (Trisomy 21) - causes, symptoms, diagnosis, & pathology",
+        "url": "https://www.youtube.com/watch?v=EKtO9DlEgjA",
+        "minutes": 14
+      }
+    },
+    {
+      "slug": "growth-and-puberty",
+      "title": "Faltering growth, short stature and puberty",
+      "year": 3,
+      "block": "Child & Family",
+      "video": {
+        "by": "Osmosis",
+        "title": "Delayed puberty - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=Z9XJeibntZg",
+        "minutes": 9
+      }
+    },
+    {
+      "slug": "henoch-schonlein-purpura",
+      "title": "IgA vasculitis (Henoch-Schönlein purpura)",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "intussusception",
+      "title": "Intussusception",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "kawasaki-disease",
+      "title": "Kawasaki disease",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "neonatal-jaundice",
+      "title": "Neonatal jaundice",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "neonatal-respiratory-distress",
+      "title": "Neonatal respiratory distress",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "non-accidental-injury",
+      "title": "Non-accidental injury and safeguarding",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "otitis-media-and-tonsillitis",
+      "title": "Otitis media and tonsillitis",
+      "year": 3,
+      "block": "Child & Family",
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Ear Infections | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=gRd90GPZhTY",
+        "minutes": 125
+      }
+    },
+    {
+      "slug": "pyloric-stenosis",
+      "title": "Pyloric stenosis",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "feverish-child",
+      "title": "The feverish child and sepsis",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "limping-child",
+      "title": "The limping child and transient synovitis",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    },
+    {
+      "slug": "whooping-cough",
+      "title": "Whooping cough",
+      "year": 3,
+      "block": "Child & Family",
+      "video": null
+    }
+  ]
+}
