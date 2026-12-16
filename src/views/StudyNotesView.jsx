@@ -299,30 +299,27 @@ function BlockPage({ block, onBack, onOpen }) {
                 <ul>{hits.map((h, i) => <li key={i}><button type="button" onClick={() => onOpen(h.slug, plain(h.line))}><span className="nm-results__line"><Hi text={snippet(plain(h.line), query)} q={query} /></span><span className="nm-results__where">{h.title}, {h.section}</span><Go /></button></li>)}</ul>
               ) : <p className="nm-results__none">No line in {block.name} matches that.</p>}
             </section>
-          ) : groups.map(([g, ns], i) => {
-            /* M3 (Rafil's pick, 2026-12-15): each group a module, no number badge,
-               with its own progress, its notes on a path. */
-            const r = readOf(ns);
-            return (
-              <section key={g || i} className="nm-mod">
-                <div className="nm-mod__h">
-                  <span className="nm-mod__t"><b>{g || "Other"}</b><small>{r} of {ns.length} read</small></span>
-                  <span className="nm-mod__bar" aria-hidden="true"><i style={{ width: `${(r / ns.length) * 100}%` }} /></span>
-                </div>
-                <ol className="nm-path">
-                  {ns.map(n => (
-                    <li key={n.slug} className={n.done ? "is-done" : ""}>
-                      <button type="button" onClick={() => onOpen(n.slug)}>
-                        <span className="nm-path__dot" aria-hidden="true">{n.done && <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5" /></svg>}</span>
-                        <span className="nm-path__t">{n.title}</span>
-                        {n.mins ? <span className="nm-path__m">{n.mins} min</span> : null}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            );
-          })}
+          ) : (
+            /* One group after another down the page. Note titles as plain
+               links; read notes go grey with a tick. */
+            <div className="nm-index">
+              {groups.map(([g, ns], i) => (
+                <section key={g || i} className="nm-index__grp" style={{ "--i": i }}>
+                  {(g || groups.length > 1) && <h2>{g || "Other"}</h2>}
+                  <ul>
+                    {ns.map(n => (
+                      <li key={n.slug}>
+                        <button type="button" className={n.done ? "is-done" : ""} onClick={() => onOpen(n.slug)}>
+                          <span>{n.title}</span>
+                          {n.done && <svg viewBox="0 0 16 16" aria-label="Read"><path d="M3.5 8.5l3 3 6-6.5" /></svg>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
