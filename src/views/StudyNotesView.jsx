@@ -85,6 +85,13 @@ const BLOCK_COLOR = {
   Neurology: "neuro", Psychiatry: "psych", "Sexual Health & Reproduction": "shr", "Child & Family": "cf",
 };
 const bc = name => (BLOCK_COLOR[name] ? { "--bc": `var(--b-${BLOCK_COLOR[name]})` } : {});
+/* Year 1 follows the course, not the alphabet. Later years stay A–Z until
+   they have an order of their own. */
+const BLOCK_ORDER = ["Principles", "Respiratory", "Cardiology", "Gastrointestinal"];
+const blockRank = name => {
+  const i = BLOCK_ORDER.indexOf(name);
+  return i === -1 ? BLOCK_ORDER.length : i;
+};
 
 /* NICE guideline codes in a note's sources link straight to the guideline. */
 function Sources({ text }) {
@@ -114,7 +121,7 @@ function useTree(index) {
       groups.get(g).push(n);
     }
     return [...out.entries()].sort((a, b) => a[0] - b[0]).map(([year, blocks]) => ({
-      year, blocks: [...blocks.entries()].map(([name, groups]) => {
+      year, blocks: [...blocks.entries()].sort((a, b) => blockRank(a[0]) - blockRank(b[0]) || a[0].localeCompare(b[0])).map(([name, groups]) => {
         const gs = [...groups.entries()];
         return { name, groups: gs, all: gs.flatMap(([, ns]) => ns) };
       }),
