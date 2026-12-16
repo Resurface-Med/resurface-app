@@ -40,9 +40,12 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon 
       const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find(el => !b.contains(el));
       let light = false;
       for (let el = under; el; el = el.parentElement) {
-        const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+        const bg = getComputedStyle(el).backgroundColor;
+        const m = bg.match(/[\d.]+/g);
         if (!m || (m.length > 3 && Number(m[3]) < 0.5)) continue;
-        const [R, G, B] = m.map(Number);
+        /* color-mix() comes back as color(srgb 0.96 0.97 1), on a 0–1 scale. */
+        const k = bg.startsWith("color(") ? 255 : 1;
+        const [R, G, B] = m.slice(0, 3).map(v => Number(v) * k);
         light = 0.2126 * R + 0.7152 * G + 0.0722 * B > 170;
         break;
       }

@@ -5338,6 +5338,9 @@ html.is-deck-dragging * {
   .app-nav__burger { transition: border-color .2s ease; }
   .app-nav__burger.is-on-light { border-color: rgba(15, 27, 61, 0.12); }
   .app-nav__burger.is-on-light .app-nav__burger-line { background: var(--c-text); }
+  /* On a dark page the frosted white disc read as a broken grey blob: a
+     solid dark button with a hairline instead (Rafil, 2026-12-16). */
+  [data-theme="dark"] .app-nav__burger.is-on-light { background: var(--c-surface2); border-color: var(--c-border); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
   .app-nav__burger-dot {
     position: absolute;

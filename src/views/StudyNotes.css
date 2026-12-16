@@ -569,10 +569,18 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
    the list, so each row had a blank strip below its divider. */
 .nm-reader .nm-note .nm-key > ul { margin: 0; }
 .nm-reader .nm-note .nm-key > ul > li { margin: 0; }
-/* Firmer edge and heading, so the box doesn't wash out on white. */
-.nm-reader .nm-key { border-color: rgba(var(--c-ink-rgb), 0.12); }
-.nm-reader .nm-key li { border-bottom-color: rgba(var(--c-ink-rgb), 0.08); }
-.nm-reader .nm-note .nm-key h2 { color: var(--c-sub); border-bottom-color: rgba(var(--c-ink-rgb), 0.1); background: var(--c-surface2); }
+/* Key points, K2 (Rafil, 2026-12-16, after AMBOSS's Key points panel):
+   a pale blue header with a lightbulb, a faint blue edge, no lines
+   between points. */
+.nm-reader .nm-key { border-color: rgba(var(--c-accent-rgb), 0.22); }
+.nm-reader .nm-note .nm-key h2 { display: flex; align-items: center; gap: 8px; padding: 14px 24px; border-bottom: 0; background: var(--c-accent-dim); color: var(--c-accent); }
+.nm-reader .nm-note .nm-key h2::before {
+  content: ""; width: 18px; height: 18px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.nm-reader .nm-note .nm-key > ul { padding: 10px 0; }
+.nm-reader .nm-key li { padding-top: 10px; padding-bottom: 10px; border-bottom: 0; }
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 26px; top: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
 /* Content sections only — not .nm-end (that was the stray grey dash by Test yourself). */
 .nm-reader .nm-note > section:not(#key):not(.nm-end) {
@@ -1062,3 +1070,14 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   --b-msk: #86d16b; --b-renal: #e8bd63; --b-neuro: #b494ff; --b-psych: #6fb0ff; --b-shr: #ff7d97; --b-cf: #ffa66b;
 } }
 .nm-block { display: flex; flex-direction: column; flex: 1; }
+
+/* Search on the dark band: a dark field with a hairline, not a white slab
+   (Rafil, 2026-12-16). */
+[data-theme="dark"] .nm-search { background: var(--c-surface2); box-shadow: inset 0 0 0 1px var(--c-border); }
+[data-theme="dark"] .nm-search:focus-within { box-shadow: inset 0 0 0 1px var(--c-accent-brd), 0 0 0 4px var(--c-accent-dim); }
+[data-theme="dark"] .nm-search input { color: var(--c-text); }
+[data-theme="dark"] .nm-search input::placeholder { color: var(--c-muted); }
+
+/* Phones and tablets: the menu button is fixed at the top left (44px at
+   left 12px), so the note's top bar starts after it instead of under it. */
+@media (max-width: 900px) { .nm-top { padding-left: 68px; } }
