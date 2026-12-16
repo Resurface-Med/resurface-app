@@ -1081,3 +1081,16 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* Phones and tablets: the menu button is fixed at the top left (44px at
    left 12px), so the note's top bar starts after it instead of under it. */
 @media (max-width: 900px) { .nm-top { padding-left: 68px; } }
+
+/* Key points alignment (2026-12-16): each dot sits on the middle of its
+   first line whatever the padding (0.85em = half of line-height 1.7), the
+   dots line up under the lightbulb and the text with "Key points". */
+.nm-reader .nm-note .nm-key h2 { padding: 16px 28px; }
+.nm-reader .nm-note .nm-key > ul { padding: 14px 0 20px; }
+.nm-reader .nm-key li { --kp: 14px; padding: var(--kp) 32px var(--kp) 54px; line-height: 1.7; }
+.nm-reader .nm-key li::before { left: 33px; top: calc(var(--kp) + 0.85em - 4px); }
+@media (max-width: 760px) {
+  .nm-reader .nm-note .nm-key h2 { padding: 14px 16px; }
+  .nm-reader .nm-key li { --kp: 10px; padding: var(--kp) 16px var(--kp) 42px; }
+  .nm-reader .nm-key li::before { left: 21px; }
+}
