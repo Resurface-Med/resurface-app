@@ -251,6 +251,11 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
    readable, so they use the reading width rather than the photo cap. */
 .nm-fig--diagram { max-width: min(740px, 100%); }
 .nm-fig--diagram .nm-fig__img img { width: 100%; max-height: none; }
+/* Tall diagrams must not tower over the text (Rafil, 2026-12-16): on
+   desktop every diagram is capped at the height a wide one takes. */
+@media (min-width: 601px) {
+  .nm-fig--diagram .nm-fig__img img { width: auto; max-width: 100%; max-height: 420px; margin: 0 auto; }
+}
 .nm-fig__expand {
   position: absolute;
   right: 10px;
