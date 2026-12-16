@@ -32,6 +32,7 @@ import { splitFor } from "../lib/peerSplit";
 const SPLIT_AHEAD = 10;
 import { isFeaturedAdmin, persistFor } from "../lib/adminFeatured";
 import SessionSummary from "../ui/SessionSummary";
+import GoArrow from "../ui/GoArrow";
 
 const resumeBtn = { ...fieldBtn, padding: "9px 18px", fontSize: 14 };
 const resumeGhostBtn = { ...fieldGhostBtn, padding: "9px 16px", fontSize: 14 };
@@ -1136,7 +1137,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
                 </div>
                 {onGenerateInto && (
                   <button type="button" className="feat-soon__go btn-press" onClick={() => onGenerateInto(null)}>
-                    Make my own questions <span aria-hidden="true">→</span>
+                    Make my own questions<GoArrow />
                   </button>
                 )}
               </section>
@@ -1275,7 +1276,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
           >
             {willAsk === 0
               ? "Nothing here — go back and pick another deck"
-              : `Start · ${willAsk} question${willAsk === 1 ? "" : "s"} →`}
+              : <>Start · {willAsk} question{willAsk === 1 ? "" : "s"}<GoArrow /></>}
           </button>
         </div>
     );
@@ -1478,7 +1479,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
                     >
                       {scoped === 0
                         ? nothingChosen ? "Choose what to revise" : "Nothing here — pick another deck"
-                        : `Next · ${scoped} question${scoped === 1 ? "" : "s"} →`}
+                        : <>Next · {scoped} question{scoped === 1 ? "" : "s"}<GoArrow /></>}
                     </button>
                   </div>
                 </>
@@ -1639,7 +1640,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
                 onClick={() => goNext()}
                 className="btn-press setup-next-btn"
               >
-                Next <span aria-hidden="true">→</span>
+                Next<GoArrow />
               </button>
               </div>
             </div>

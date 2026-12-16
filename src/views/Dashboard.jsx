@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import StreakFlame from "../ui/StreakFlame";
 import { C, V, h1, sectionH, eyebrowField, OF } from "../ui/theme";
 import Wave from "../ui/Wave";
+import GoArrow from "../ui/GoArrow";
 import ActivityHeatmap from "../ui/ActivityHeatmap";
 import YearStanding from "../ui/YearStanding";
 import { QUESTIONS } from "../data";
@@ -171,7 +172,7 @@ export default function Dashboard({ displayName = "",
                 fontFamily: "inherit", fontSize: 15, fontWeight: 500, cursor: "pointer",
               }) }}
             >
-              {a.label}{a.primary ? <span aria-hidden="true">→</span> : null}
+              {a.label}{a.primary ? <GoArrow /> : null}
             </button>
           ))}
         </div>
@@ -213,7 +214,7 @@ export default function Dashboard({ displayName = "",
                       </span>
                     );
                   })()}
-                  <span className="note-tile__cue">Read the note again →</span>
+                  <span className="note-tile__cue">Read the note again <GoArrow /></span>
                 </div>
               </section>
             ) : null

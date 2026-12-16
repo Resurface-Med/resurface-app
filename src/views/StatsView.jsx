@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { V, h1 } from "../ui/theme";
 import { QUESTIONS } from "../data";
 import Wave from "../ui/Wave";
+import GoArrow from "../ui/GoArrow";
 import { confirm } from "../ui/Confirm";
 import { seenCount, buildTree, leavesUnder, pctOf } from "../lib/progress";
 
@@ -133,7 +134,7 @@ function Node({ node, depth, open, onToggle, onPractice }) {
           <span className="prog-topic-line">
             <span className="prog-topic-name">{node.name}</span>
             <Figure node={node} depth={depth} />
-            <span className="prog-topic-go" aria-hidden="true">→</span>
+            <span className="prog-topic-go" aria-hidden="true"><GoArrow /></span>
           </span>
           <Bar node={node} depth={depth} />
         </button>
@@ -159,7 +160,7 @@ function Node({ node, depth, open, onToggle, onPractice }) {
             ))}
           </ul>
           <button type="button" className="prog-practice-all" onClick={() => onPractice(node)}>
-            Practice all of {node.name} <span aria-hidden="true">→</span>
+            Practice all of {node.name} <GoArrow />
           </button>
         </>
       )}

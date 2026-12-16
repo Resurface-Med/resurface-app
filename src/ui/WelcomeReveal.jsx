@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import GoArrow from "./GoArrow";
 
 /**
  * The welcome note, revealed (2026-10-20).
@@ -153,7 +154,7 @@ export default function WelcomeReveal({ welcome, actions = [], onAction, onClose
       <div className="wr__acts is-below" data-d={endAt} style={{ "--d": `${endAt}ms` }}>
         {actions.map((a, i) => i === 0 ? (
           <button key={i} type="button" className="wr__go btn-press" onClick={e => { e.stopPropagation(); leave(() => onAction(a)); }}>
-            {a.label} <span aria-hidden="true">→</span>
+            {a.label}<GoArrow />
           </button>
         ) : (
           <button key={i} type="button" className="wr__later" onClick={e => { e.stopPropagation(); leave(() => onAction(a)); }}>
