@@ -254,7 +254,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* Tall diagrams must not tower over the text (Rafil, 2026-12-16): on
    desktop every diagram is capped at the height a wide one takes. */
 @media (min-width: 601px) {
-  .nm-fig--diagram .nm-fig__img img { width: auto; max-width: 100%; max-height: 420px; margin: 0 auto; }
+  .nm-fig--diagram .nm-fig__img img { width: auto; max-width: 100%; max-height: min(340px, 38vh); margin: 0 auto; }
+  .nm-fig--diagram { width: fit-content; }
 }
 .nm-fig__expand {
   position: absolute;
