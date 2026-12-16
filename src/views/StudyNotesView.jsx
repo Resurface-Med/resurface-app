@@ -85,9 +85,12 @@ const BLOCK_COLOR = {
   Neurology: "neuro", Psychiatry: "psych", "Sexual Health & Reproduction": "shr", "Child & Family": "cf",
 };
 const bc = name => (BLOCK_COLOR[name] ? { "--bc": `var(--b-${BLOCK_COLOR[name]})` } : {});
-/* Year 1 follows the course, not the alphabet. Later years stay A–Z until
-   they have an order of their own. */
-const BLOCK_ORDER = ["Principles", "Respiratory", "Cardiology", "Gastrointestinal"];
+/* Blocks follow the course, not the alphabet. Year 3 stays A–Z until it
+   has an order of its own. */
+const BLOCK_ORDER = [
+  "Principles", "Respiratory", "Cardiology", "Gastrointestinal",
+  "Renal", "Endocrine", "MSK", "Haematology",
+];
 const blockRank = name => {
   const i = BLOCK_ORDER.indexOf(name);
   return i === -1 ? BLOCK_ORDER.length : i;
