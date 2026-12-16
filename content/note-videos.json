@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-16",
-  "rule": "One lecture per note, and only when the lecture title is that topic. Blank when the public video is a different condition or a bundle of several.",
+  "rule": "One lecture per note. Kept when the lecture teaches that topic, including a broader lecture that covers it. Left blank when the public video is a different condition, or only one side of the note.",
   "notes": [
     {
       "slug": "action-potentials-and-synapses",
@@ -156,7 +156,12 @@
       "title": "Innate immunity and complement",
       "year": 1,
       "block": "Principles",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Immunology | Immune System: Overview",
+        "url": "https://www.youtube.com/watch?v=qkIfYwnaYqc",
+        "minutes": 14
+      }
     },
     {
       "slug": "membranes-and-transport",
@@ -248,7 +253,12 @@
       "title": "Anaphylaxis and allergy",
       "year": 1,
       "block": "Respiratory",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Type I hypersensitivity (IgE-mediated hypersensitivity) - causes, symptoms, pathology",
+        "url": "https://www.youtube.com/watch?v=2tmw9x2Ot_Q",
+        "minutes": 9
+      }
     },
     {
       "slug": "asthma",
@@ -298,7 +308,12 @@
       "title": "Idiopathic pulmonary fibrosis and interstitial lung disease",
       "year": 1,
       "block": "Respiratory",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Restrictive Lung Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=lk79h6L_vUk",
+        "minutes": 30
+      }
     },
     {
       "slug": "lung-cancer",
@@ -401,7 +416,12 @@
       "title": "Abdominal aortic aneurysm",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Aneurysms - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=A5MEe0lb0YA",
+        "minutes": 11
+      }
     },
     {
       "slug": "acute-coronary-syndrome",
@@ -432,14 +452,24 @@
       "title": "Aortic regurgitation",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
     },
     {
       "slug": "aortic-stenosis",
       "title": "Aortic stenosis",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
     },
     {
       "slug": "atrial-fibrillation",
@@ -556,21 +586,36 @@
       "title": "Mitral regurgitation",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
     },
     {
       "slug": "mitral-stenosis",
       "title": "Mitral stenosis",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Valvular Heart Diseases | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KiI9WMXBV_o",
+        "minutes": 47
+      }
     },
     {
       "slug": "pericarditis-and-tamponade",
       "title": "Pericarditis and cardiac tamponade",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Cardiac tamponade - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=PMqeYZ4voks",
+        "minutes": 8
+      }
     },
     {
       "slug": "peripheral-arterial-disease",
@@ -608,7 +653,12 @@
       "title": "Stable angina",
       "year": 1,
       "block": "Cardiology",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Angina pectoris (stable, unstable, prinzmetal, vasospastic) - symptoms & pathology",
+        "url": "https://www.youtube.com/watch?v=zD9aXZY0pdY",
+        "minutes": 6
+      }
     },
     {
       "slug": "svt-and-wpw",
@@ -778,7 +828,12 @@
       "title": "Gastric cancer",
       "year": 1,
       "block": "Gastrointestinal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Esophageal and Gastric Cancer | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=ahvwhYMk3Ng",
+        "minutes": 74
+      }
     },
     {
       "slug": "gord-and-barretts",
@@ -811,7 +866,12 @@
       "title": "Hepatocellular carcinoma",
       "year": 1,
       "block": "Gastrointestinal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pancreatic and Hepatobiliary Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=WN7zSTkOWfg",
+        "minutes": 99
+      }
     },
     {
       "slug": "irritable-bowel-syndrome",
@@ -880,7 +940,12 @@
       "title": "Pancreatic cancer",
       "year": 1,
       "block": "Gastrointestinal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pancreatic and Hepatobiliary Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=WN7zSTkOWfg",
+        "minutes": 99
+      }
     },
     {
       "slug": "peptic-ulcer-disease",
@@ -947,14 +1012,24 @@
       "title": "Benign prostatic hyperplasia and urinary retention",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Prostate Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=8smY6v3y8oA",
+        "minutes": 35
+      }
     },
     {
       "slug": "bladder-cancer",
       "title": "Bladder cancer",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Urinary Tract Malignancies | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=9U2sD00Oc1w",
+        "minutes": 75
+      }
     },
     {
       "slug": "chronic-kidney-disease",
@@ -980,7 +1055,12 @@
       "title": "Epididymo-orchitis",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Testicular and Scrotal Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=b4hF9QyznF8",
+        "minutes": 15
+      }
     },
     {
       "slug": "glomerulonephritis",
@@ -1042,7 +1122,12 @@
       "title": "Obstructive uropathy and hydronephrosis",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Postrenal acute kidney injury (acute renal failure) - causes, symptoms, & pathology",
+        "url": "https://www.youtube.com/watch?v=vnTR_y3Sf-k",
+        "minutes": 7
+      }
     },
     {
       "slug": "polycystic-kidney-disease",
@@ -1073,7 +1158,12 @@
       "title": "Renal cell carcinoma",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Urinary Tract Malignancies | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=9U2sD00Oc1w",
+        "minutes": 75
+      }
     },
     {
       "slug": "rhabdomyolysis",
@@ -1099,7 +1189,12 @@
       "title": "Testicular torsion",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Testicular and Scrotal Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=b4hF9QyznF8",
+        "minutes": 15
+      }
     },
     {
       "slug": "urinary-incontinence",
@@ -1166,7 +1261,12 @@
       "title": "Diabetic emergencies",
       "year": 2,
       "block": "Endocrine",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes mellitus (type 1, type 2) & diabetic ketoacidosis (DKA)",
+        "url": "https://www.youtube.com/watch?v=-B-RVybvffU",
+        "minutes": 19
+      }
     },
     {
       "slug": "gestational-diabetes",
@@ -1192,7 +1292,12 @@
       "title": "Hyperprolactinaemia",
       "year": 2,
       "block": "Endocrine",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Prolactinoma - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=8gH3aYa4y7Q",
+        "minutes": 7
+      }
     },
     {
       "slug": "hyperthyroidism",
@@ -1230,7 +1335,12 @@
       "title": "Hyponatraemia and SIADH",
       "year": 2,
       "block": "Endocrine",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Syndrome of inappropriate antidiuretic hormone (SIADH)",
+        "url": "https://www.youtube.com/watch?v=0NHT8ERUBo0",
+        "minutes": 8
+      }
     },
     {
       "slug": "hypothyroidism",
@@ -1261,7 +1371,12 @@
       "title": "Pituitary tumours and acromegaly",
       "year": 2,
       "block": "Endocrine",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Pituitary Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=4PMdr1onCUY",
+        "minutes": 49
+      }
     },
     {
       "slug": "pcos",
@@ -1294,14 +1409,24 @@
       "title": "Type 1 diabetes",
       "year": 2,
       "block": "Endocrine",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes mellitus: Pathology review",
+        "url": "https://www.youtube.com/watch?v=hZet58qD4Io",
+        "minutes": 27
+      }
     },
     {
       "slug": "type-2-diabetes",
       "title": "Type 2 diabetes",
       "year": 2,
       "block": "Endocrine",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Diabetes mellitus: Pathology review",
+        "url": "https://www.youtube.com/watch?v=hZet58qD4Io",
+        "minutes": 27
+      }
     },
     {
       "slug": "ankylosing-spondylitis",
@@ -1353,7 +1478,12 @@
       "title": "Developmental dysplasia of the hip",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Pediatric musculoskeletal disorders: Pathology review",
+        "url": "https://www.youtube.com/watch?v=0Lf_NnYqTPM",
+        "minutes": 24
+      }
     },
     {
       "slug": "fibromyalgia",
@@ -1374,7 +1504,12 @@
       "title": "Giant cell arteritis",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
     },
     {
       "slug": "gout",
@@ -1400,7 +1535,12 @@
       "title": "Low back pain and sciatica",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Sciatica - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=NmOrxvk96-U",
+        "minutes": 9
+      }
     },
     {
       "slug": "myasthenia-gravis",
@@ -1459,7 +1599,12 @@
       "title": "Perthes disease",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Pediatric musculoskeletal disorders: Pathology review",
+        "url": "https://www.youtube.com/watch?v=0Lf_NnYqTPM",
+        "minutes": 24
+      }
     },
     {
       "slug": "polymyalgia-rheumatica",
@@ -1480,7 +1625,12 @@
       "title": "Reactive arthritis",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Reiter syndrome (Year of the Zebra)",
+        "url": "https://www.youtube.com/watch?v=tnojIbJ-onw",
+        "minutes": 5
+      }
     },
     {
       "slug": "rheumatoid-arthritis",
@@ -1518,7 +1668,12 @@
       "title": "Slipped upper femoral epiphysis",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Pediatric musculoskeletal disorders: Pathology review",
+        "url": "https://www.youtube.com/watch?v=0Lf_NnYqTPM",
+        "minutes": 24
+      }
     },
     {
       "slug": "spinal-stenosis",
@@ -1587,7 +1742,12 @@
       "title": "B12 and folate deficiency",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Macrocytic Anemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=nUKG5TV4NC4",
+        "minutes": 80
+      }
     },
     {
       "slug": "blood-transfusion",
@@ -1618,7 +1778,12 @@
       "title": "Disseminated intravascular coagulation",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Coagulopathy | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=QpuxIc25izM",
+        "minutes": 73
+      }
     },
     {
       "slug": "haemolytic-anaemia",
@@ -1644,21 +1809,36 @@
       "title": "Hodgkin lymphoma",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Lymphoma | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=ycoumecc4d4",
+        "minutes": 117
+      }
     },
     {
       "slug": "iron-deficiency-anaemia",
       "title": "Iron deficiency anaemia",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Microcytic Anemia | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=KelJAPQGlyg",
+        "minutes": 108
+      }
     },
     {
       "slug": "itp-ttp-hit",
       "title": "ITP, TTP and HIT",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Platelet Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=i_c8x7TiHN0",
+        "minutes": 132
+      }
     },
     {
       "slug": "malaria",
@@ -1672,7 +1852,12 @@
       "title": "Multiple myeloma",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Plasma Cell Disorders | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=u2ACTdg0HsM",
+        "minutes": 80
+      }
     },
     {
       "slug": "neutropenic-sepsis",
@@ -1710,7 +1895,12 @@
       "title": "Thalassaemia",
       "year": 2,
       "block": "Haematology",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Beta-thalassemia - causes, symptoms, diagnosis, treatment, pathology",
+        "url": "https://www.youtube.com/watch?v=6emOCXysZZc",
+        "minutes": 7
+      }
     },
     {
       "slug": "bells-palsy",
@@ -1741,7 +1931,12 @@
       "title": "Cluster headache",
       "year": 3,
       "block": "Neurology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Types of Headaches | Primary vs. Secondary | Migraine, Cluster, Tension Headaches",
+        "url": "https://www.youtube.com/watch?v=d2vW_CHWqo4",
+        "minutes": 82
+      }
     },
     {
       "slug": "cranial-nerve-palsies",
@@ -1769,7 +1964,12 @@
       "title": "Epilepsy and status epilepticus",
       "year": 3,
       "block": "Neurology",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Seizures: Pathology review",
+        "url": "https://www.youtube.com/watch?v=CEjxjysgONI",
+        "minutes": 14
+      }
     },
     {
       "slug": "guillain-barre-and-neuropathy",
@@ -1790,7 +1990,12 @@
       "title": "Headache: red flags and secondary causes",
       "year": 3,
       "block": "Neurology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Types of Headaches | Primary vs. Secondary | Migraine, Cluster, Tension Headaches",
+        "url": "https://www.youtube.com/watch?v=d2vW_CHWqo4",
+        "minutes": 82
+      }
     },
     {
       "slug": "meningitis",
@@ -1921,7 +2126,12 @@
       "title": "Alcohol misuse and withdrawal",
       "year": 3,
       "block": "Psychiatry",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Alcohol withdrawal: Clinical Sciences",
+        "url": "https://www.youtube.com/watch?v=OnhMqSywhAM",
+        "minutes": 10
+      }
     },
     {
       "slug": "autism",
@@ -2105,7 +2315,12 @@
       "title": "Cervical cancer and screening",
       "year": 3,
       "block": "Sexual Health & Reproduction",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Gynecological Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=Ks-nMVgjrhs",
+        "minutes": 138
+      }
     },
     {
       "slug": "chlamydia-and-gonorrhoea",
@@ -2133,7 +2348,12 @@
       "title": "Endometrial cancer",
       "year": 3,
       "block": "Sexual Health & Reproduction",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Gynecological Cancers | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=Ks-nMVgjrhs",
+        "minutes": 138
+      }
     },
     {
       "slug": "endometriosis",
@@ -2358,7 +2578,12 @@
       "title": "IgA vasculitis (Henoch-Schönlein purpura)",
       "year": 3,
       "block": "Child & Family",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
     },
     {
       "slug": "intussusception",
@@ -2372,7 +2597,12 @@
       "title": "Kawasaki disease",
       "year": 3,
       "block": "Child & Family",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
     },
     {
       "slug": "neonatal-jaundice",
