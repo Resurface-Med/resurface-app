@@ -214,10 +214,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (prefers-reduced-motion: reduce) { .nm-askmenu, .nm-ask, .nm-ask__scrim { animation: none; } }
 
 /* Diagrams (trial). */
-/* Sized so diagrams stay readable without eating the whole laptop —
-   full column width was too big; 400×260 was a touch small. */
+/* Sized so diagrams stay readable without eating the whole laptop.
+   Left with the prose — centred floated orphaned in the wide column. */
 .nm-fig {
-  margin: 28px auto 36px;
+  margin: 28px 0 36px;
   max-width: min(560px, 100%);
 }
 .nm-fig__img {
@@ -232,7 +232,6 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   max-width: 100%;
   max-height: min(380px, 42vh);
   height: auto;
-  margin: 0 auto;
   object-fit: contain;
 }
 .nm-fig figcaption { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--c-sub); }
