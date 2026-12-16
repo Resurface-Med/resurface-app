@@ -5566,20 +5566,26 @@ html.is-deck-dragging * {
     display: block;
   }
   .topic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
     grid-column: 2;
     grid-row: 2;
     justify-content: flex-start;
     align-items: center;
-    gap: 8px;
+    column-gap: 8px;
+    row-gap: 3px;
     padding-left: 0;
   }
   .topic-due,
   .topic-avail {
+    flex: 0 0 auto;
     flex-direction: row;
     align-items: baseline;
     gap: 3px;
     width: auto;
-    min-width: 0;
+    min-width: max-content;
     font-size: 12px;
     font-weight: 500;
     line-height: 1.2;

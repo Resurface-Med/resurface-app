@@ -418,8 +418,9 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-brow:last-child { border-bottom: 0; }
 @media (hover: hover) { .nm-brow:hover { background: var(--c-surface2); } }
 .nm-brow:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
-.nm-bicon { display: block; width: 34px; height: 34px; flex: none; background: var(--c-text); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
-.nm-bicon.is-none { background: none; }
+.nm-bicon { display: block; width: 34px; height: 34px; flex: none; color: var(--c-text); }
+.nm-bicon svg { display: block; width: 100%; height: 100%; }
+.nm-bicon.is-none { color: transparent; }
 .nm-brow__txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .nm-brow__name { font-size: 17.5px; font-weight: 600; letter-spacing: -.01em; }
 .nm-brow__n { font-size: 14px; color: var(--c-muted); }
@@ -436,7 +437,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-bandback:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .nm-bhead { display: flex; align-items: center; gap: 18px; }
 .nm-bhead__tile { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; flex: none; border-radius: 17px; background: rgba(255, 255, 255, .18); }
-.nm-bhead__tile .nm-bicon { width: 36px; height: 36px; background: #fff; }
+.nm-bhead__tile .nm-bicon { width: 36px; height: 36px; color: #fff; }
 .nm-bhead .nm-bandsub { margin-top: 6px; }
 @media (max-width: 600px) { .nm-bhead { gap: 14px; } .nm-bhead__tile { width: 48px; height: 48px; border-radius: 14px; } .nm-bhead__tile .nm-bicon { width: 30px; height: 30px; } }
 .nm-bandsub { margin: 10px 0 0; font-size: 15.5px; color: rgba(255,255,255,.8); }
@@ -1044,10 +1045,10 @@ html:has(.nm-page.is-focus) {
 /* One accent for every block (Rafil, 2026-12-15: per-block colours
    dropped). --bc is kept as the hook, set to the app's blue. */
 .nm-page, .nm-block { --bc: var(--c-accent); }
-.nm-brow .nm-bicon { background: var(--bc, var(--c-text)); }
+.nm-brow .nm-bicon { color: var(--bc, var(--c-text)); }
 .nm-brow .nm-brow__bar i { background: var(--bc, var(--c-success)); }
 .nm-block .nm-bhead__tile { background: #fff; box-shadow: 0 8px 20px rgba(10, 30, 100, .2); }
-.nm-block .nm-bhead__tile .nm-bicon { background: var(--bc); }
+.nm-block .nm-bhead__tile .nm-bicon { color: var(--bc); }
 .nm-block .page-band .nm-search { margin-top: 20px; }
 .nm-block-band {
   padding-left: clamp(28px, 5vw, 56px);
@@ -1060,7 +1061,7 @@ html:has(.nm-page.is-focus) {
     padding-right: clamp(56px, 8vw, 96px);
   }
 }
-.nm-page .nm-hero__tile .nm-bicon { background: var(--bc, var(--c-text)); }
+.nm-page .nm-hero__tile .nm-bicon { color: var(--bc, var(--c-text)); }
 .nm-page .nm-hero .nm-kicker { color: var(--c-muted); }
 .nm-page .nm-reader .nm-key li::before { background: var(--bc, var(--c-accent)); }
 .nm-page .nm-hero { background: linear-gradient(color-mix(in srgb, var(--bc, var(--c-accent)) 5%, var(--c-card-solid)), var(--c-card-solid)); }

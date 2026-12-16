@@ -8,6 +8,7 @@ import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
 import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, ChevronLeft } from "lucide-react";
 import lecturesFile from "../../content/note-videos.json";
+import { BlockIcon } from "../ui/blockIcons";
 import "./StudyNotes.css";
 
 /**
@@ -84,13 +85,7 @@ function Switcher({ tab, onTab }) {
 
 /* ── The library ─────────────────────────────────────────────────── */
 
-/* Each block's icon: Health Icons (healthicons.org, CC0), outline, drawn in
-   ink. Rafil's pick (H1, 2026-12-15) after generic icons were rejected. */
-const BLOCK_ICON = {
-  Cardiology: "heart-organ", Principles: "cell-nuclei", Respiratory: "lungs", Gastrointestinal: "stomach",
-  Endocrine: "thyroid", Haematology: "blood-cells", MSK: "joints", Renal: "kidneys",
-  "Child & Family": "child-care", Neurology: "neurology", Psychiatry: "mental-health", "Sexual Health & Reproduction": "female-reproductive_system",
-};
+/* Each block's icon lives in ui/blockIcons.jsx (Health Icons, CC0). */
 /* Each block's own colour on the topic screens: the block list and the
    block page (Rafil, 2026-12-15). The notes themselves stay in the app's
    blue. Colours live in StudyNotes.css, with lighter values for dark mode. */
@@ -120,9 +115,6 @@ function Sources({ text }) {
   });
 }
 
-const BlockIcon = ({ name }) => BLOCK_ICON[name]
-  ? <span className="nm-bicon" style={{ "--src": `url(/nicons/${BLOCK_ICON[name]}.svg)` }} aria-hidden="true" />
-  : <span className="nm-bicon is-none" aria-hidden="true" />;
 const ChevR = () => <svg className="nm-chevr" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>;
 const readOf = ns => ns.filter(n => n.done).length;
 
