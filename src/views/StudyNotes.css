@@ -102,8 +102,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-answer { margin: 0 0 22px; }
 .nm-answer p { margin: 0; max-width: 760px; font-size: 17px; line-height: 1.65; color: var(--c-text); }
 
-.nm-end { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 80px; padding-top: 44px; border-top: 1px solid var(--c-border); }
-.nm-end__lead { flex-basis: 100%; margin: 0 !important; font-size: 18px; font-weight: 500; }
+.nm-end { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 68px; padding-top: 36px; border-top: 1px solid var(--c-border); }
+.nm-end__lead { flex-basis: 100%; margin: 0 !important; font-size: 16.5px; font-weight: 500; }
 .nm-end__btn { padding: 13px 24px; border: 0; border-radius: 14px; background: var(--c-accent); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .16s ease, filter .16s ease; }
 @media (hover: hover) { .nm-end__btn:hover { filter: brightness(1.06); transform: translateY(-1px); } }
 .nm-end__btn:active { transform: scale(.98); }
@@ -217,8 +217,8 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* Sized so diagrams stay readable without eating the whole laptop.
    Left with the prose — centred floated orphaned in the wide column. */
 .nm-fig {
-  margin: 28px 0 36px;
-  max-width: min(560px, 100%);
+  margin: 24px 0 32px;
+  max-width: min(500px, 100%);
 }
 .nm-fig__img {
   position: relative;
@@ -243,13 +243,13 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: min(380px, 42vh);
+  max-height: min(340px, 38vh);
   height: auto;
   object-fit: contain;
 }
 /* Labelled diagrams (kind: "diagram", 2026-12-16): the labels must stay
    readable, so they use the reading width rather than the photo cap. */
-.nm-fig--diagram { max-width: min(820px, 100%); }
+.nm-fig--diagram { max-width: min(740px, 100%); }
 .nm-fig--diagram .nm-fig__img img { width: 100%; max-height: none; }
 .nm-fig__expand {
   position: absolute;
@@ -514,7 +514,7 @@ html:has(.nm-page.is-focus) {
 .nm-hero__in {
   max-width: min(84%, 1280px);
   margin: 0 auto;
-  padding: 28px 20px 32px;
+  padding: 24px 20px 28px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -526,7 +526,7 @@ html:has(.nm-page.is-focus) {
   font-weight: 500;
 }
 .nm-hero .nm-h1 {
-  font-size: clamp(28px, 3.6vw, 36px);
+  font-size: clamp(25px, 3.2vw, 32px);
   line-height: 1.22;
   max-width: none;
 }
@@ -555,28 +555,28 @@ html:has(.nm-page.is-focus) {
 .nm-page:has(.nm-hero) .nm-top { background: var(--c-surface2); }
 .nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: var(--c-card-solid); }
 
-.nm-reader { flex: 1; padding: 52px 20px 112px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
-.nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 18px; line-height: 1.9; }
+.nm-reader { flex: 1; padding: 44px 20px 96px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
+.nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 16.5px; line-height: 1.8; }
 @media (max-width: 1000px) { .nm-reader .nm-note { max-width: 100%; } }
 /* Chapter scale: title → opening → section mark → loud lede → quieter prose. */
 .nm-reader .nm-intro {
   margin: 0;
   max-width: 42em;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.55;
   color: var(--c-text);
 }
-.nm-reader .nm-note p { margin: 0 0 28px; }
+.nm-reader .nm-note p { margin: 0 0 24px; }
 .nm-reader .nm-note p.nm-intro { margin: 0 0 4px; }
-.nm-reader .nm-note section > ul { margin: 0 0 36px; }
-.nm-reader .nm-note section > ul > li { margin: 0 0 18px; }
+.nm-reader .nm-note section > ul { margin: 0 0 32px; }
+.nm-reader .nm-note section > ul > li { margin: 0 0 16px; }
 .nm-reader .nm-note h3 {
-  margin: 44px 0 16px;
-  font-size: 18px;
+  margin: 36px 0 14px;
+  font-size: 16.5px;
   color: color-mix(in srgb, var(--c-text) 92%, var(--c-muted));
 }
-.nm-reader .nm-note h2 + h3 { margin-top: 28px; }
+.nm-reader .nm-note h2 + h3 { margin-top: 24px; }
 .nm-page.is-asking .nm-reader { padding-right: 420px; }
 .nm-page.is-asking .nm-top { padding-right: 412px; }
 .nm-kicker { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 500; color: var(--c-accent); }
@@ -607,32 +607,32 @@ html:has(.nm-page.is-focus) {
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 26px; top: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
 /* Content sections only — not .nm-end (that was the stray grey dash by Test yourself). */
 .nm-reader .nm-note > section:not(#key):not(.nm-end) {
-  margin-top: 112px;
+  margin-top: 96px;
   padding-top: 0;
   border-top: 0;
 }
 .nm-reader .nm-note > section:not(#key):not(.nm-end)::before {
   content: "";
   display: block;
-  width: 48px;
+  width: 44px;
   height: 3px;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--c-text) 22%, transparent);
 }
 .nm-reader .nm-intro + section:not(.nm-end),
-.nm-reader .nm-key + section:not(.nm-end) { margin-top: 72px; }
+.nm-reader .nm-key + section:not(.nm-end) { margin-top: 64px; }
 .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 {
-  margin: 0 0 18px;
-  font-size: clamp(28px, 3vw, 34px);
+  margin: 0 0 16px;
+  font-size: clamp(25px, 2.7vw, 30px);
   font-weight: 600;
   letter-spacing: -.03em;
   line-height: 1.2;
 }
 .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 + p {
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   max-width: 42em;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.55;
   color: var(--c-text);
@@ -641,25 +641,25 @@ html:has(.nm-page.is-focus) {
   max-width: 40em;
   color: color-mix(in srgb, var(--c-text) 88%, var(--c-muted));
 }
-.nm-reader .nm-table { margin: 28px 0 24px; }
-.nm-reader .nm-table table { font-size: 16.5px; line-height: 1.65; }
+.nm-reader .nm-table { margin: 24px 0 20px; }
+.nm-reader .nm-table table { font-size: 15.5px; line-height: 1.6; }
 .nm-reader .nm-table th { padding: 0 22px 14px 0; }
-.nm-reader .nm-table td { padding: 20px 22px 20px 0; }
+.nm-reader .nm-table td { padding: 16px 20px 16px 0; }
 .nm-reader .nm-table td:first-child { width: auto; min-width: 120px; max-width: 220px; }
 @media (max-width: 600px) {
-  .nm-reader { padding: 36px 16px 96px; }
-  .nm-reader .nm-note { font-size: 17px; line-height: 1.85; }
-  .nm-h1 { font-size: 29px; }
+  .nm-reader { padding: 32px 16px 84px; }
+  .nm-reader .nm-note { font-size: 16px; line-height: 1.75; }
+  .nm-h1 { font-size: 26px; }
   .nm-reader .nm-key li { font-size: 16.5px; padding: 16px 16px 16px 40px; }
   .nm-reader .nm-key li::before { left: 18px; top: 24px; }
   .nm-reader .nm-note .nm-key h2 { padding: 14px 16px; }
   .nm-hero__in { padding: 22px 16px 28px; }
-  .nm-reader .nm-note > section:not(#key):not(.nm-end) { margin-top: 80px; }
-  .nm-reader .nm-intro { font-size: 18.5px; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) { margin-top: 72px; }
+  .nm-reader .nm-intro { font-size: 17px; }
   .nm-reader .nm-intro + section:not(.nm-end),
-  .nm-reader .nm-key + section:not(.nm-end) { margin-top: 56px; }
-  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 { font-size: 26px; }
-  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 + p { font-size: 18.5px; }
+  .nm-reader .nm-key + section:not(.nm-end) { margin-top: 48px; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 { font-size: 23px; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 + p { font-size: 17px; }
 }
 /* Sticky note chrome needs the document to scroll; only the live note —
    a leaving .nm-page during tab-swap must not flip overflow mid-animation. */
