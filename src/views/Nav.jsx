@@ -16,7 +16,7 @@ const ICONS = {
   [V.NOTES]: NotePencil,
 };
 
-export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon = false, email, displayName, avatar = null, onSignOut, isAdmin = false, unreadAnnouncements = 0, onOpenAnnouncements = null }) {
+export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon = false, notesNew = false, email, displayName, avatar = null, onSignOut, isAdmin = false, unreadAnnouncements = 0, onOpenAnnouncements = null }) {
   const activeProfile = view === V.PROFILE;
   const christmas = isChristmas();
   const [open, setOpen] = useState(false);
@@ -203,6 +203,7 @@ export function Sidebar({ view, setView, dueCount, showNotes = false, teaseSoon 
                           Coming soon
                         </span>
                       )}
+                      {item.k === V.NOTES && notesNew && !soon && <span className="app-nav__new">New</span>}
                       {fresh > 0 && <span className="app-nav__review app-nav__fresh" title={`${fresh} new`} aria-label={`${fresh} new`}>{fresh > 9 ? "9+" : fresh}</span>}
                       {review > 0 && <span className="app-nav__review" title={`${review} to review`} aria-label={`${review} to review`}>{review > 99 ? "99+" : review}</span>}
                     </button>

@@ -57,6 +57,7 @@ import MarketingPrompt from "./views/MarketingPrompt";
 import { Sidebar } from "./views/Nav";
 import NamePrompt from "./ui/NamePrompt";
 import NotesLaunch, { notesLaunchSeen, markNotesLaunchSeen } from "./ui/NotesLaunch";
+import { NOTES_NEW_UNTIL, markNotesOpened, notesNewOn } from "./ui/notesNew";
 import ReviewPicker from "./ui/ReviewPicker";
 import { reviewGroups } from "./lib/reviewGroups";
 import { YearPrompt } from "./ui/YearSelect";
@@ -444,6 +445,23 @@ export default function App() {
   const [resolvedReports, setResolvedReports] = useState(null);
   /* Notes launch: once per account on this device, after the app is up. */
   const [notesLaunchOn, setNotesLaunchOn] = useState(false);
+  /* "New" beside Notes: the launch week, and only until this person opens
+     Notes. Opening the tab is what clears it, including a visit that starts
+     there. */
+  const [notesNew, setNotesNew] = useState(false);
+  useEffect(() => {
+    if (!user?.id) { setNotesNew(false); return; }
+    if (view === V.NOTES) {
+      markNotesOpened(user.id);
+      setNotesNew(false);
+      return;
+    }
+    setNotesNew(notesNewOn(user.id));
+    const left = NOTES_NEW_UNTIL - Date.now();
+    if (left <= 0) return;
+    const t = setTimeout(() => setNotesNew(false), left);
+    return () => clearTimeout(t);
+  }, [user?.id, view]);
   const askedResolved = useRef(false);
   /* Set when the sign-in snapshot could not be fetched. Without this the
      effect had no catch at all, so a throw left the app on "Loading your
@@ -1580,6 +1598,7 @@ export default function App() {
        2026-10-30); still shown while you're on it, so deleting your last
        note doesn't pull the page out from under you. */
     showNotes: true,
+    notesNew,
     teaseSoon: TEASE_SOON,
     email: user?.email,
     displayName,

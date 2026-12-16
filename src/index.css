@@ -9037,6 +9037,55 @@ html.is-deck-dragging * {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
+/* "New" beside Notes for the launch week. The word itself, not a pill:
+   deeper than the accent so it stands off the white row, a light that
+   travels through the letters, and a small pulse. The band is one exact
+   repeat, so the last frame is the first and the loop does not jump. */
+.app-nav__new {
+  margin-left: auto;
+  display: inline-block;
+  transform-origin: center;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1;
+  background-image: linear-gradient(90deg,
+    #1a42d0 0,
+    #1a42d0 58px,
+    #6d97ff 74px,
+    #ffffff 84px,
+    #6d97ff 94px,
+    #1a42d0 110px,
+    #1a42d0 168px);
+  background-size: 168px 100%;
+  background-repeat: repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nav-new-pop 1.8s ease-in-out infinite, nav-new-shimmer 2.4s linear infinite;
+}
+[data-theme="dark"] .app-nav__new {
+  background-image: linear-gradient(90deg,
+    #7eb6ff 0,
+    #7eb6ff 58px,
+    #d6e6ff 74px,
+    #ffffff 84px,
+    #d6e6ff 94px,
+    #7eb6ff 110px,
+    #7eb6ff 168px);
+}
+@keyframes nav-new-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes nav-new-shimmer {
+  from { background-position: 0 0; }
+  to { background-position: 168px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-nav__new { animation: none; background: none; color: #1a42d0; }
+  [data-theme="dark"] .app-nav__new { color: #7eb6ff; }
+}
 .app-nav__foot {
   border-top: 1px solid var(--c-border);
   padding: 10px 12px 12px;
