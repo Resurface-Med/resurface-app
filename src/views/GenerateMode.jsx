@@ -5,7 +5,6 @@ import JSZip from "jszip";
 import { unreadableReason, extractDocx } from "../lib/fileRead";
 import { h1, primaryBtn } from "../ui/theme";
 import Wave from "../ui/Wave";
-import GoArrow from "../ui/GoArrow";
 import { deckPath, indexDecks, questionsInDeck } from "../lib/decks";
 import { chunk } from "../lib/chunk";
 import DeckPath from "../ui/DeckPath";
@@ -974,7 +973,7 @@ export default function GenerateMode({ savedGenerated = [], onGeneratedChange, d
                   }
                 }}
               >
-                {saving ? "Saving…" : <>Save {keptList.length} question{keptList.length === 1 ? "" : "s"}<GoArrow /></>}
+                {saving ? "Saving…" : <>Save {keptList.length} question{keptList.length === 1 ? "" : "s"} →</>}
               </button>
               <button
                 type="button"
@@ -1074,7 +1073,7 @@ export default function GenerateMode({ savedGenerated = [], onGeneratedChange, d
         <div className="gen-done-actions">
           {justSaved.length > 0 && onPractise ? (
             <button type="button" className="btn-press gen-done-main" style={primaryBtn} onClick={() => { onTargetDeckChange?.(null); onPractise(justSaved); }}>
-              Practise {justSaved.length === 1 ? "it" : `these ${justSaved.length}`} now<GoArrow />
+              Practise {justSaved.length === 1 ? "it" : `these ${justSaved.length}`} now <span aria-hidden="true">→</span>
             </button>
           ) : !onOpenDeck ? (
             <button type="button" className="btn-press gen-done-main" style={primaryBtn} onClick={() => window.location.reload()}>
@@ -1606,7 +1605,7 @@ export default function GenerateMode({ savedGenerated = [], onGeneratedChange, d
               style={primaryBtn}
               onClick={next}
             >
-              Continue<GoArrow />
+              Continue <span aria-hidden="true">→</span>
             </button>
           )}
           {step === last && mode === "ai" && (
@@ -1618,8 +1617,8 @@ export default function GenerateMode({ savedGenerated = [], onGeneratedChange, d
               onClick={batch ? generateBatch : generate}
             >
               {batch
-                ? <>Write {countNum} for each of {files.length} lectures<GoArrow /></>
-                : <>Write {countNum} question{countNum !== 1 ? "s" : ""}<GoArrow /></>}
+                ? <>Write {countNum} for each of {files.length} lectures <span aria-hidden="true">→</span></>
+                : <>Write {countNum} question{countNum !== 1 ? "s" : ""} <span aria-hidden="true">→</span></>}
             </button>
           )}
           {step === last && mode === "manual" && (
@@ -1630,7 +1629,7 @@ export default function GenerateMode({ savedGenerated = [], onGeneratedChange, d
               disabled={!written.length || !hasPlace}
               onClick={addWritten}
             >
-              Add {written.length} to bank<GoArrow />
+              Add {written.length} to bank <span aria-hidden="true">→</span>
             </button>
           )}
         </div>

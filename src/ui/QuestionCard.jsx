@@ -15,7 +15,6 @@ import QuestionImage from "./QuestionImage";
 import QuestionExhibit from "./QuestionExhibit";
 import EditorialNote, { readTime, NoteImage } from "./EditorialNote";
 import { BookOpen, Eye } from "lucide-react";
-import GoArrow from "./GoArrow";
 import { exhibitBeside, exhibitText } from "../lib/exhibits";
 import { focusNote, stripImages, IMAGE_LINE } from "../lib/formatExplain";
 
@@ -678,7 +677,7 @@ export default function QuestionCard({ q, sel, timedOut, onAnswer, onNext, onPre
                 style={{ ...primaryBtn, flex: 1 }}
                 onClick={onNext}
               >
-                {isLast ? "Finish" : nextLabel || <>Next<GoArrow /></>}
+                {isLast ? "Finish" : nextLabel || "Next →"}
               </button>
             </>
           ) : (
