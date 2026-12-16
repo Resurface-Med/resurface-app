@@ -803,7 +803,7 @@ function Rich({ text, bySlugTitle, onOpen }) {
   return parts;
 }
 
-const sectionText = s => (s.blocks || []).flatMap(b => b.p ? [b.p] : b.h3 ? [b.h3] : b.ul ? b.ul : b.table ? [b.table.head.join(" | "), ...b.table.rows.map(r => r.join(" | "))] : []).map(plain).join("\n");
+const sectionText = s => (s.blocks || []).flatMap(b => b.p ? [b.p] : b.h3 ? [b.h3] : b.ul ? b.ul : b.ol ? b.ol : b.table ? [b.table.head.join(" | "), ...b.table.rows.map(r => r.join(" | "))] : []).map(plain).join("\n");
 
 /* The reading column: most of the width (Rafil, 2026-12-15, "use the width
    of the screen more"), capped on very wide screens. Mirrors .nm-reader. */
@@ -1079,6 +1079,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
                   if (b.p) return <AiLine key={i} id={`${s.id}-p${i}`} ai={ai} section={s.id}>{rich(b.p)}</AiLine>;
                   if (b.h3) return <h3 key={i}>{b.h3}</h3>;
                   if (b.ul) return <ul key={i}>{b.ul.map((t, j) => <AiLine key={j} id={`${s.id}-l${i}-${j}`} tag="li" ai={ai} section={s.id}>{rich(t)}</AiLine>)}</ul>;
+                  if (b.ol) return <ol key={i} className="nm-steps">{b.ol.map((t, j) => <AiLine key={j} id={`${s.id}-o${i}-${j}`} tag="li" ai={ai} section={s.id}>{rich(t)}</AiLine>)}</ol>;
                   if (b.figure) return <NoteFigure key={i} f={b.figure} />;
                   if (b.flow) return <NoteFlow key={i} f={b.flow} rich={rich} />;
                   if (b.chain) return <NoteChain key={i} c={b.chain} rich={rich} />;

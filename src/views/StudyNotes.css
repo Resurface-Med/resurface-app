@@ -633,6 +633,12 @@ html:has(.nm-page.is-focus) {
 .nm-reader .nm-note p.nm-intro { margin: 0 0 4px; }
 .nm-reader .nm-note section > ul { margin: 0 0 32px; }
 .nm-reader .nm-note section > ul > li { margin: 0 0 16px; }
+/* Numbered steps for mechanisms (2026-12-16): tables are for comparisons only. */
+.nm-note ol.nm-steps { margin: 0 0 8px; padding-left: 24px; }
+.nm-note ol.nm-steps li { margin: 11px 0; padding-left: 4px; }
+.nm-note ol.nm-steps li::marker { color: var(--c-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.nm-reader .nm-note section > ol.nm-steps { margin: 0 0 32px; }
+.nm-reader .nm-note section > ol.nm-steps > li { margin: 0 0 16px; }
 .nm-reader .nm-note h3 {
   margin: 36px 0 14px;
   font-size: 16.5px;
