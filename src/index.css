@@ -1319,24 +1319,24 @@ body::after {
   padding: 0;
   border: none;
   background: none;
-  color: var(--c-accent);
+  color: var(--c-text);
   font-family: inherit;
-  font-size: 17.5px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.15s ease;
 }
 .q-review-ai:hover {
-  color: var(--c-accent-lt);
+  color: var(--c-accent);
 }
 .q-review-ai__mark {
   display: block;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
 .q-review-ai__arrow {
@@ -6616,11 +6616,11 @@ html.is-deck-dragging * {
    rather than sitting small against 17px prose. The icon and label overrides
    that used to live here went with the card version of this button. */
 .quiz-shell .q-card--focus .q-review-ai {
-  font-size: 19px;
+  font-size: 16px;
 }
 .quiz-shell .q-card--focus .q-review-ai__mark {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
 }
 .quiz-shell .q-card--focus .q-review-meta {
   margin-top: 14px;
@@ -10923,7 +10923,7 @@ button.dp3-row:hover { background: var(--c-card-solid); }
      middle and the glow hangs underneath. The height steps with the
      streak and stops at the greeting. */
   .streak--home { gap: 6px; align-items: flex-end; }
-  .streak--home .streak__n { font-size: 52px; letter-spacing: -1.8px; transform: translateY(-4px); }
+  .streak--home .streak__n { font-size: 52px; font-weight: 600; letter-spacing: -1.8px; transform: translateY(-4px); }
   .streak--home .streak__flame { width: calc(var(--fh, 52px) * 0.82); height: var(--fh, 52px); }
 }
 .streak__flame { overflow: visible; }
@@ -12462,7 +12462,7 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 /* The newest post as the lead story (2026-11-02, on dev for Rafil to try):
    no card, no tint, no underline — bigger type and a solid blue "Latest"
    label above its title, as news pages mark the top story. */
-.ann-feed > .ann-post.is-lead .ann-post__title { font-size: clamp(30px, 3.2vw, 40px); letter-spacing: -1px; line-height: 1.12; }
+.ann-feed > .ann-post.is-lead .ann-post__title { font-size: clamp(28px, 2.6vw, 32px); letter-spacing: -0.5px; line-height: 1.16; }
 .ann-feed > .ann-post.is-lead .ann-post__title::before {
   content: "Latest"; display: table; margin-bottom: 14px; padding: 5px 11px; border-radius: 999px;
   background: var(--c-accent); color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: 0.3px; line-height: 1.2;
@@ -12474,9 +12474,9 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
    accent (dev, 2026-11-02; replaced the gradient frame). */
 .ann-feed > .ann-post.is-lead .ann-post__main {
   padding: 30px 36px 34px; margin: -30px 0 -10px -36px; border-radius: 26px;
-  border: 2px solid var(--c-accent);
-  background: var(--c-card-solid);
-  box-shadow: 0 20px 50px -26px rgba(15, 27, 61, 0.35);
+  border: 2px solid transparent;
+  background: none;
+  box-shadow: none;
 }
 @media (max-width: 760px) {
   .ann-feed > .ann-post.is-lead .ann-post__main { padding: 20px 18px 22px; margin: 0 -6px; border-radius: 22px; }
@@ -13020,3 +13020,6 @@ ol.ed__list li::before { content: counter(ed) "."; position: absolute; left: -22
 .xmas-lights.is-contained { top: env(safe-area-inset-top, 0px); }
 .quiz-shell__header.is-xmas { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + 50px); }
 .quiz-shell__header.is-xmas > :not(.xmas-snow):not(.xmas-lights) { position: relative; z-index: 1; }
+
+/* Home's flame stays still (Rafil, 2026-12-16): only something live loops. */
+.streak--home .streak__outer, .streak--home .streak__inner { animation: none; }

@@ -134,7 +134,7 @@ export default function Dashboard({ displayName = "",
           gap: 20, flexWrap: "wrap",
         }}>
           <div data-in="left" style={{ "--i": 0 }}>
-            <span style={eyebrowField}>{todayLabel}</span>
+            <span style={{ ...eyebrowField, background: "none", padding: 0, borderRadius: 0, fontSize: 15, fontWeight: 500, color: OF.soft }}>{todayLabel}</span>
             {/* By name (Rafil, 2026-11-02): the first word of their display
                 name, so "Zain Arghandawi" is greeted as Zain. */}
             <h1 style={{ ...h1, marginTop: 10 }}>{greeting}{firstName ? `, ${firstName}` : ""}.</h1>
@@ -162,7 +162,7 @@ export default function Dashboard({ displayName = "",
                 background: "var(--c-field-object)", color: "var(--c-field-object-ink)", border: "none",
                 borderRadius: "var(--r-pill)", padding: "11px 22px",
                 fontFamily: "inherit", fontSize: 15, fontWeight: 600, cursor: "pointer",
-                boxShadow: "0 4px 14px rgba(15,27,61,0.1)",
+                boxShadow: "none",
                 display: "flex", alignItems: "center", gap: 7,
               } : {
                 background: "var(--c-field-ghost)", color: OF.text,
