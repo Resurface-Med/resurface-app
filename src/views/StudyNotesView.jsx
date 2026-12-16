@@ -629,7 +629,7 @@ function NoteFigure({ f }) {
   );
   return (
     <>
-      <figure className="nm-fig">
+      <figure className={`nm-fig${f.kind === "diagram" ? " nm-fig--diagram" : ""}`}>
         <div className={`nm-fig__img${f.dark === false ? " is-light" : ""}`}>
           <button type="button" className="nm-fig__open" onClick={() => setOpen(true)} aria-label="Expand image">
             <img src={f.src} alt={f.alt || ""} loading="lazy" />

@@ -247,6 +247,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   height: auto;
   object-fit: contain;
 }
+/* Labelled diagrams (kind: "diagram", 2026-12-16): the labels must stay
+   readable, so they use the reading width rather than the photo cap. */
+.nm-fig--diagram { max-width: min(820px, 100%); }
+.nm-fig--diagram .nm-fig__img img { width: 100%; max-height: none; }
 .nm-fig__expand {
   position: absolute;
   right: 10px;
