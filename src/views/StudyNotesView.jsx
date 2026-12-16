@@ -806,10 +806,6 @@ function Rich({ text, bySlugTitle, onOpen }) {
 
 const sectionText = s => (s.blocks || []).flatMap(b => b.p ? [b.p] : b.h3 ? [b.h3] : b.ul ? b.ul : b.ol ? b.ol : b.table ? [b.table.head.join(" | "), ...b.table.rows.map(r => r.join(" | "))] : []).map(plain).join("\n");
 
-/* The reading column: most of the width (Rafil, 2026-12-15, "use the width
-   of the screen more"), capped on very wide screens. Mirrors .nm-reader. */
-const readerWidth = w => Math.min(w * 0.84, 1280);
-
 function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTest }) {
   const [note, setNote] = useState(null);
   const [error, setError] = useState("");
@@ -973,21 +969,30 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   });
   useEffect(() => { document.querySelector(".nm-cmd .is-hi")?.scrollIntoView({ block: "nearest" }); }, [hi]);
   /* Outline in the margin (F4, 2026-12-15): a short line per section, the
-     one being read longer and named. Only where the margin has room; it
-     sits just inside the content area so it clears the sidebar. */
-  const [rail, setRail] = useState(null);   // left offset, or null when there isn't room
+     one being read longer and named. The marks sit just left of the column.
+     Names use whatever margin is left, so a wide column does not hide them. */
+  const [rail, setRail] = useState(null);   // { left, room } or null when the margin can't hold the marks
   useEffect(() => {
     if (!body) return;
     const place = () => {
-      const content = document.querySelector(".app-content")?.getBoundingClientRect();
-      if (!content) return setRail(null);
-      setRail((content.width - readerWidth(content.width)) / 2 >= 170 ? Math.round(content.left + 20) : null);
+      const content = document.querySelector(".app-content");
+      const note = document.querySelector(".nm-reader .nm-note");
+      if (!content || !note) return setRail(null);
+      const gap = note.getBoundingClientRect().left - content.getBoundingClientRect().left;
+      /* The marks sit just left of the column. Names use whatever margin is left. */
+      if (gap < 44) return setRail(null);
+      const edge = note.getBoundingClientRect().left;
+      const room = Math.min(220, Math.round(gap - 20));
+      /* A chopped section name looks broken. Marks still track the scroll. */
+      setRail({ left: Math.round(edge - 12), room, tight: room < 168 });
     };
     place();
     /* Follows the content area frame by frame while the sidebar slides. */
     const ro = new ResizeObserver(place);
     const content = document.querySelector(".app-content");
+    const note = document.querySelector(".nm-reader .nm-note");
     if (content) ro.observe(content);
+    if (note) ro.observe(note);
     addEventListener("resize", place);
     return () => { ro.disconnect(); removeEventListener("resize", place); };
   }, [body]);
@@ -1037,7 +1042,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         </div>
       </>, document.body)}
       {body && rail !== null && !docked && createPortal(
-        <nav className="nm-rail" style={{ left: rail }} aria-label="Outline">
+        <nav className={`nm-rail${rail.tight ? " is-tight" : ""}`} style={{ left: rail.left, maxWidth: rail.room, transform: "translate(-100%, -50%)" }} aria-label="Outline">
           {sections.map(([k, l], i) => (
             <a key={k} href={`#${k}`} onClick={railGo(k)} style={{ "--i": i }} className={i === curAt ? "is-on" : i < curAt ? "is-past" : ""}><i aria-hidden="true" /><span>{l}</span></a>
           ))}
