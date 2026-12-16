@@ -6,6 +6,7 @@ import { readBundle, saveBundle, readShard, saveShard, pruneShards, readSnapshot
 import { composeParts, partsKey, validParts } from "./featuredParts";
 import { mark } from "./loadTiming";
 import { batchable, addToBatch, batchBody, allLazy } from "./writeBatch";
+import { todayKey } from "./storage";
 
 // Server-first data access.
 //
@@ -250,6 +251,8 @@ function apply(op) {
       return supabase.rpc("set_study_seconds", { secs: op.seconds });
     case "note-time":
       return supabase.rpc("set_note_seconds", { secs: op.seconds });
+    case "study-day":
+      return supabase.rpc("set_study_day_seconds", { secs: op.seconds, on_day: op.day });
     case "profile":
       return supabase.from("profiles").update({
         ...(op.displayName !== undefined ? { display_name: op.displayName } : {}),
@@ -1455,6 +1458,7 @@ export const remote = {
     : send({ kind: "note-remove", userId, questionId })),
   activity: (userId, day, count)  => send({ kind: "activity", userId, day, count }),
   studyTime: (userId, seconds) => send({ kind: "study-time", userId, seconds }),
+  studyDay: (userId, seconds) => send({ kind: "study-day", userId, seconds, day: todayKey() }),
   noteTime: (userId, seconds) => send({ kind: "note-time", userId, seconds }),
   streak:   (userId, s)           => send({ kind: "streak", userId, current: s.streak, longest: s.longest, lastDate: s.lastDate }),
   goal:     (userId, goal)        => send({ kind: "goal", userId, goal }),

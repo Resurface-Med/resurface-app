@@ -1,7 +1,7 @@
 -- Resurface — database snapshot, read out of the live project on 2026-10-05.
 --
 -- This is not the current schema. migrations/ is the history, from
--- 0001_init.sql through 0140_note_use.sql, and that is what to apply
+-- 0001_init.sql through 0141_study_day.sql, and that is what to apply
 -- to rebuild the database. This file is the project as it stood on the date
 -- below. Study notes, and everything applied after that day, are absent.
 --

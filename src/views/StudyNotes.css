@@ -466,6 +466,16 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav__scrim { display: none !important; }
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-content { width: 100%; }
+/* The same hold while a focused note is leaving into a question. Dropping
+   it at the start of the swap brought the sidebar back, the column moved,
+   and the outline lines travelled with it. */
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) {
+  gap: 0;
+  background: var(--c-card-solid);
+}
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-nav,
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-nav__scrim { display: none !important; }
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-content { width: 100%; }
 /* The document scrollbar’s track is transparent, so it was showing the blue
    page behind a white note. Match the note, and give the thumb something to sit on. */
 html:has(.nm-page.is-focus) {
@@ -524,6 +534,8 @@ html:has(.nm-page.is-focus) {
 .nm-rail.is-tight span { display: none; }
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
+/* A leaving note must not slide these. The question rises over them. */
+body:has(.view-swap.is-leaving .nm-page) .nm-rail { transition: none; }
 
 /* Quiet left masthead: same column as the reader, muted path, one meta row.
    Air after the title rule before the opening — reading notes needs room. */

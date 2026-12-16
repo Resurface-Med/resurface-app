@@ -390,9 +390,9 @@ function Limits() {
    Who studied, signed up, generated or opened Notes on a day: a month at
    a time, Monday first, back through six months, with the day's people
    beside it. The day is the student's own local day. Search narrows that
-   list by name or email, for whichever category is selected. Notes shows
-   how many they opened and, from the day it started being recorded, how
-   long the tab was on screen. A day before that has the count only. */
+   list by name or email, for whichever category is selected. Questions
+   and Notes show the count and, from the day it started being recorded,
+   how long that screen was open. A day before that has the count only. */
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const parseDay = key => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
 function monthCells(year, month) {
@@ -438,7 +438,15 @@ function Activity() {
     }
     return all;
   };
-  const studiedBy = useMemo(() => index(daily.rows), [daily.rows]);
+  const studiedBy = useMemo(() => {
+    const all = new Map();
+    for (const r of daily.rows ?? []) {
+      const key = String(r.day).slice(0, 10);
+      if (!all.has(key)) all.set(key, new Map());
+      all.get(key).set(r.user_id, { n: Number(r.answers) || 0, seconds: Number(r.seconds) || 0 });
+    }
+    return all;
+  }, [daily.rows]);
   const generatedBy = useMemo(() => index(generated.rows), [generated.rows]);
   const notesBy = useMemo(() => {
     const all = new Map();
@@ -462,17 +470,18 @@ function Activity() {
   const countOn = key => source.get(key)?.size ?? 0;
 
   const byId = useMemo(() => new Map((rows ?? []).map(p => [p.user_id, p])), [rows]);
+  const timed = mode === "notes" || mode === "studied";
   const list = [...(source.get(day) ?? new Map())]
     .map(([id, val]) => ({
       p: byId.get(id),
-      n: mode === "notes" ? val.notes : val,
-      seconds: mode === "notes" ? val.seconds : 0,
+      n: mode === "notes" ? val.notes : mode === "studied" ? val.n : val,
+      seconds: timed ? val.seconds || 0 : 0,
     })).filter(x => x.p)
     /* Sign-ups newest first, by when they joined (Rafil, 2026-11-10).
-       Notes by time on screen, then by how many they opened. The rest by
-       how much they did. */
+       Questions and Notes by time on screen, then by how much they did.
+       The rest by how much they did. */
     .sort((a, b) => (mode === "signed" ? new Date(b.p.joined) - new Date(a.p.joined) : 0)
-      || (mode === "notes" ? (b.seconds - a.seconds) || (b.n - a.n) : (b.n - a.n))
+      || (timed ? (b.seconds - a.seconds) || (b.n - a.n) : (b.n - a.n))
       || nameOf(a.p).localeCompare(nameOf(b.p)));
   const total = list.reduce((a, x) => a + x.n, 0);
   const timeTotal = list.reduce((a, x) => a + x.seconds, 0);
@@ -528,7 +537,7 @@ function Activity() {
           <div className="ax-act__stats">
             <span><strong>{list.length}</strong> {mode === "signed" ? (list.length === 1 ? "sign-up" : "sign-ups") : list.length === 1 ? "person" : "people"}</span>
             {mode !== "signed" && <span><strong>{nf(total)}</strong> {mode === "generated" ? "generated" : mode === "notes" ? "opened" : "answered"}</span>}
-            {mode === "notes" && timeTotal > 0 && <span><strong>{formatNoteTime(timeTotal)}</strong> in notes</span>}
+            {timed && timeTotal > 0 && <span><strong>{formatNoteTime(timeTotal)}</strong> {mode === "notes" ? "in notes" : "on questions"}</span>}
           </div>
           <input className="ax-search ax-act__search" type="search" value={find} onChange={e => setFind(e.target.value)}
             placeholder="Search names and emails" aria-label="Search names and emails" />
@@ -538,10 +547,10 @@ function Activity() {
                 <li key={p.user_id}>
                   <span className="ax-who">{nameOf(p)}{p.study_year ? <span className="ax-year">Y{p.study_year}</span> : null}</span>
                   {mode === "signed" && <span className="ax-when" title={new Date(p.joined).toLocaleString("en-GB")}>{joinedAgo(p.joined)}</span>}
-                  {mode === "notes" ? (
+                  {mode === "notes" || (mode === "studied" && seconds > 0) ? (
                     <span className="ax-figs">
                       {seconds > 0 && <span className="ax-num">{formatNoteTime(seconds)}</span>}
-                      <span className={n ? "ax-num" : "ax-meta"}>{n ? nf(n) : "Library"}</span>
+                      <span className={mode === "notes" && !n ? "ax-meta" : "ax-num"}>{mode === "notes" && !n ? "Library" : nf(n)}</span>
                     </span>
                   ) : (
                     <span className={mode === "signed" && !n ? "ax-meta" : "ax-num"}>{mode === "signed" && !n ? "Not started" : nf(n)}</span>

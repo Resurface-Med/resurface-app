@@ -82,6 +82,8 @@ import { isChristmas, Snow, FairyLights } from "./ui/Christmas";
 /* How long the outgoing view is held behind the arriving one. Must outlast
    `view-enter` in index.css — drop it early and the hole comes back. */
 const VIEW_SWAP_MS = 560;
+/* Long enough for the question to finish rising over a note. */
+const SESSION_ARRIVE_MS = 760;
 const RESUME_VIEW = "pq_resume_view";
 const EMPTY_NOTES = {};
 
@@ -552,7 +554,10 @@ export default function App() {
       studyTotal.current = d.studySeconds + extra;
       setStudySeconds(studyTotal.current);
       setStudyReady(true);
-      if (extra > 0 && user?.id) remote.studyTime(user.id, studyTotal.current);
+      if (extra > 0 && user?.id) {
+        remote.studyTime(user.id, studyTotal.current);
+        remote.studyDay(user.id, extra);
+      }
       return;
     }
     if (has && d.studySeconds > studyTotal.current) {
@@ -572,7 +577,10 @@ export default function App() {
     }
     studyTotal.current += add;
     setStudySeconds(studyTotal.current);
-    if (user?.id) remote.studyTime(user.id, studyTotal.current);
+    if (user?.id) {
+      remote.studyTime(user.id, studyTotal.current);
+      remote.studyDay(user.id, add);
+    }
   }
 
   /* Pull-to-refresh on a phone: the same fetch, without the loading screen.
@@ -1282,9 +1290,9 @@ export default function App() {
         el.style.animation = "none";
       });
       setLeaving(null);
-    }, VIEW_SWAP_MS);
+    }, document.querySelector(".view-swap.is-entering .quiz-shell") ? SESSION_ARRIVE_MS : VIEW_SWAP_MS);
     return () => clearTimeout(t);
-  }, [leaving, view]);
+  }, [leaving, view, swapMeasured]);
 
   const switching = leaving !== null && leaving !== view;
   /*

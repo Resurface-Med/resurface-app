@@ -7181,6 +7181,25 @@ html.is-deck-dragging * {
 }
 @keyframes session-dismiss { to { transform: translate3d(0, 100%, 0); } }
 
+/* Test yourself, and any arrival that opens straight into a question.
+   The shell owns the screen, so the page roll has nothing to travel.
+   It rises over the note instead of cutting in. The card's own pop
+   stays off for that rise, or the question moves twice. */
+@media (prefers-reduced-motion: no-preference) {
+  .view-swap.is-entering .quiz-shell {
+    animation: session-arrive 0.68s cubic-bezier(0.22, 1, 0.3, 1) both;
+  }
+  .view-swap.is-entering .quiz-shell .anim-scale-in { animation: none; }
+}
+@keyframes session-arrive { from { transform: translate3d(0, 100%, 0); } }
+
+/* Above the note's outline, which is fixed to the window and would
+   otherwise paint over the question while it rises. */
+.view-swap.is-entering:has(.quiz-shell) {
+  position: relative;
+  z-index: 6;
+}
+
 /* One still window, one moving band. The clip is overflow, not an animated
    clip-path: a clip-path and a transform on the same element run on
    different clocks, and the edge jitters. 100% is the band's own height,
@@ -7269,6 +7288,7 @@ html.is-deck-dragging * {
   /* With the motion gone there is nothing to hold the old page behind for,
      and leaving it there would show two headings at once. */
   .view-swap.is-leaving { display: none; }
+  .view-swap.is-entering .quiz-shell { animation: none; }
   .quiz-shell__stage { transition: none; }
   .quiz-rail,
   .quiz-rail__scrim,

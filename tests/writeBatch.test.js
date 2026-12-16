@@ -47,6 +47,16 @@ describe("addToBatch", () => {
     expect(batchBody(held)).toEqual([{ k: "note-time", r: { secs: 15 } }, { k: "note-time", r: { secs: 15 } }]);
     expect(allLazy(held)).toBe(true);
   });
+  it("keeps every slice of question time for the day", () => {
+    let held = addToBatch([], { kind: "study-day", userId: me, seconds: 15, day: "2026-12-16" });
+    held = addToBatch(held, { kind: "study-day", userId: me, seconds: 15, day: "2026-12-16" });
+    expect(held).toHaveLength(2);
+    expect(batchBody(held)).toEqual([
+      { k: "study-day", r: { secs: 15, day: "2026-12-16" } },
+      { k: "study-day", r: { secs: 15, day: "2026-12-16" } },
+    ]);
+    expect(allLazy(held)).toBe(true);
+  });
 });
 
 describe("batchBody", () => {

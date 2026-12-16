@@ -1,7 +1,7 @@
 # Database
 
 `migrations/` is the history. The files run from `0001_init.sql` through
-`0140_note_use.sql`, and that order is how the database was built.
+`0141_study_day.sql`, and that order is how the database was built.
 Apply those to rebuild it. Do not reconstruct the schema by editing
 `schema.sql`.
 

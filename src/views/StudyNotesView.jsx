@@ -1000,6 +1000,9 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   useEffect(() => {
     if (!body) return;
     const place = () => {
+      /* Leaving for a question: keep the marks where they are. Moving them
+         with the reflow is what sent the lines across the screen. */
+      if (document.querySelector(".nm-page")?.closest(".is-leaving")) return;
       const content = document.querySelector(".app-content");
       const note = document.querySelector(".nm-reader .nm-note");
       if (!content || !note) return setRail(null);
