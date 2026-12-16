@@ -402,9 +402,9 @@ function monthCells(year, month) {
 const dayTitle = key => parseDay(key).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const MODES = [
   { k: "studied", label: "Questions", none: "Nobody answered a question.", col: "Answered" },
+  { k: "notes", label: "Notes", none: "Nobody opened Notes.", col: "Opened" },
   { k: "signed", label: "Signed up", none: "Nobody signed up.", col: "Answered since" },
   { k: "generated", label: "Generated", none: "Nobody generated a question.", col: "Generated" },
-  { k: "notes", label: "Notes", none: "Nobody opened Notes.", col: "Opened" },
 ];
 
 function Activity() {
