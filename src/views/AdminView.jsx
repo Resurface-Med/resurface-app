@@ -391,8 +391,8 @@ function Limits() {
    a time, Monday first, back through six months, with the day's people
    beside it. The day is the student's own local day. Search narrows that
    list by name or email, for whichever category is selected. Notes shows
-   how long the tab was on screen, from the day that started being
-   recorded. A day before that only knows that they opened it. */
+   how many they opened and, from the day it started being recorded, how
+   long the tab was on screen. A day before that has the count only. */
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const parseDay = key => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
 function monthCells(year, month) {
@@ -538,10 +538,14 @@ function Activity() {
                 <li key={p.user_id}>
                   <span className="ax-who">{nameOf(p)}{p.study_year ? <span className="ax-year">Y{p.study_year}</span> : null}</span>
                   {mode === "signed" && <span className="ax-when" title={new Date(p.joined).toLocaleString("en-GB")}>{joinedAgo(p.joined)}</span>}
-                  <span className={(mode === "signed" && !n) || (mode === "notes" && !n && !seconds) ? "ax-meta" : "ax-num"}
-                    title={mode === "notes" && seconds && n ? `${nf(n)} opened` : undefined}>
-                    {mode === "signed" && !n ? "Not started" : mode === "notes" && seconds ? formatNoteTime(seconds) : mode === "notes" && !n ? "Library" : nf(n)}
-                  </span>
+                  {mode === "notes" ? (
+                    <span className="ax-figs">
+                      {seconds > 0 && <span className="ax-num">{formatNoteTime(seconds)}</span>}
+                      <span className={n ? "ax-num" : "ax-meta"}>{n ? nf(n) : "Library"}</span>
+                    </span>
+                  ) : (
+                    <span className={mode === "signed" && !n ? "ax-meta" : "ax-num"}>{mode === "signed" && !n ? "Not started" : nf(n)}</span>
+                  )}
                 </li>
               ))}
             </ul>
