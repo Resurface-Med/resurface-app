@@ -18,7 +18,8 @@ import "./StudyNotes.css";
  * and Test yourself practises that deck's questions. My notes, the private
  * per-question notes, sits beside it behind a switch.
  *
- * A note's body: { key: [lines], sections: [{ id, title, blocks }], sources }.
+ * A note's body: { intro, sections: [{ id, title, blocks }], sources }.
+ * intro is the opening under the title. key was the old summary box.
  * A block is { p }, { h3 }, { ul: [lines] } or { table: { head, rows } }.
  * Lines take **bold** and [[Another note's title]] links.
  */
@@ -588,13 +589,13 @@ function AskPanel({ passage, topic, context, first, phone, onClose, onShow }) {
 
 /* A line you can ask about. Tapping it with nothing selected opens the menu
    for the whole line; selecting words in it is handled by the note. */
-function AiLine({ id, tag: Tag = "p", ai, section, children }) {
+function AiLine({ id, tag: Tag = "p", ai, section, className, children }) {
   const on = ai.active === id || ai.landId === id;
   return (
     <Tag
       data-ai={id}
       data-sec={section}
-      className={`${on ? "is-ai" : ""}${ai.look && ai.active === id ? " is-look" : ""}`.trim() || undefined}
+      className={`${className || ""} ${on ? "is-ai" : ""}${ai.look && ai.active === id ? " is-look" : ""}`.trim() || undefined}
       onClick={e => {
         if (e.target.closest("button, a")) return;
         const sel = window.getSelection();
@@ -774,7 +775,8 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const meta = index?.find(n => n.slug === slug);
   const done = meta?.done ?? note?.done ?? false;
   const body = note?.body;
-  const sections = body ? [["key", "Key points"], ...(body.sections || []).map(s => [s.id, s.title])] : [["key", "Key points"]];
+  const sections = (body?.sections || []).map(s => [s.id, s.title]);
+  const intro = body?.intro || (body?.key || [])[0] || "";
   const [cur, pick] = useCurrent(sections.map(s => s[0]));
   const titleRef = useRef(null);
   const [bar, setBar] = useState(false);
@@ -815,7 +817,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const pickAction = k => {
     if (!menu) return;
     if (k === "report") {
-      const sec = menu.section === "key" ? "Key points" : (body?.sections || []).find(s => s.id === menu.section)?.title;
+      const sec = menu.section === "intro" ? "Introduction" : (body?.sections || []).find(s => s.id === menu.section)?.title;
       setReport({ passage: plain(menu.passage), section: sec || null });
       setMenu(null);
       window.getSelection()?.removeAllRanges();
@@ -876,7 +878,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
     return () => clearTimeout(t);
   }, [land, note]);
 
-  const context = spot ? (spot.section === "key" ? (body?.key || []).map(plain).join("\n") : sectionText((body?.sections || []).find(s => s.id === spot.section) || {})) : "";
+  const context = spot ? (spot.section === "intro" ? plain(intro) : sectionText((body?.sections || []).find(s => s.id === spot.section) || {})) : "";
   const rich = t => <Rich text={t} bySlugTitle={bySlugTitle} onOpen={s => onOpen(s)} />;
   const testBtn = (cls, tabIndex) => meta?.deck_id
     ? <button type="button" className={`${cls} btn-press`} tabIndex={tabIndex} onClick={() => onTest(meta.deck_id)}>Test yourself</button>
@@ -1018,10 +1020,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         <article className="nm-note">
           {!meta && <h1 ref={titleRef} className="nm-h1">{title}</h1>}
           {error ? <p className="mocks-error" role="alert">{error}</p> : !body ? null : <>
-            <section id="key" className="nm-key">
-              <h2>Key points</h2>
-              <ul>{(body.key || []).map((line, i) => <AiLine key={i} id={`key-${i}`} tag="li" ai={ai} section="key">{rich(line)}</AiLine>)}</ul>
-            </section>
+            {intro ? <AiLine id="intro" className="nm-intro" ai={ai} section="intro">{rich(intro)}</AiLine> : null}
             {(body.sections || []).map(s => (
               <section key={s.id} id={s.id}>
                 <h2>{s.title}</h2>
