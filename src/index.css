@@ -4799,10 +4799,10 @@ html.is-deck-dragging * {
   display: flex;
   align-items: center;
   gap: 10px;
-  /* Rows 36 tall, 2 apart: nav is the densest part of the app. Kept from
-     the unslop trial (Rafil, 2026-12-16); the gaps between groups stay. */
-  min-height: 36px;
-  padding: 6px 12px;
+  /* Rows 42 tall, 6 apart (Rafil, 2026-12-16: 36/2 from the unslop trial
+     felt too compact). The gaps between groups stay. */
+  min-height: 42px;
+  padding: 9px 14px;
   border-radius: var(--r-pill);
   border: 1.5px solid transparent;
   background: transparent;
@@ -7942,7 +7942,7 @@ html.is-deck-dragging * {
   padding-top: 18px;
   border-top: 1px solid var(--c-border);
 }
-.app-nav__list { gap: 2px; }
+.app-nav__list { gap: 6px; }
 
 /* ─── The welcome name prompt ─────────────────────────────────────
    Asked once, after someone is in, instead of as a third field on the way.
