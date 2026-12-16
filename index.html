@@ -25,7 +25,9 @@
          a study app gets used on a phone between lectures. -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- default, not black-translucent: translucent draws the page under the
+         clock and iOS frosts that strip. A solid bar takes the theme colour. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Resurface" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- The same Resurface as tryresurface.com, by the same ids, so search
