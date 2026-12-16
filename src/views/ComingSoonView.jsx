@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Wave from "../ui/Wave";
 import { h1 } from "../ui/theme";
-import { NotePencil, Exam } from "../ui/navIcons";
+import { NotePencil } from "../ui/navIcons";
 
 const band = { maxWidth: 820, margin: "0 auto", padding: "0 clamp(20px, 3vw, 40px)", width: "100%" };
 const KEY = title => `pq_soon_${String(title || "").toLowerCase()}`;
@@ -20,7 +20,7 @@ const COPY = {
     preview: "notes",
   },
   Mocks: {
-    Icon: Exam,
+    Icon: NotePencil,
     tag: "Coming soon",
     line: "Timed practice papers",
     body: "Full papers timed like the ARU exam. You get a mark when you finish, and a list of topics to revise.",
