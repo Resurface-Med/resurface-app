@@ -437,10 +437,20 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 /* Focus hides the app's sidebar, as a practice session does. */
 /* :not(.is-leaving) — a departing Notes view still has .nm-block/.nm-page
    during the tab swap; counting it would park the rail then slide it back. */
-.app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) { gap: 0; }
+.app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) {
+  gap: 0;
+  background: var(--c-card-solid);
+}
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav__scrim { display: none !important; }
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-content { width: 100%; }
+/* The document scrollbar’s track is transparent, so it was showing the blue
+   page behind a white note. Match the note, and give the thumb something to sit on. */
+html:has(.nm-page.is-focus) {
+  background: var(--c-card-solid);
+  --c-scrollbar: color-mix(in srgb, var(--c-text) 28%, transparent);
+  --c-scrollbar-hover: color-mix(in srgb, var(--c-text) 45%, transparent);
+}
 @media (max-width: 900px) { .app-shell:has(.view-swap:not(.is-leaving) .nm-page) .app-nav__burger { display: none !important; } .nm-top__focus { display: none !important; } }
 
 /* Block page: sidebar slides away (same motion as note focus). Burger
@@ -699,7 +709,9 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
   .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav:not(.is-open) {
     display: flex !important;
-    margin-left: -262px;
+    /* Nav is 248px; margin-left replaces the 14px inset, so -262 left a
+       blue sliver of the page on the right once the rail had slid away. */
+    margin-left: -248px;
     opacity: 0;
     transform: scale(.97);
     pointer-events: none;
