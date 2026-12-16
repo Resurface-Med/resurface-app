@@ -969,22 +969,24 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   });
   useEffect(() => { document.querySelector(".nm-cmd .is-hi")?.scrollIntoView({ block: "nearest" }); }, [hi]);
   /* Outline in the margin (F4, 2026-12-15): a short line per section, the
-     one being read longer and named. The marks sit just left of the column.
-     Names use whatever margin is left, so a wide column does not hide them. */
-  const [rail, setRail] = useState(null);   // { left, room } or null when the margin can't hold the marks
+     one being read longer and named. Ticks sit in the left gutter. Names
+     grow toward the column and stop short of the text. */
+  const [rail, setRail] = useState(null);   // { left, room } or null when the gutter can't hold the marks
   useEffect(() => {
     if (!body) return;
     const place = () => {
       const content = document.querySelector(".app-content");
       const note = document.querySelector(".nm-reader .nm-note");
       if (!content || !note) return setRail(null);
-      const gap = note.getBoundingClientRect().left - content.getBoundingClientRect().left;
-      /* The marks sit just left of the column. Names use whatever margin is left. */
-      if (gap < 44) return setRail(null);
-      const edge = note.getBoundingClientRect().left;
-      const room = Math.min(220, Math.round(gap - 20));
-      /* A chopped section name looks broken. Marks still track the scroll. */
-      setRail({ left: Math.round(edge - 12), room, tight: room < 168 });
+      const cr = content.getBoundingClientRect();
+      const nr = note.getBoundingClientRect();
+      const gap = nr.left - cr.left;
+      if (gap < 140) return setRail(null);
+      const left = Math.round(cr.left + 28);
+      /* 56px of clear space between the names and the column. */
+      const room = Math.min(220, Math.round(nr.left - 56 - left));
+      if (room < 36) return setRail(null);
+      setRail({ left, room, tight: room < 150 });
     };
     place();
     /* Follows the content area frame by frame while the sidebar slides. */
@@ -1042,7 +1044,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         </div>
       </>, document.body)}
       {body && rail !== null && !docked && createPortal(
-        <nav className={`nm-rail${rail.tight ? " is-tight" : ""}`} style={{ left: rail.left, maxWidth: rail.room, transform: "translate(-100%, -50%)" }} aria-label="Outline">
+        <nav className={`nm-rail${rail.tight ? " is-tight" : ""}`} style={{ left: rail.left, maxWidth: rail.room }} aria-label="Outline">
           {sections.map(([k, l], i) => (
             <a key={k} href={`#${k}`} onClick={railGo(k)} style={{ "--i": i }} className={i === curAt ? "is-on" : i < curAt ? "is-past" : ""}><i aria-hidden="true" /><span>{l}</span></a>
           ))}

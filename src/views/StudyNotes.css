@@ -505,8 +505,8 @@ html:has(.nm-page.is-focus) {
 @media (max-width: 600px) { .nm-cmd { top: calc(8px + var(--safe-t, 0px)); max-height: 80vh; } }
 
 /* Outline in the margin (F4). */
-.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 220px; transform: translate(-100%, -50%); }
-.nm-rail a { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; max-width: 100%; padding: 3px 0; font-size: 13.5px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
+.nm-rail { position: fixed; top: 50%; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 220px; transform: translateY(-50%); }
+.nm-rail a { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 3px 0; font-size: 13.5px; line-height: 1.3; color: transparent; text-decoration: none; transition: color .18s ease; }
 .nm-rail a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nm-rail i { width: 16px; height: 2px; flex: none; border-radius: 1px; background: var(--c-surface3); transition: width .22s ease, background .22s ease; }
 .nm-rail a.is-past i { background: color-mix(in srgb, var(--c-accent) 45%, var(--c-surface3)); }
@@ -523,8 +523,7 @@ html:has(.nm-page.is-focus) {
   border-bottom: 1px solid var(--c-border);
 }
 .nm-hero__in {
-  /* Leave a margin for the outline once the column would still be readable. */
-  max-width: min(84%, 1280px, max(740px, calc(100% - 400px)));
+  max-width: min(84%, 1280px);
   margin: 0 auto;
   padding: 24px 20px 28px;
   display: flex;
@@ -624,8 +623,25 @@ html:has(.nm-page.is-focus) {
 .nm-page.is-bar .nm-top, .nm-page:has(.nm-hero) .nm-top:has(.nm-top__title.is-on) { background: var(--c-card-solid); }
 
 .nm-reader { flex: 1; padding: 44px 20px 96px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
-.nm-reader .nm-note { max-width: min(84%, 1280px, max(740px, calc(100% - 400px))); margin: 0 auto; font-size: 16.5px; line-height: 1.8; }
-@media (max-width: 1000px) { .nm-reader .nm-note { max-width: 100%; } }
+.nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 16.5px; line-height: 1.8; }
+@media (max-width: 900px) { .nm-hero__in, .nm-reader .nm-note { max-width: 100%; } }
+/* Desktop: a fixed left gutter for the outline. The column uses what is
+   left, up to 1280px, so the marks stay the same distance from the text
+   on every desktop width. */
+@media (min-width: 901px) {
+  .nm-hero__in,
+  .nm-reader {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1280px) minmax(40px, 1fr);
+    max-width: none;
+    width: 100%;
+    margin: 0;
+  }
+  .nm-hero__in { padding-left: 0; padding-right: 0; }
+  .nm-hero__in > * { grid-column: 2; min-width: 0; }
+  .nm-reader { padding-left: 0; padding-right: 0; }
+  .nm-reader .nm-note { grid-column: 2; max-width: none; width: 100%; margin: 0; }
+}
 /* Chapter scale: title → opening → section mark → loud lede → quieter prose. */
 .nm-reader .nm-intro {
   margin: 0;
