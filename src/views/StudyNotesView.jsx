@@ -633,7 +633,8 @@ function AiLine({ id, tag: Tag = "p", ai, section, className, children }) {
   );
 }
 
-/* The lecture's own still, on the right of the title. Opens on YouTube. */
+/* The lecture's own still, in the empty space to the right of the opening.
+   It is taken out of the flow, so the writing keeps its place. Opens on YouTube. */
 function LectureStill({ video }) {
   return (
     <a className="nm-lecture" href={video.url} target="_blank" rel="noreferrer" aria-label={`${video.title}. ${video.by}, ${video.minutes} minutes. Opens on YouTube.`}>
@@ -1062,7 +1063,6 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
                 </button>
               </div>
             </div>
-            {lecture && <LectureStill video={lecture} />}
           </div>
         </header>
       )}
@@ -1070,6 +1070,7 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
         <article className="nm-note">
           {!meta && <h1 ref={titleRef} className="nm-h1">{title}</h1>}
           {error ? <p className="mocks-error" role="alert">{error}</p> : !body ? null : <>
+            {lecture ? <LectureStill video={lecture} /> : null}
             {intro ? <AiLine id="intro" className="nm-intro" ai={ai} section="intro">{rich(intro)}</AiLine> : null}
             {(body.sections || []).map(s => (
               <section key={s.id} id={s.id}>
