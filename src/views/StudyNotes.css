@@ -1223,9 +1223,12 @@ html:has(.nm-page.is-focus) {
 [data-theme="dark"] .nm-search input { color: var(--c-text); }
 [data-theme="dark"] .nm-search input::placeholder { color: var(--c-muted); }
 
-/* Phones and tablets: the menu button is fixed at the top left (44px at
-   left 12px), so the note's top bar starts after it instead of under it. */
-@media (max-width: 900px) { .nm-top { padding-left: 68px; } }
+/* Phones and tablets: the menu button is hidden on a note, so the bar
+   uses the same inset as the text. Back sits on the left edge of the
+   column, contents and Test yourself stay together on the right. */
+@media (max-width: 900px) {
+  .nm-top { padding-left: 20px; padding-right: 20px; }
+}
 
 /* Key points alignment (2026-12-16): each dot sits on the middle of its
    first line whatever the padding (0.85em = half of line-height 1.7), the
