@@ -214,9 +214,27 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (prefers-reduced-motion: reduce) { .nm-askmenu, .nm-ask, .nm-ask__scrim { animation: none; } }
 
 /* Diagrams (trial). */
-.nm-fig { margin: 28px 0 36px; }
-.nm-fig__img { border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--c-border); }
-.nm-fig__img img { display: block; width: 100%; height: auto; }
+/* Keep figures small enough that prose stays visible beside/above them —
+   width:100% on a 1280px column made diagrams fill the laptop. */
+.nm-fig {
+  margin: 28px auto 36px;
+  max-width: min(400px, 100%);
+}
+.nm-fig__img {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--c-border);
+}
+.nm-fig__img img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(260px, 32vh);
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
 .nm-fig figcaption { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--c-sub); }
 .nm-fig__credit { font-size: 12px; color: var(--c-muted); }
 .nm-fig__credit a { color: inherit; }
@@ -418,13 +436,16 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader { flex: 1; padding: 52px 20px 112px; transition: padding .26s cubic-bezier(.2, .7, .2, 1); }
 .nm-reader .nm-note { max-width: min(84%, 1280px); margin: 0 auto; font-size: 18px; line-height: 1.9; }
 @media (max-width: 1000px) { .nm-reader .nm-note { max-width: 100%; } }
-/* Room between paragraphs, list items and subheadings — breathe while reading. */
-.nm-reader .nm-note p { margin: 0 0 32px; }
+/* Chapter scale: title → key → section mark → loud lede → quieter prose. */
+.nm-reader .nm-note p { margin: 0 0 28px; }
 .nm-reader .nm-note section > ul { margin: 0 0 36px; }
 .nm-reader .nm-note section > ul > li { margin: 0 0 18px; }
-.nm-reader .nm-note h3 { margin: 56px 0 18px; font-size: 20px; }
-.nm-reader .nm-note h2 + h3, .nm-reader .nm-note h2 + p { margin-top: 22px; }
-.nm-reader .nm-note h2 { margin-bottom: 28px; }
+.nm-reader .nm-note h3 {
+  margin: 44px 0 16px;
+  font-size: 18px;
+  color: color-mix(in srgb, var(--c-text) 92%, var(--c-muted));
+}
+.nm-reader .nm-note h2 + h3 { margin-top: 28px; }
 .nm-page.is-asking .nm-reader { padding-right: 420px; }
 .nm-page.is-asking .nm-top { padding-right: 412px; }
 .nm-kicker { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 500; color: var(--c-accent); }
@@ -436,13 +457,40 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-key li { position: relative; margin: 0; padding: 18px 24px 18px 52px; border-bottom: 1px solid var(--c-border); font-size: 17.5px; line-height: 1.7; }
 .nm-reader .nm-key li:last-child { border-bottom: 0; }
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 26px; top: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
-.nm-reader .nm-note h2 { margin-top: 0; font-size: 24px; }
 .nm-reader .nm-note > section:not(#key) {
-  margin-top: 96px;
-  padding-top: 64px;
-  border-top: 2px solid color-mix(in srgb, var(--c-text) 18%, var(--c-border));
+  margin-top: 112px;
+  padding-top: 0;
+  border-top: 0;
 }
-.nm-reader .nm-note > section:not(#key):first-of-type, .nm-reader .nm-key + section { border-top: 0; padding-top: 0; }
+.nm-reader .nm-note > section:not(#key)::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 0 0 28px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-text) 22%, transparent);
+}
+.nm-reader .nm-key + section { margin-top: 72px; }
+.nm-reader .nm-note > section:not(#key) > h2 {
+  margin: 0 0 18px;
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+.nm-reader .nm-note > section:not(#key) > h2 + p {
+  margin: 0 0 28px;
+  max-width: 42em;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--c-text);
+}
+.nm-reader .nm-note > section:not(#key) > p {
+  max-width: 40em;
+  color: color-mix(in srgb, var(--c-text) 88%, var(--c-muted));
+}
 .nm-reader .nm-table { margin: 28px 0 24px; }
 .nm-reader .nm-table table { font-size: 16.5px; line-height: 1.65; }
 .nm-reader .nm-table th { padding: 0 22px 14px 0; }
@@ -456,7 +504,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .nm-reader .nm-key li::before { left: 18px; top: 24px; }
   .nm-reader .nm-note .nm-key h2 { padding: 14px 16px; }
   .nm-hero__in { padding: 22px 16px 28px; }
-  .nm-reader .nm-note > section:not(#key) { margin-top: 72px; padding-top: 48px; }
+  .nm-reader .nm-note > section:not(#key) { margin-top: 80px; }
+  .nm-reader .nm-key + section { margin-top: 56px; }
+  .nm-reader .nm-note > section:not(#key) > h2 { font-size: 26px; }
+  .nm-reader .nm-note > section:not(#key) > h2 + p { font-size: 18.5px; }
 }
 /* Sticky note chrome needs the document to scroll; only the live note —
    a leaving .nm-page during tab-swap must not flip overflow mid-animation. */
@@ -778,7 +829,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-path li:last-child::before { bottom: 50%; }
 .nm-path li:only-child::before { display: none; }
 .nm-path button { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; padding: 11px 6px 11px 0; border: 0; border-radius: 12px; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
-@media (hover: hover) { .nm-path button:hover { background: color-mix(in srgb, var(--bc) 6%, var(--c-card-solid)); } .nm-path button:hover .nm-path__t { color: color-mix(in srgb, var(--bc) 80%, var(--c-text)); } }
+@media (hover: hover) { .nm-path button:hover { background: var(--c-surface2); } }
 .nm-path button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .nm-path__dot { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--c-card-solid); box-shadow: inset 0 0 0 2px var(--c-surface3); }
 .nm-path li.is-done .nm-path__dot { background: var(--bc); box-shadow: none; }
