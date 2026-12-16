@@ -574,16 +574,20 @@ html {
   min-height: 100dvh;
 }
 
-/* On a computer the scrollbar's lane is always there, so a tall page
-   (Admin's People) does not shift everything left the moment the bar
-   appears. Its track is transparent (::-webkit-scrollbar below), so on a
-   short page the lane is invisible. scrollbar-gutter: stable alone did not
-   hold the space beside those custom scrollbars in Chrome. Phones draw the
-   bar over the page, so they are left alone. With the root's overflow set,
-   body { overflow: hidden } no longer stops the page, so popups lock the
-   root (document.documentElement) instead. */
+/* The page scrolls, but the bar itself stays hidden — a transparent track
+   was leaving a strip of the blue field down the right edge. Popups still
+   lock the root (document.documentElement); body overflow no longer stops
+   the page once the root is the scroller. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 @media (min-width: 901px) {
-  html { overflow-y: scroll; }
+  html { overflow-y: auto; }
 }
 
 [data-theme="dark"] .nav-logo-day { display: none !important; }
@@ -4778,6 +4782,12 @@ html.is-deck-dragging * {
 .app-main {
   flex: 1;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+.app-main::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .app-nav__list {
