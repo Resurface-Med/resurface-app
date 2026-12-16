@@ -7233,11 +7233,10 @@ html.is-deck-dragging * {
    there are a dozen small entrances happening inside one large one. A
    first load has no rise and keeps its stagger.
  *
- * Parked at the end of their own entrance rather than switched off: a
- * suppressed animation starts from the beginning the moment the mark comes
- * off, half a second late, which is the second motion this whole exercise
- * has been about. Shifting only the delay leaves the animation alone — it
- * is simply already over, and stays over when the delay goes back. */
+ * Parked at the end of their own entrance for the length of the switch.
+   Taking this off restarts them — a change of animation-delay does — so
+   App.jsx writes animation: none onto the ones already on screen before
+   the class goes, and anything that mounts afterwards still arrives. */
 .view-swap.is-entering [data-in] {
   animation-delay: -2s;
 }

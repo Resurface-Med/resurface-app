@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchLeaderboardWeek } from "../lib/remote";
 import { yearStanding } from "../lib/progressPage";
 
@@ -14,15 +14,45 @@ import { yearStanding } from "../lib/progressPage";
  */
 const n = v => v.toLocaleString("en-GB");
 
+/* The sentence lives in the blue band. Home remounts on every visit, and
+   waiting for the board again grew the band after the sheet had already
+   landed, so the white edge jumped down at the end of the switch. The last
+   sentence is shown on the first paint; the fetch only replaces it. */
+const standingCache = new Map();
+const standingKey = (userId, studyYear) => `${userId}:${studyYear}`;
+
+function readStanding(userId, studyYear) {
+  const key = standingKey(userId, studyYear);
+  const mem = standingCache.get(key);
+  if (mem) return mem;
+  try {
+    const raw = sessionStorage.getItem(`rs_year_line:${key}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    standingCache.set(key, parsed);
+    return parsed;
+  } catch { return null; }
+}
+
+function keepStanding(userId, studyYear, year) {
+  const key = standingKey(userId, studyYear);
+  standingCache.set(key, year);
+  try { sessionStorage.setItem(`rs_year_line:${key}`, JSON.stringify(year)); } catch { /* storage refused */ }
+}
+
 export default function YearStanding({ studyYear, userId, onOpen }) {
-  const [rows, setRows] = useState(null);
+  const [year, setYear] = useState(() => (studyYear && userId ? readStanding(userId, studyYear) : null));
   useEffect(() => {
-    if (!studyYear) return;
+    if (!studyYear || !userId) return;
     let live = true;
-    fetchLeaderboardWeek(studyYear).then(r => { if (live) setRows(r); }, () => {});
+    fetchLeaderboardWeek(studyYear).then(r => {
+      const next = yearStanding(r, userId);
+      keepStanding(userId, studyYear, next);
+      if (live) setYear(prev => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    }, () => {});
     return () => { live = false; };
-  }, [studyYear]);
-  const year = useMemo(() => (rows ? yearStanding(rows, userId) : null), [rows, userId]);
+  }, [studyYear, userId]);
   if (!studyYear || !year) return null;
 
   return (

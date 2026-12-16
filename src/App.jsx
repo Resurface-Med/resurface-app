@@ -1270,7 +1270,14 @@ export default function App() {
   }
   useEffect(() => {
     if (leaving === null) return;
-    const t = setTimeout(() => setLeaving(null), VIEW_SWAP_MS);
+    const t = setTimeout(() => {
+      /* The parked entrances restart if .is-entering simply comes off.
+         Freeze the ones already painted; a row that mounts later still plays. */
+      document.querySelectorAll(".view-swap.is-entering [data-in]").forEach(el => {
+        el.style.animation = "none";
+      });
+      setLeaving(null);
+    }, VIEW_SWAP_MS);
     return () => clearTimeout(t);
   }, [leaving, view]);
 
