@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatStudyTime, formatNoteTime, studySliceMs, STUDY_IDLE_MS } from "../src/lib/studyTime.js";
+import { formatStudyTime, formatNoteTime, studySliceMs, STUDY_IDLE_MS, NOTE_IDLE_MS } from "../src/lib/studyTime.js";
 
 describe("studySliceMs", () => {
   it("counts a slice while they are still there", () => {
@@ -9,6 +9,13 @@ describe("studySliceMs", () => {
   it("counts only up to the idle limit, so a slept laptop does not add hours", () => {
     expect(studySliceMs(60 * 60 * 1000, 0)).toBe(STUDY_IDLE_MS);
     expect(studySliceMs(1000, STUDY_IDLE_MS - 400)).toBe(400);
+  });
+
+  it("gives a note five minutes of stillness, and a question three", () => {
+    const fourMin = 4 * 60 * 1000;
+    expect(studySliceMs(fourMin, 0, NOTE_IDLE_MS)).toBe(fourMin);
+    expect(studySliceMs(fourMin, 0, STUDY_IDLE_MS)).toBe(STUDY_IDLE_MS);
+    expect(studySliceMs(60 * 60 * 1000, 0, NOTE_IDLE_MS)).toBe(NOTE_IDLE_MS);
   });
 
   it("counts nothing once the question has been left", () => {

@@ -4,11 +4,14 @@ import { useEffect, useRef } from "react";
  * Time studied (2026-10-26). The clock runs while a question is on screen.
  * A hidden tab does not count, and neither does a page left sitting:
  * after a few minutes with no tap, key or scroll, the count stops until
- * they come back. A laptop asleep on the page therefore adds at most that
- * wait, not the whole gap. Scrolling counts: a wheel and a finger already
+ * they come back. A question pauses at 3 minutes. A note pauses at 5:
+ * one screen of it can take that long to read, and a tab left open still
+ * stops. A laptop asleep on the page therefore adds at most that wait,
+ * not the whole gap. Scrolling counts: a wheel and a finger already
  * down are not new taps, and a long note is read by moving down it.
  */
 export const STUDY_IDLE_MS = 3 * 60 * 1000;
+export const NOTE_IDLE_MS = 5 * 60 * 1000;
 
 /** Milliseconds of one slice that count. `idleMs` is how long it has already
  *  been since the last tap, key or scroll, at the start of the slice. */
@@ -40,7 +43,7 @@ export function formatStudyTime(seconds) {
  * the page being the one on screen. The callback gets a small delta, not a
  * total, so the caller can add it to whatever they already had.
  */
-export function useStudyClock(active, onSeconds) {
+export function useStudyClock(active, onSeconds, idleLimit = STUDY_IDLE_MS) {
   const onSecondsRef = useRef(onSeconds);
   useEffect(() => {
     onSecondsRef.current = onSeconds;
@@ -63,8 +66,8 @@ export function useStudyClock(active, onSeconds) {
       const elapsed = now - last;
       last = now;
       if (!running || elapsed <= 0) return;
-      acc += studySliceMs(elapsed, idle) / 1000;
-      idle = Math.min(STUDY_IDLE_MS, idle + elapsed);
+      acc += studySliceMs(elapsed, idle, idleLimit) / 1000;
+      idle = Math.min(idleLimit, idle + elapsed);
       if (acc >= 15) flush();
     };
     const bump = () => { idle = 0; };
@@ -100,5 +103,5 @@ export function useStudyClock(active, onSeconds) {
       step(performance.now());
       flush();
     };
-  }, [active]);
+  }, [active, idleLimit]);
 }

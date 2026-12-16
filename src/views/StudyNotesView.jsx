@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 import { cachedIndex, cachedNote, readyIndex, loadNote, prefetchNote, patchDone } from "../lib/notesCache";
 import { isOnline } from "../lib/online";
 import { remote, flushBatch } from "../lib/remote";
-import { useStudyClock } from "../lib/studyTime";
+import { useStudyClock, NOTE_IDLE_MS } from "../lib/studyTime";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
 import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, ChevronLeft } from "lucide-react";
 import lecturesFile from "../../content/note-videos.json";
@@ -1163,10 +1163,11 @@ export default function StudyNotesView({ userId, studyYear, onStudy, onTest }) {
   const [place, setPlace] = useState({ year: null, block: null });   // the library: which year, and the block page if one is open
   const [focus, setFocus] = useState(true);   // the note reader hides the sidebar (this session only)
 
-  /* The same clock as a question. It stops when this tab unmounts, and the
-     last slice is sent then rather than waiting out the quiet timer. */
+  /* The same clock as a question, with a longer pause: a note can be read
+     for five minutes without a scroll. It stops when this tab unmounts,
+     and the last slice is sent then rather than waiting out the quiet timer. */
   useEffect(() => () => { flushBatch(); }, []);
-  useStudyClock(Boolean(userId), secs => { if (userId) remote.noteTime(userId, secs); });
+  useStudyClock(Boolean(userId), secs => { if (userId) remote.noteTime(userId, secs); }, NOTE_IDLE_MS);
 
   useEffect(() => {
     let live = true;
