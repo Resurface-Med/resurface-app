@@ -186,7 +186,12 @@
       "title": "Innate immunity and complement",
       "year": 1,
       "block": "Principles",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Immunology | Immune System: Overview",
+        "url": "https://www.youtube.com/watch?v=qkIfYwnaYqc",
+        "minutes": 14
+      }
     },
     {
       "slug": "membranes-and-transport",
@@ -1177,7 +1182,12 @@
       "title": "Obstructive uropathy and hydronephrosis",
       "year": 2,
       "block": "Renal",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Postrenal acute kidney injury (acute renal failure) - causes, symptoms, & pathology",
+        "url": "https://www.youtube.com/watch?v=vnTR_y3Sf-k",
+        "minutes": 7
+      }
     },
     {
       "slug": "polycystic-kidney-disease",
@@ -1528,7 +1538,12 @@
       "title": "Developmental dysplasia of the hip",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Pediatric musculoskeletal disorders: Pathology review",
+        "url": "https://www.youtube.com/watch?v=0Lf_NnYqTPM",
+        "minutes": 24
+      }
     },
     {
       "slug": "fibromyalgia",
@@ -1549,7 +1564,12 @@
       "title": "Giant cell arteritis",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
     },
     {
       "slug": "gout",
@@ -1639,7 +1659,12 @@
       "title": "Perthes disease",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Pediatric musculoskeletal disorders: Pathology review",
+        "url": "https://www.youtube.com/watch?v=0Lf_NnYqTPM",
+        "minutes": 24
+      }
     },
     {
       "slug": "polymyalgia-rheumatica",
@@ -1703,7 +1728,12 @@
       "title": "Slipped upper femoral epiphysis",
       "year": 2,
       "block": "MSK",
-      "video": null
+      "video": {
+        "by": "Osmosis",
+        "title": "Pediatric musculoskeletal disorders: Pathology review",
+        "url": "https://www.youtube.com/watch?v=0Lf_NnYqTPM",
+        "minutes": 24
+      }
     },
     {
       "slug": "spinal-stenosis",
@@ -2035,7 +2065,12 @@
       "title": "Headache: red flags and secondary causes",
       "year": 3,
       "block": "Neurology",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Types of Headaches | Primary vs. Secondary | Migraine, Cluster, Tension Headaches",
+        "url": "https://www.youtube.com/watch?v=d2vW_CHWqo4",
+        "minutes": 82
+      }
     },
     {
       "slug": "meningitis",
@@ -2658,7 +2693,12 @@
       "title": "IgA vasculitis (Henoch-Schönlein purpura)",
       "year": 3,
       "block": "Child & Family",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
     },
     {
       "slug": "intussusception",
@@ -2672,7 +2712,12 @@
       "title": "Kawasaki disease",
       "year": 3,
       "block": "Child & Family",
-      "video": null
+      "video": {
+        "by": "Ninja Nerd",
+        "title": "Vasculitis | Clinical Medicine",
+        "url": "https://www.youtube.com/watch?v=xHRwhK835QE",
+        "minutes": 47
+      }
     },
     {
       "slug": "neonatal-jaundice",
