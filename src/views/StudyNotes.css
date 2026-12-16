@@ -414,7 +414,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-years__pill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: var(--c-card-solid); box-shadow: 0 1px 3px rgba(15, 27, 61, .12); }
 @media (hover: hover) { .nm-years button:not(.is-on):hover { color: var(--c-text); } }
 .nm-blocks { display: flex; flex-direction: column; max-width: 760px; border: 1px solid var(--c-border); border-radius: 20px; overflow: hidden; background: var(--c-card-solid); }
-.nm-brow { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 0; border-bottom: 1px solid var(--c-border); background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; }
+.nm-brow { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 0; border-bottom: 1px solid var(--c-border); background: none; font: inherit; text-align: left; cursor: pointer; color: var(--c-text); transition: background .16s ease; -webkit-tap-highlight-color: transparent; }
 .nm-brow:last-child { border-bottom: 0; }
 @media (hover: hover) { .nm-brow:hover { background: var(--c-surface2); } }
 .nm-brow:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
@@ -783,19 +783,25 @@ html:has(.nm-page.is-focus) {
      wave. Note opens use nm-note-open further down. */
   @keyframes nm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes nm-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes nm-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes nm-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
   @keyframes nm-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-  /* Library: year pill slides, blocks rise in one after another, bars fill */
+  /* Library: year pill slides, blocks rise in one after another, bars fill.
+     On a phone the row must not move: a transform makes WebKit repaint the
+     colour mask, and the icon flickers for the whole press. */
   .nm-years__pill { transition: transform .42s var(--nm-ease), width .42s var(--nm-ease); }
   .nm-years button { transition: color .25s ease; }
-  .nm-brow { animation: nm-up .5s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 45ms); transition: background .2s ease, transform .2s var(--nm-ease); }
-  .nm-brow:active { transform: scale(.985); }
+  .nm-brow { animation: nm-fade .5s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
   .nm-brow__bar i, .nm-group__bar i { transform-origin: left; animation: nm-grow .9s var(--nm-ease) both; animation-delay: calc(var(--i, 0) * 45ms + 250ms); }
   .nm-brow .nm-chevr { transition: transform .25s var(--nm-ease), stroke .2s ease; }
-  .nm-brow:hover .nm-chevr { transform: translateX(3px); stroke: var(--c-text); }
-  .nm-bicon { transition: transform .3s var(--nm-spring); }
-  .nm-brow:hover .nm-bicon { transform: scale(1.08); }
+  @media (hover: hover) and (pointer: fine) {
+    .nm-brow { animation-name: nm-up; transition: background .2s ease, transform .2s var(--nm-ease); }
+    .nm-brow:active { transform: scale(.985); }
+    .nm-brow:hover .nm-chevr { transform: translateX(3px); stroke: var(--c-text); }
+    .nm-bicon { transition: transform .3s var(--nm-spring); }
+    .nm-brow:hover .nm-bicon { transform: scale(1.08); }
+  }
   .nm-results { animation: nm-up .3s var(--nm-ease) both; }
 
   /* Block page: cards rise in, their rows just after */
