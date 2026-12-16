@@ -1,14 +1,12 @@
--- Resurface — complete database schema, read out of the live project.
+-- Resurface — database snapshot, read out of the live project on 2026-10-05.
 --
--- Why this file exists: 25 migrations have been applied to the project, four
--- of which are in supabase/migrations/. The rest were applied directly and
--- exist only inside Supabase, which also holds the migration history, so
--- losing the project would lose both the database and the record of how to
--- rebuild it. This is the record. It is a snapshot, not a migration: running
--- it on an empty project reproduces the schema as it stood when it was taken.
+-- This is not the current schema. migrations/ is the history, from
+-- 0001_init.sql through 0139_note_opened_slug.sql, and that is what to apply
+-- to rebuild the database. This file is the project as it stood on the date
+-- below. Study notes, and everything applied after that day, are absent.
 --
 -- Taken 2026-10-05 from project uhqpljteohitvytwfadp.
--- Regenerate by reading pg_catalog, not by hand.
+-- Regenerate by reading pg_catalog, not by hand. See supabase/README.md.
 
 -- ---------------------------------------------------------------- tables
 

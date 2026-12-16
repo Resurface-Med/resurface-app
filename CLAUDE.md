@@ -1,10 +1,11 @@
 # Resurface — project context
 
-Spaced-repetition question bank for Year 1 MBChB at ARU. React 18 + Vite 7
-SPA, no TypeScript, with generation served by `resurface-backend`. Formerly
-"Ascend", and "principles-quiz" before that.
+Spaced-repetition study app. People keep their own decks, practise them,
+generate questions from a lecture, and read notes. React 18 + Vite 7 SPA, no
+TypeScript, with generation served by `resurface-backend`. Formerly "Ascend",
+and "principles-quiz" before that.
 
-*Last verified against the code on 2026-10-05. Everything below was checked,
+*Last verified against the code on 2026-12-16. Everything below was checked,
 not remembered — if you change one of these things, change this too.*
 
 ## Where things are
@@ -19,7 +20,8 @@ not remembered — if you change one of these things, change this too.*
 Live on the Vercel team `resurface`: the app at **app.tryresurface.com**, the
 backend at **api.tryresurface.com**, the landing page at
 **tryresurface.com**. Repos are public (Hobby plan refuses org-owned private
-repos), so the question bank is publicly readable.
+repos). The live questions are rows in Postgres. `content/decks/` is the old
+bank, kept in the repo and out of the build.
 
 `npm run dev` on :5173. `npx vite preview --port 4173` is what the scripts in
 `scripts/` expect to be running.
@@ -77,16 +79,20 @@ it onto the decks themselves. Walk `path`; don't add a reader of `deck`.
 
 **Generation runs on Gemini**, `gemini-3.5-flash-lite`, free tier, 500
 requests a day shared across all users. `/api/generate` and `/api/explain`
-both verify a Supabase JWT and rate-limit per user. The prompt lives in
+both verify a Supabase JWT and rate-limit per user. Anthropic is used only
+when `GEMINI_API_KEY` is absent. The prompt lives in
 `resurface-backend/lib/prompt.js`, imported by both the route and
 `scripts/build-bank.mjs` so the two cannot drift.
 
-**Auth is Google-first.** Google sign-in is live and is the primary path;
-email with a 6-digit code is the fallback. Of accounts created so far, 7 of
-12 email signups never confirmed and 0 of 5 Google ones failed — which is
-why Google is above the form. Display name is asked once *after* sign-up, to
-people whose name was invented from their email; `profiles.name_chosen`
-records which.
+**Study notes are published rows**, not a bank of files. `notes_index` is the
+titles, `note_get` is one body, both security-definer RPCs. The titles list
+is cached on the device (`src/lib/notesCache.js`); bodies stay in memory, a
+few at a time. Do not download every body, and do not unpublish the set.
+
+**Auth is Google-first.** Google is the primary path. Email and a password
+is the other. A 6-digit code only confirms a new signup and resets a
+password. Display name is asked once *after* sign-up, for people whose name
+was invented from their email; `profiles.name_chosen` records which.
 
 ## Decisions already made — don't relitigate
 
@@ -118,17 +124,6 @@ was anon-callable and leaked every display name until 2026-09-27.
 Several render HTML through the headless Chrome in `resurface-film` and
 screenshot it. That is also the way to check any visual work in this repo:
 build, preview, screenshot, look. Do not reason about appearance.
-
-## Open, in priority order
-
-1. **Rotate the Gemini API key.** Pasted into a transcript on 2026-08-19 and
-   still live. Oldest open risk, and only Rafil can do it.
-2. **Fill the bank.** The lopsidedness above is the product's biggest gap. A
-   student whose week is anatomy finds 26 questions.
-3. **Supabase leaked-password protection** is off. A toggle.
-4. **Lazy-load decks.** `src/data/index.js` fetches all nine at startup.
-5. **A transparent books mark.** Every icon in the repo is an app-icon tile,
-   so the mark cannot sit on a coloured background without a white square.
 
 ## How to work here
 
