@@ -775,41 +775,22 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (max-width: 600px) { .nm-mod { padding: 16px 14px 6px; } .nm-mod__bar { display: none; } }
 @media (prefers-reduced-motion: no-preference) { .nm-mod { animation: nm-up .45s var(--nm-ease, ease) both; } }
 
-/* Wordmark: crop to ink (≈9,38)–(432,107) in 441×131 and sit on the
-   text baseline — centre-align made the caps float above “Written for”. */
+/* Stacked “Written by / Resurface” watermark — black on light, white on dark. */
 .nm-madefor {
   display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: var(--c-muted);
-  white-space: nowrap;
-}
-.nm-madefor__mark {
-  /* Match the 13px label’s cap height so the mark doesn’t float above it. */
-  --mark-h: 9.5px;
-  position: relative;
-  display: inline-block;
-  height: var(--mark-h);
-  width: calc(var(--mark-h) * 424 / 70);
-  overflow: hidden;
   flex: none;
-  /* Optical: rounded wordmark reads high against “Written for”. */
-  transform: translateY(1px);
+  line-height: 0;
 }
-.nm-madefor__mark img {
-  position: absolute;
-  left: calc(var(--mark-h) * -9 / 70);
-  top: calc(var(--mark-h) * -38 / 70);
-  height: calc(var(--mark-h) * 131 / 70);
+.nm-madefor img {
+  display: block;
+  /* Stacked “Written by / Resurface” — keep Resurface near the old wordmark weight. */
+  height: 22px;
   width: auto;
   max-width: none;
   margin: 0;
-  opacity: .92;
+  opacity: .78;
 }
 .nm-madefor .nav-logo-night { display: none; }
 .nm-done__btn--hero {

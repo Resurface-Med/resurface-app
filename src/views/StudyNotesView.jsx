@@ -966,11 +966,8 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
             <h1 ref={titleRef} className="nm-h1">{title}</h1>
             <div className="nm-hero__row">
               <span className="nm-madefor">
-                Written for
-                <span className="nm-madefor__mark">
-                  <img className="nav-logo-day" src="/logo-wordmark.png" alt="Resurface" />
-                  <img className="nav-logo-night" src="/logo-wordmark-white.png" alt="" />
-                </span>
+                <img className="nav-logo-day" src="/notes-written-by.png" alt="Written by Resurface" width="1045" height="267" />
+                <img className="nav-logo-night" src="/notes-written-by-white.png" alt="" width="1045" height="267" />
               </span>
               {body ? <>
                 <span className="nm-hero__dot" aria-hidden="true">·</span>
