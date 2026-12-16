@@ -23,6 +23,27 @@ function byDay(answerDays) {
   return m;
 }
 
+/** `{ day: { answered, correct } }` from my_answer_days, for the heatmap. */
+export function indexAnswerDays(rows) {
+  const next = {};
+  for (const [day, r] of byDay(rows)) next[day] = r;
+  return next;
+}
+
+/** Right answers as a percentage of the logged ones on `keys`. Weighted by
+    how many were answered, not a mean of each day's percentage. Null when
+    none of those days has a logged answer. */
+export function accuracyOver(byDayMap, keys) {
+  let answered = 0, correct = 0;
+  for (const k of keys) {
+    const r = byDayMap?.[k];
+    if (!r?.answered) continue;
+    answered += r.answered;
+    correct += r.correct;
+  }
+  return answered ? Math.round((correct / answered) * 100) : null;
+}
+
 /** This week, Monday to Sunday, each day with right and wrong. Days after
     today are marked future. Falls back to activity counts (all "right" is
     wrong, so they go in `answered` with no split) when the server's days are

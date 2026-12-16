@@ -1,6 +1,9 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { C, sectionH, meta } from "./theme";
 import { todayKey } from "../lib/storage";
+import { accuracyOver, indexAnswerDays } from "../lib/progressPage";
+import { fetchAnswerDays } from "../lib/remote";
+import { useOnline } from "../lib/online";
 
 /**
  * Twelve weeks of study activity.
@@ -73,19 +76,19 @@ const LEVEL_BG = [
   "var(--c-accent)",
 ];
 
-const Cell = memo(function Cell({ date, count, isToday, isFuture, onHover }) {
+const Cell = memo(function Cell({ date, count, pct, isToday, isFuture, onHover }) {
   const l = level(count);
   return (
     <div
       // Touch has no hover, so a hover-only tooltip is simply unreachable on a
       // phone — the whole map becomes decorative. Tap toggles the same panel.
-      onMouseEnter={isFuture ? undefined : (e) => onHover(e, date, count)}
+      onMouseEnter={isFuture ? undefined : (e) => onHover(e, date, count, pct)}
       onMouseLeave={isFuture ? undefined : () => onHover(null)}
-      onClick={isFuture ? undefined : (e) => onHover(e, date, count, true)}
+      onClick={isFuture ? undefined : (e) => onHover(e, date, count, pct, true)}
       className="heat-cell"
       role={isFuture ? undefined : "button"}
       tabIndex={isFuture ? undefined : -1}
-      aria-label={isFuture ? undefined : `${count} on ${date.toDateString()}`}
+      aria-label={isFuture ? undefined : `${count} on ${date.toDateString()}${pct != null ? `, ${pct}% correct` : ""}`}
       style={{
         width: "100%",
         aspectRatio: "1 / 1",
@@ -104,8 +107,24 @@ const Cell = memo(function Cell({ date, count, isToday, isFuture, onHover }) {
   );
 });
 
-export default function ActivityHeatmap({ activity = {} }) {
+export default function ActivityHeatmap({ activity = {}, userId = null }) {
   const [tip, setTip] = useState(null);
+  const [answerDays, setAnswerDays] = useState(null);
+  const online = useOnline();
+
+  /* Right and wrong per day, for the hover and the average under the
+     count. Asked for again on the way back from a session, and once more
+     a moment later, so an answer still being saved is on the day. */
+  useEffect(() => {
+    if (!userId || !online) return;
+    let live = true;
+    const load = () => fetchAnswerDays(96).then(rows => {
+      if (live) setAnswerDays(indexAnswerDays(rows));
+    }, () => { if (live) setAnswerDays(prev => prev ?? {}); });
+    load();
+    const again = setTimeout(load, 1200);
+    return () => { live = false; clearTimeout(again); };
+  }, [userId, online, activity]);
 
   const grid = useMemo(() => buildGrid(), []);
   const today = todayKey();
@@ -120,7 +139,7 @@ export default function ActivityHeatmap({ activity = {} }) {
   // past the viewport and flickered a scrollbar in and out. Offsets are plain
   // layout pixels in the same space the tooltip is positioned in, so the two
   // cannot disagree no matter what --app-scale is set to.
-  const onHover = useCallback((e, date, count, isTap = false) => {
+  const onHover = useCallback((e, date, count, pct, isTap = false) => {
     if (e === null) return setTip(null);
     const el = e.currentTarget;
     const grid = el.parentElement;
@@ -136,7 +155,7 @@ export default function ActivityHeatmap({ activity = {} }) {
       // A second tap on the same cell closes it; on a phone there is no
       // pointer to move away, so without this the panel would never dismiss.
       if (isTap && prev && prev.key === el.offsetLeft + "," + el.offsetTop) return null;
-      return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop, date, count, align, key: el.offsetLeft + "," + el.offsetTop };
+      return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop, date, count, pct, align, key: el.offsetLeft + "," + el.offsetTop };
     });
   }, []);
 
@@ -161,6 +180,11 @@ export default function ActivityHeatmap({ activity = {} }) {
     [grid, activity],
   );
 
+  const avg = useMemo(
+    () => (answerDays ? accuracyOver(answerDays, grid.flat().map(d => todayKey(d))) : null),
+    [answerDays, grid],
+  );
+
   return (
     <section style={{ position: "relative" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
@@ -171,6 +195,9 @@ export default function ActivityHeatmap({ activity = {} }) {
               ? "The last 12 weeks. Answer a question and it starts filling in."
               : `${total} question${total === 1 ? "" : "s"} over ${activeDays} day${activeDays === 1 ? "" : "s"}`}
           </p>
+          {total > 0 && (avg != null || (userId && online && answerDays == null)) && (
+            <p style={{ ...meta, marginTop: 2, minHeight: "1.2em" }}>{avg != null ? `Average ${avg}% accuracy` : null}</p>
+          )}
         </div>
       </div>
 
@@ -197,7 +224,7 @@ export default function ActivityHeatmap({ activity = {} }) {
 
           {/* one row per weekday */}
           {DAY_LABELS.map((label, d) => (
-            <Row key={d} d={d} label={label} grid={grid} activity={activity} today={today} now={now} onHover={onHover} />
+            <Row key={d} d={d} label={label} grid={grid} activity={activity} answerDays={answerDays} today={today} now={now} onHover={onHover} />
           ))}
         </div>
       </div>
@@ -224,6 +251,9 @@ export default function ActivityHeatmap({ activity = {} }) {
           <div style={{ fontWeight: 600, color: C.text, letterSpacing: -0.3 }}>
             {tip.count > 0 ? `${tip.count} question${tip.count === 1 ? "" : "s"}` : "Nothing yet"}
           </div>
+          {tip.count > 0 && tip.pct != null && (
+            <div style={{ fontWeight: 600, color: C.text, letterSpacing: -0.3, marginTop: 2 }}>{tip.pct}% correct</div>
+          )}
           <div style={{ color: C.muted, marginTop: 2 }}>
             {tip.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
           </div>
@@ -234,7 +264,7 @@ export default function ActivityHeatmap({ activity = {} }) {
 }
 
 /** One weekday: its label, then that day across every week. */
-function Row({ d, label, grid, activity, today, now, onHover }) {
+function Row({ d, label, grid, activity, answerDays, today, now, onHover }) {
   return (
     <>
       <div style={{
@@ -249,11 +279,14 @@ function Row({ d, label, grid, activity, today, now, onHover }) {
       {grid.map((week, wi) => {
         const date = week[d];
         const key = todayKey(date);
+        const split = answerDays?.[key];
+        const pct = split?.answered ? Math.round((split.correct / split.answered) * 100) : null;
         return (
           <Cell
             key={wi}
             date={date}
             count={activity[key] || 0}
+            pct={pct}
             isToday={key === today}
             isFuture={date.getTime() > now}
             onHover={onHover}

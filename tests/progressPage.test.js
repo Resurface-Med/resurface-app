@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weekDays, weekLine, weeklyAccuracy, headline, calendar, weakest, yearStanding, ordinal } from "../src/lib/progressPage";
+import { weekDays, weekLine, weeklyAccuracy, headline, calendar, weakest, yearStanding, ordinal, indexAnswerDays, accuracyOver } from "../src/lib/progressPage";
 
 /* Sunday 22 November 2026 */
 const TODAY = "2026-11-22";
@@ -51,6 +51,19 @@ describe("weeklyAccuracy", () => {
     expect(w.map(x => x.start)).toEqual(["2026-11-02", "2026-11-09", "2026-11-16"]);
     expect(w[0].pct).toBeNull();
     expect(w[2].pct).toBe(75);
+  });
+});
+
+describe("accuracyOver", () => {
+  it("weights the days by how many were answered", () => {
+    const days = indexAnswerDays([d("2026-11-18", 100, 60), d("2026-11-19", 2, 2)]);
+    expect(accuracyOver(days, ["2026-11-18", "2026-11-19", "2026-11-20"])).toBe(61);
+  });
+  it("is null when none of the days was logged", () => {
+    expect(accuracyOver(indexAnswerDays([]), ["2026-11-18"])).toBeNull();
+  });
+  it("keeps a day that was entirely wrong", () => {
+    expect(accuracyOver(indexAnswerDays([d("2026-11-18", 4, 0)]), ["2026-11-18"])).toBe(0);
   });
 });
 

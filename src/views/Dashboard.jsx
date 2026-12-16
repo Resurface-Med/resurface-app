@@ -255,7 +255,7 @@ export default function Dashboard({ displayName = "",
             </section>
 
             <section data-in="rise" style={{ "--i": 7 }}>
-              <ActivityHeatmap activity={activity} />
+              <ActivityHeatmap activity={activity} userId={userId} />
 
             </section>
 
