@@ -565,12 +565,13 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-key li { position: relative; margin: 0; padding: 18px 24px 18px 52px; border-bottom: 1px solid var(--c-border); font-size: 17.5px; line-height: 1.7; }
 .nm-reader .nm-key li:last-child { border-bottom: 0; }
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 26px; top: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
-.nm-reader .nm-note > section:not(#key) {
+/* Content sections only — not .nm-end (that was the stray grey dash by Test yourself). */
+.nm-reader .nm-note > section:not(#key):not(.nm-end) {
   margin-top: 112px;
   padding-top: 0;
   border-top: 0;
 }
-.nm-reader .nm-note > section:not(#key)::before {
+.nm-reader .nm-note > section:not(#key):not(.nm-end)::before {
   content: "";
   display: block;
   width: 48px;
@@ -579,15 +580,15 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   border-radius: 2px;
   background: color-mix(in srgb, var(--c-text) 22%, transparent);
 }
-.nm-reader .nm-key + section { margin-top: 72px; }
-.nm-reader .nm-note > section:not(#key) > h2 {
+.nm-reader .nm-key + section:not(.nm-end) { margin-top: 72px; }
+.nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 {
   margin: 0 0 18px;
   font-size: clamp(28px, 3vw, 34px);
   font-weight: 600;
   letter-spacing: -.03em;
   line-height: 1.2;
 }
-.nm-reader .nm-note > section:not(#key) > h2 + p {
+.nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 + p {
   margin: 0 0 28px;
   max-width: 42em;
   font-size: 20px;
@@ -595,7 +596,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   line-height: 1.55;
   color: var(--c-text);
 }
-.nm-reader .nm-note > section:not(#key) > p {
+.nm-reader .nm-note > section:not(#key):not(.nm-end) > p {
   max-width: 40em;
   color: color-mix(in srgb, var(--c-text) 88%, var(--c-muted));
 }
@@ -612,10 +613,10 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   .nm-reader .nm-key li::before { left: 18px; top: 24px; }
   .nm-reader .nm-note .nm-key h2 { padding: 14px 16px; }
   .nm-hero__in { padding: 22px 16px 28px; }
-  .nm-reader .nm-note > section:not(#key) { margin-top: 80px; }
-  .nm-reader .nm-key + section { margin-top: 56px; }
-  .nm-reader .nm-note > section:not(#key) > h2 { font-size: 26px; }
-  .nm-reader .nm-note > section:not(#key) > h2 + p { font-size: 18.5px; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) { margin-top: 80px; }
+  .nm-reader .nm-key + section:not(.nm-end) { margin-top: 56px; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 { font-size: 26px; }
+  .nm-reader .nm-note > section:not(#key):not(.nm-end) > h2 + p { font-size: 18.5px; }
 }
 /* Sticky note chrome needs the document to scroll; only the live note —
    a leaving .nm-page during tab-swap must not flip overflow mid-animation. */
