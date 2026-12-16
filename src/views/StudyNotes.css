@@ -564,6 +564,15 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-key ul { list-style: none; margin: 0; padding: 0; }
 .nm-reader .nm-key li { position: relative; margin: 0; padding: 18px 24px 18px 52px; border-bottom: 1px solid var(--c-border); font-size: 17.5px; line-height: 1.7; }
 .nm-reader .nm-key li:last-child { border-bottom: 0; }
+/* The note's general list spacing (section > ul > li) is more specific than
+   the rules above and was adding 18px under every key point and 36px under
+   the list, so each row had a blank strip below its divider. */
+.nm-reader .nm-note .nm-key > ul { margin: 0; }
+.nm-reader .nm-note .nm-key > ul > li { margin: 0; }
+/* Firmer edge and heading, so the box doesn't wash out on white. */
+.nm-reader .nm-key { border-color: rgba(var(--c-ink-rgb), 0.12); }
+.nm-reader .nm-key li { border-bottom-color: rgba(var(--c-ink-rgb), 0.08); }
+.nm-reader .nm-note .nm-key h2 { color: var(--c-sub); border-bottom-color: rgba(var(--c-ink-rgb), 0.1); background: var(--c-surface2); }
 .nm-reader .nm-key li::before { content: ""; position: absolute; left: 26px; top: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
 /* Content sections only — not .nm-end (that was the stray grey dash by Test yourself). */
 .nm-reader .nm-note > section:not(#key):not(.nm-end) {
