@@ -103,6 +103,23 @@ export async function saveAdminCopy(userId, data) {
   catch { return false; }
 }
 
+/* The notes list, titles only (2026-12-16). Same store as Admin, so sign-out
+   wipes it. `at` is kept as passed so a tick does not look like a fresh fetch. */
+export async function readNotesCopy(userId) {
+  if (!userId) return null;
+  try {
+    const row = await run("snapshots", "readonly", s => req2p(s.get(`notes:${userId}`)));
+    if (!row?.data) return null;
+    return { rows: row.data, at: row.at || 0 };
+  } catch { return null; }
+}
+
+export async function saveNotesCopy(userId, rows, at = Date.now()) {
+  if (!userId || !rows) return false;
+  try { await run("snapshots", "readwrite", s => { s.put({ data: rows, at }, `notes:${userId}`); }); return true; }
+  catch { return false; }
+}
+
 /* ── Featured decks ───────────────────────────────────────────────── */
 
 export async function readBundle() {

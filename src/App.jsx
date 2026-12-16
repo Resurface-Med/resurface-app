@@ -1036,6 +1036,8 @@ export default function App() {
       import("./views/ProfileView").catch(quiet);
       import("./views/GenerateMode").catch(quiet);
       import("./views/AnnouncementsView").catch(quiet);
+      import("./views/StudyNotesView").catch(quiet);
+      import("./lib/notesCache").then(m => m.warmNotes(user.id)).catch(quiet);
     };
     const ric = window.requestIdleCallback;
     const id = ric ? ric(warm, { timeout: 3000 }) : setTimeout(warm, 1500);
@@ -1895,7 +1897,7 @@ export default function App() {
           {v === V.LEADERBOARD && <LeaderboardView userId={user.id} />}
 
           {v === V.NOTES && (
-            <StudyNotesView studyYear={studyYear} onStudy={() => go(V.STUDY)}
+            <StudyNotesView userId={user.id} studyYear={studyYear} onStudy={() => go(V.STUDY)}
               onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
           )}
 

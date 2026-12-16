@@ -4,6 +4,7 @@ import Wave from "../ui/Wave";
 import NotesView from "./NotesView";
 import { apiFetch } from "../lib/api";
 import { supabase } from "../lib/supabase";
+import { cachedIndex, cachedNote, readyIndex, loadNote, prefetchNote, patchDone } from "../lib/notesCache";
 import { isOnline } from "../lib/online";
 import { splitMarks, parseBlocks } from "../lib/formatExplain";
 import { Lightbulb, Feather, ListChecks, MessageCircle, ArrowUp, X, Flag, List, Maximize2, Minimize2, Search, BookOpen, ChevronLeft } from "lucide-react";
@@ -210,7 +211,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
                 <h2 className="nm-h2">Notes</h2>
                 <ul>
                   {titleHits.map(n => (
-                    <li key={n.slug}><button type="button" onClick={() => onOpen(n.slug)}><span className="nm-results__line"><Hi text={n.title} q={query} /></span><span className="nm-results__where">Year {n.year}, {n.block}</span><Go /></button></li>
+                    <li key={n.slug}><button type="button" onPointerDown={() => prefetchNote(n.slug)} onClick={() => onOpen(n.slug)}><span className="nm-results__line"><Hi text={n.title} q={query} /></span><span className="nm-results__where">Year {n.year}, {n.block}</span><Go /></button></li>
                   ))}
                 </ul>
               </>}
@@ -219,7 +220,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
                 <ul>
                   {hits.map((h, i) => (
                     <li key={i}>
-                      <button type="button" onClick={() => onOpen(h.slug, plain(h.line))}>
+                      <button type="button" onPointerDown={() => prefetchNote(h.slug)} onClick={() => onOpen(h.slug, plain(h.line))}>
                         <span className="nm-results__line"><Hi text={snippet(plain(h.line), query)} q={query} /></span>
                         <span className="nm-results__where">{h.title}, {h.section}</span>
                         <Go />
@@ -327,7 +328,7 @@ function BlockPage({ block, onBack, onOpen }) {
                   <ul>
                     {ns.map(n => (
                       <li key={n.slug}>
-                        <button type="button" className={n.done ? "is-done" : ""} onClick={() => onOpen(n.slug)}>
+                        <button type="button" className={n.done ? "is-done" : ""} onPointerDown={() => prefetchNote(n.slug)} onClick={() => onOpen(n.slug)}>
                           <span>{n.title}</span>
                           {n.done && <svg viewBox="0 0 16 16" aria-label="Read"><path d="M3.5 8.5l3 3 6-6.5" /></svg>}
                         </button>
@@ -788,7 +789,7 @@ function Rich({ text, bySlugTitle, onOpen }) {
     if (m[1]) parts.push(<b key={i++}>{m[1]}</b>);
     else {
       const slug = bySlugTitle.get(m[2].toLowerCase());
-      parts.push(slug ? <button key={i++} type="button" className="nm-link" onClick={() => onOpen(slug)}>{m[2]}</button> : m[2]);
+      parts.push(slug ? <button key={i++} type="button" className="nm-link" onPointerDown={() => prefetchNote(slug)} onClick={() => onOpen(slug)}>{m[2]}</button> : m[2]);
     }
     last = m.index + m[0].length;
   }
@@ -799,12 +800,18 @@ function Rich({ text, bySlugTitle, onOpen }) {
 const sectionText = s => (s.blocks || []).flatMap(b => b.p ? [b.p] : b.h3 ? [b.h3] : b.ul ? b.ul : b.ol ? b.ol : b.table ? [b.table.head.join(" | "), ...b.table.rows.map(r => r.join(" | "))] : []).map(plain).join("\n");
 
 function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTest }) {
-  const [note, setNote] = useState(null);
+  const [note, setNote] = useState(() => cachedNote(slug));
   const [error, setError] = useState("");
   useEffect(() => {
     let live = true;
-    setNote(null); setError("");
-    rpc("note_get", { s: slug }).then(d => { if (live) { if (d) setNote(d); else setError("That note isn't available."); } }, e => { if (live) setError(e.message); });
+    const hit = cachedNote(slug);
+    setNote(hit);
+    setError("");
+    loadNote(slug).then(d => {
+      if (!live) return;
+      if (d) setNote(d);
+      else if (!cachedNote(slug)) setError("That note isn't available.");
+    }, e => { if (live && !cachedNote(slug)) setError(e.message); });
     return () => { live = false; };
   }, [slug]);
 
@@ -824,6 +831,10 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
   const at = siblings.findIndex(n => n.slug === slug);
   const prev = at > 0 ? siblings[at - 1] : null;
   const next = at >= 0 && at < siblings.length - 1 ? siblings[at + 1] : null;
+  useEffect(() => {
+    if (prev?.slug) prefetchNote(prev.slug);
+    if (next?.slug) prefetchNote(next.slug);
+  }, [prev?.slug, next?.slug]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -1118,8 +1129,8 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
             </section>
             {(prev || next) && (
               <nav className="nm-pager" aria-label="Nearby notes">
-                {prev ? <button type="button" className="nm-prev" onClick={() => onOpen(prev.slug)}>{prev.title}</button> : <span />}
-                {next ? <button type="button" className="nm-next" onClick={() => onOpen(next.slug)}>{next.title}</button> : <span />}
+                {prev ? <button type="button" className="nm-prev" onPointerDown={() => prefetchNote(prev.slug)} onClick={() => onOpen(prev.slug)}>{prev.title}</button> : <span />}
+                {next ? <button type="button" className="nm-next" onPointerDown={() => prefetchNote(next.slug)} onClick={() => onOpen(next.slug)}>{next.title}</button> : <span />}
               </nav>
             )}
             {body.sources && <p className="nm-sources">Source: <Sources text={body.sources} /></p>}
@@ -1136,25 +1147,33 @@ function Topic({ slug, land, index, focus, onFocus, onBack, onOpen, onDone, onTe
 
 /* ── The tab ─────────────────────────────────────────────────────── */
 
-export default function StudyNotesView({ studyYear, onStudy, onTest }) {
+export default function StudyNotesView({ userId, studyYear, onStudy, onTest }) {
   const [tab, setTab] = useState("library");
-  const [index, setIndex] = useState(null);
+  const [index, setIndex] = useState(() => cachedIndex(userId));
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null);   // { slug, land }
   const [place, setPlace] = useState({ year: null, block: null });   // the library: which year, and the block page if one is open
   const [focus, setFocus] = useState(true);   // the note reader hides the sidebar (this session only)
 
   useEffect(() => {
-    rpc("notes_index").then(d => setIndex(d ?? []), e => { setIndex([]); setError(e.message || "Couldn't load the notes."); });
+    let live = true;
+    readyIndex(userId, rows => { if (live) setIndex(rows ?? []); }).catch(() => {
+      if (live && !cachedIndex(userId)) { setIndex([]); setError("Couldn't load the notes."); }
+    });
     rpc("note_opened", { slug: "" }).catch(() => {});
-  }, []);
+    return () => { live = false; };
+  }, [userId]);
   useEffect(() => {
     if (open?.slug) rpc("note_opened", { slug: open.slug }).catch(() => {});
   }, [open?.slug]);
 
   const setDone = (id, on) => {
     setIndex(ix => ix?.map(n => n.id === id ? { ...n, done: on } : n));
-    rpc("note_done_set", { nid: id, on_: on }).catch(() => setIndex(ix => ix?.map(n => n.id === id ? { ...n, done: !on } : n)));
+    patchDone(userId, id, on);
+    rpc("note_done_set", { nid: id, on_: on }).catch(() => {
+      setIndex(ix => ix?.map(n => n.id === id ? { ...n, done: !on } : n));
+      patchDone(userId, id, !on);
+    });
   };
 
   if (tab === "mine" && !open) return <NotesView onStudy={onStudy} switcher={<Switcher tab={tab} onTab={setTab} />} />;
