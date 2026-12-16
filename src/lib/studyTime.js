@@ -2,18 +2,27 @@ import { useEffect, useRef } from "react";
 
 /**
  * Time studied (2026-10-26). The clock runs while a question is on screen.
- * A hidden tab does not count, and neither does a question left sitting:
- * after a few minutes with no tap or key, the count stops until they come
- * back. A laptop asleep on the question therefore adds at most that wait,
- * not the whole gap.
+ * A hidden tab does not count, and neither does a page left sitting:
+ * after a few minutes with no tap, key or scroll, the count stops until
+ * they come back. A laptop asleep on the page therefore adds at most that
+ * wait, not the whole gap. Scrolling counts: a wheel and a finger already
+ * down are not new taps, and a long note is read by moving down it.
  */
 export const STUDY_IDLE_MS = 3 * 60 * 1000;
 
 /** Milliseconds of one slice that count. `idleMs` is how long it has already
- *  been since the last tap or key, at the start of the slice. */
+ *  been since the last tap, key or scroll, at the start of the slice. */
 export function studySliceMs(elapsedMs, idleMs, idleLimit = STUDY_IDLE_MS) {
   if (elapsedMs <= 0 || idleMs >= idleLimit) return 0;
   return Math.min(elapsedMs, idleLimit - idleMs);
+}
+
+/** A short stay, under half a minute, still reads as time rather than 0m. */
+export function formatNoteTime(seconds) {
+  const s = Number(seconds) || 0;
+  if (s <= 0) return "";
+  if (s < 30) return "<1m";
+  return formatStudyTime(s);
 }
 
 /** "46m", "2h", "2h 14m". The nearest minute. */
@@ -28,8 +37,8 @@ export function formatStudyTime(seconds) {
 
 /**
  * Adds up foreground time and hands it over in whole seconds. `active` is
- * a question being on screen. The callback gets a small delta, not a total,
- * so the caller can add it to whatever they already had.
+ * the page being the one on screen. The callback gets a small delta, not a
+ * total, so the caller can add it to whatever they already had.
  */
 export function useStudyClock(active, onSeconds) {
   const onSecondsRef = useRef(onSeconds);
@@ -79,6 +88,7 @@ export function useStudyClock(active, onSeconds) {
     window.addEventListener("pointerdown", bump, true);
     window.addEventListener("keydown", bump, true);
     window.addEventListener("wheel", bump, true);
+    window.addEventListener("scroll", bump, true);
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
@@ -86,6 +96,7 @@ export function useStudyClock(active, onSeconds) {
       window.removeEventListener("pointerdown", bump, true);
       window.removeEventListener("keydown", bump, true);
       window.removeEventListener("wheel", bump, true);
+      window.removeEventListener("scroll", bump, true);
       step(performance.now());
       flush();
     };

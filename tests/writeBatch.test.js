@@ -40,6 +40,13 @@ describe("addToBatch", () => {
     held = addToBatch(held, { kind: "study-time", userId: me, seconds: 615 });
     expect(held.map(o => o.count ?? o.seconds)).toEqual([5, 615]);
   });
+  it("keeps every slice of time in Notes, and will wait to send it", () => {
+    let held = addToBatch([], { kind: "note-time", userId: me, seconds: 15 });
+    held = addToBatch(held, { kind: "note-time", userId: me, seconds: 15 });
+    expect(held).toHaveLength(2);
+    expect(batchBody(held)).toEqual([{ k: "note-time", r: { secs: 15 } }, { k: "note-time", r: { secs: 15 } }]);
+    expect(allLazy(held)).toBe(true);
+  });
 });
 
 describe("batchBody", () => {

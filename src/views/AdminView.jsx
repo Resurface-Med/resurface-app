@@ -16,6 +16,7 @@ import { TrendChart, Spark } from "../ui/Chart";
 import { confirm } from "../ui/Confirm";
 import Popover, { MenuItems } from "../ui/Popover";
 import { StreakNudge, FlamesNudge, LeaderNudge, InviteNudge, MilestoneNudge, MILESTONES, HomeScreenNudge, ImproveNudge, DayOneNudge, ComboPreview, PassedNudge, BestNudge, showPreview } from "../ui/Nudges";
+import { formatNoteTime } from "../lib/studyTime";
 
 /**
  * Admin, redone for where Resurface is now (2026-10-26): a few dozen
@@ -386,10 +387,12 @@ function Limits() {
 }
 
 /* ── Activity ─────────────────────────────────────────────────────────
-   Who studied, signed up or generated on a day: a month at a time, Monday
-   first, back through six months, with the day's people beside it. The
-   day is the student's own local day. Search narrows that list by name
-   or email, for whichever category is selected. */
+   Who studied, signed up, generated or opened Notes on a day: a month at
+   a time, Monday first, back through six months, with the day's people
+   beside it. The day is the student's own local day. Search narrows that
+   list by name or email, for whichever category is selected. Notes shows
+   how long the tab was on screen, from the day that started being
+   recorded. A day before that only knows that they opened it. */
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const parseDay = key => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
 function monthCells(year, month) {
@@ -437,7 +440,15 @@ function Activity() {
   };
   const studiedBy = useMemo(() => index(daily.rows), [daily.rows]);
   const generatedBy = useMemo(() => index(generated.rows), [generated.rows]);
-  const notesBy = useMemo(() => index(notes.rows), [notes.rows]);
+  const notesBy = useMemo(() => {
+    const all = new Map();
+    for (const r of notes.rows ?? []) {
+      const key = String(r.day).slice(0, 10);
+      if (!all.has(key)) all.set(key, new Map());
+      all.get(key).set(r.user_id, { notes: Number(r.notes) || 0, seconds: Number(r.seconds) || 0 });
+    }
+    return all;
+  }, [notes.rows]);
   const signedBy = useMemo(() => {
     const all = new Map();
     for (const p of rows ?? []) {
@@ -452,12 +463,19 @@ function Activity() {
 
   const byId = useMemo(() => new Map((rows ?? []).map(p => [p.user_id, p])), [rows]);
   const list = [...(source.get(day) ?? new Map())]
-    .map(([id, n]) => ({ p: byId.get(id), n })).filter(x => x.p)
-    /* Sign-ups newest first, by when they joined (Rafil, 2026-11-10); the
-       rest by how much they did. */
+    .map(([id, val]) => ({
+      p: byId.get(id),
+      n: mode === "notes" ? val.notes : val,
+      seconds: mode === "notes" ? val.seconds : 0,
+    })).filter(x => x.p)
+    /* Sign-ups newest first, by when they joined (Rafil, 2026-11-10).
+       Notes by time on screen, then by how many they opened. The rest by
+       how much they did. */
     .sort((a, b) => (mode === "signed" ? new Date(b.p.joined) - new Date(a.p.joined) : 0)
-      || b.n - a.n || nameOf(a.p).localeCompare(nameOf(b.p)));
+      || (mode === "notes" ? (b.seconds - a.seconds) || (b.n - a.n) : (b.n - a.n))
+      || nameOf(a.p).localeCompare(nameOf(b.p)));
   const total = list.reduce((a, x) => a + x.n, 0);
+  const timeTotal = list.reduce((a, x) => a + x.seconds, 0);
   const m = MODES.find(x => x.k === mode);
   const q = find.trim().toLowerCase();
   const shown = q
@@ -510,16 +528,20 @@ function Activity() {
           <div className="ax-act__stats">
             <span><strong>{list.length}</strong> {mode === "signed" ? (list.length === 1 ? "sign-up" : "sign-ups") : list.length === 1 ? "person" : "people"}</span>
             {mode !== "signed" && <span><strong>{nf(total)}</strong> {mode === "generated" ? "generated" : mode === "notes" ? "opened" : "answered"}</span>}
+            {mode === "notes" && timeTotal > 0 && <span><strong>{formatNoteTime(timeTotal)}</strong> in notes</span>}
           </div>
           <input className="ax-search ax-act__search" type="search" value={find} onChange={e => setFind(e.target.value)}
             placeholder="Search names and emails" aria-label="Search names and emails" />
           {(mode === "generated" && generated.error) || (mode === "notes" && notes.error) ? <Empty>{mode === "notes" ? notes.error : generated.error}</Empty> : list.length === 0 ? <p className="ax-quiet">{m.none}</p> : shown.length === 0 ? <p className="ax-quiet">Nobody matches.</p> : (
             <ul className="ax-rows">
-              {shown.map(({ p, n }) => (
+              {shown.map(({ p, n, seconds }) => (
                 <li key={p.user_id}>
                   <span className="ax-who">{nameOf(p)}{p.study_year ? <span className="ax-year">Y{p.study_year}</span> : null}</span>
                   {mode === "signed" && <span className="ax-when" title={new Date(p.joined).toLocaleString("en-GB")}>{joinedAgo(p.joined)}</span>}
-                  <span className={(mode === "signed" || mode === "notes") && !n ? "ax-meta" : "ax-num"}>{mode === "signed" && !n ? "Not started" : mode === "notes" && !n ? "Library" : nf(n)}</span>
+                  <span className={(mode === "signed" && !n) || (mode === "notes" && !n && !seconds) ? "ax-meta" : "ax-num"}
+                    title={mode === "notes" && seconds && n ? `${nf(n)} opened` : undefined}>
+                    {mode === "signed" && !n ? "Not started" : mode === "notes" && seconds ? formatNoteTime(seconds) : mode === "notes" && !n ? "Library" : nf(n)}
+                  </span>
                 </li>
               ))}
             </ul>

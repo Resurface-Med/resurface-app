@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatStudyTime, studySliceMs, STUDY_IDLE_MS } from "../src/lib/studyTime.js";
+import { formatStudyTime, formatNoteTime, studySliceMs, STUDY_IDLE_MS } from "../src/lib/studyTime.js";
 
 describe("studySliceMs", () => {
   it("counts a slice while they are still there", () => {
@@ -31,5 +31,15 @@ describe("formatStudyTime", () => {
   it("rounds to the nearest minute", () => {
     expect(formatStudyTime(59 * 60 + 40)).toBe("1h");
     expect(formatStudyTime(90)).toBe("2m");
+  });
+});
+
+describe("formatNoteTime", () => {
+  it("keeps a short stay visible, then reads like study time", () => {
+    expect(formatNoteTime(0)).toBe("");
+    expect(formatNoteTime(20)).toBe("<1m");
+    expect(formatNoteTime(29)).toBe("<1m");
+    expect(formatNoteTime(30)).toBe("1m");
+    expect(formatNoteTime(2 * 3600 + 14 * 60)).toBe("2h 14m");
   });
 });

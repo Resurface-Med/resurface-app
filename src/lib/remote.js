@@ -248,6 +248,8 @@ function apply(op) {
       return supabase.from("profiles").update({ daily_goal: op.goal, updated_at: new Date().toISOString() }).eq("id", op.userId);
     case "study-time":
       return supabase.rpc("set_study_seconds", { secs: op.seconds });
+    case "note-time":
+      return supabase.rpc("set_note_seconds", { secs: op.seconds });
     case "profile":
       return supabase.from("profiles").update({
         ...(op.displayName !== undefined ? { display_name: op.displayName } : {}),
@@ -1453,6 +1455,7 @@ export const remote = {
     : send({ kind: "note-remove", userId, questionId })),
   activity: (userId, day, count)  => send({ kind: "activity", userId, day, count }),
   studyTime: (userId, seconds) => send({ kind: "study-time", userId, seconds }),
+  noteTime: (userId, seconds) => send({ kind: "note-time", userId, seconds }),
   streak:   (userId, s)           => send({ kind: "streak", userId, current: s.streak, longest: s.longest, lastDate: s.lastDate }),
   goal:     (userId, goal)        => send({ kind: "goal", userId, goal }),
   profile:  (userId, patch)       => send({

@@ -53,6 +53,11 @@ export const BATCHED = {
     key: () => "study-time",
     lazy: true,
   },
+  /* A slice, not a total: each one is added, so none replaces another. */
+  "note-time": {
+    row: op => ({ secs: op.seconds }),
+    lazy: true,
+  },
   "session-save": {
     row: op => op.rec,
     key: op => `session:${op.rec?.id}`,
@@ -87,7 +92,7 @@ export function batchBody(ops) {
   return ops.map(op => ({ k: op.kind, r: BATCHED[op.kind].row(op) }));
 }
 
-/** True when every op held may wait (study time alone). */
+/** True when every op held may wait: study time, or time in Notes. */
 export function allLazy(ops) {
   return ops.length > 0 && ops.every(op => BATCHED[op.kind]?.lazy);
 }

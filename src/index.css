@@ -11913,7 +11913,8 @@ button.dp3-row:hover { background: var(--c-card-solid); }
 .ax-cal__c { align-self: flex-end; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ax-act__title { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
 .ax-act__day .ax-note { margin-top: 2px; }
-.ax-act__stats { display: flex; gap: 22px; margin: 14px 0 4px; font-size: 14px; color: var(--c-muted); }
+.ax-act__stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0 4px; font-size: 14px; color: var(--c-muted); }
+.ax-act__stats > span { white-space: nowrap; }
 .ax-act__stats strong { font-size: 26px; font-weight: 600; color: var(--c-text); margin-right: 4px; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
 .ax-act__search { width: 100%; flex: none; margin: 16px 0 2px; }
 
