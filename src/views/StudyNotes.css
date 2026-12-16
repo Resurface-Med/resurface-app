@@ -214,11 +214,11 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 @media (prefers-reduced-motion: reduce) { .nm-askmenu, .nm-ask, .nm-ask__scrim { animation: none; } }
 
 /* Diagrams (trial). */
-/* Keep figures small enough that prose stays visible beside/above them —
-   width:100% on a 1280px column made diagrams fill the laptop. */
+/* Sized so diagrams stay readable without eating the whole laptop —
+   full column width was too big; 400×260 was a touch small. */
 .nm-fig {
   margin: 28px auto 36px;
-  max-width: min(400px, 100%);
+  max-width: min(560px, 100%);
 }
 .nm-fig__img {
   border-radius: 14px;
@@ -230,7 +230,7 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: min(260px, 32vh);
+  max-height: min(380px, 42vh);
   height: auto;
   margin: 0 auto;
   object-fit: contain;
