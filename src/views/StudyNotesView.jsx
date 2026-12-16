@@ -1063,13 +1063,21 @@ export default function StudyNotesView({ studyYear, onStudy, onTest }) {
   };
 
   if (tab === "mine" && !open) return <NotesView onStudy={onStudy} switcher={<Switcher tab={tab} onTab={setTab} />} />;
+  /* Library: page-band / wave / sheet as direct descendants of the view root
+     (same shape as Home) so tab-swap band measurement stays honest. nm-enter
+     only wraps an open note. */
+  if (!open) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
+        <Library index={index} error={error} studyYear={studyYear} place={place} onPlace={setPlace} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} tab={tab} onTab={setTab} />
+      </div>
+    );
+  }
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
-      <div key={open ? `n-${open.slug}` : "lib"} className="nm-enter" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        {open
-          ? <Topic slug={open.slug} land={open.land} index={index} focus={focus} onFocus={() => setFocus(f => !f)}
-              onBack={() => { const n = index?.find(x => x.slug === open.slug); if (n) setPlace({ year: n.year, block: n.block }); setOpen(null); }} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} onDone={setDone} onTest={onTest} />
-          : <Library index={index} error={error} studyYear={studyYear} place={place} onPlace={setPlace} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} tab={tab} onTab={setTab} />}
+      <div key={`n-${open.slug}`} className="nm-enter" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+        <Topic slug={open.slug} land={open.land} index={index} focus={focus} onFocus={() => setFocus(f => !f)}
+          onBack={() => { const n = index?.find(x => x.slug === open.slug); if (n) setPlace({ year: n.year, block: n.block }); setOpen(null); }} onOpen={(s, land) => setOpen({ slug: s, land: land || null })} onDone={setDone} onTest={onTest} />
       </div>
     </div>
   );

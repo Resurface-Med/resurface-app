@@ -445,14 +445,21 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .nm-reader .nm-table td { padding: 18px 22px 18px 0; }
 .nm-reader .nm-table td:first-child { width: auto; min-width: 120px; max-width: 220px; }
 @media (max-width: 600px) { .nm-reader { padding-top: 16px; } .nm-reader .nm-note { font-size: 17px; } .nm-h1 { font-size: 29px; } .nm-reader .nm-key li { font-size: 16.5px; padding: 12px 16px 12px 38px; } .nm-reader .nm-key li::before { left: 18px; top: 22px; } .nm-reader .nm-note .nm-key h2 { padding: 11px 16px; } .nm-hero__in { padding-top: 18px; } }
-/* Let the document scroll under the note, so its top bar can stick.
-   Kill rubber-band so the blue field can’t peek above the white chrome. */
-.app-main:has(.nm-page) { overflow: visible; overscroll-behavior-y: none; }
-.app-content:has(.nm-page) { overflow: clip; overscroll-behavior-y: none; }
-/* Xmas leaves 56px of blue under the lights for band titles — a note is a
-   white sheet, so pull that padding and let the bar cover the bulbs. */
-.app-shell.is-xmas:not(.is-session):has(.view-swap:not(.is-leaving) .nm-page) > .app-content {
-  padding-top: 0;
+/* Sticky note chrome needs the document to scroll; only the live note —
+   a leaving .nm-page during tab-swap must not flip overflow mid-animation. */
+.app-main:has(.view-swap:not(.is-leaving) .nm-page) {
+  overflow: visible;
+  overscroll-behavior-y: none;
+}
+.app-content:has(.view-swap:not(.is-leaving) .nm-page) {
+  overflow: clip;
+  overscroll-behavior-y: none;
+}
+/* Cover the Christmas strip on the note itself — never toggle .app-content
+   padding-top (that jumps the wave during tab swaps). Negative margin pulls
+   the opaque .nm-top under the bulbs; shell padding stays 56px for library/Home. */
+.app-shell.is-xmas:not(.is-session) .nm-page {
+  margin-top: -56px;
 }
 
 /* ── Motion (2026-12-15): iOS curves, short, nothing that loops ─────── */
