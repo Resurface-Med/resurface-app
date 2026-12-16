@@ -224,7 +224,7 @@ export default function StatsView({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+      <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <h1 data-in="left" style={{ ...h1, margin: 0, "--i": 0 }}>Progress</h1>
         {summary && (
           <p className="prog-lead" data-in="left" style={{ "--i": 1 }}>
@@ -234,6 +234,8 @@ export default function StatsView({
         )}
       </div>
 
+      </div>
+      <div className="page-follow">
       <Wave from="transparent" to="var(--c-surface2)" />
 
       <div style={{ background: "var(--c-surface2)", flex: 1, display: "flex", flexDirection: "column" }}>
@@ -286,6 +288,7 @@ export default function StatsView({
             )}
           </div>
         )}
+      </div>
       </div>
     </div>
   );

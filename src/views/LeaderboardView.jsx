@@ -112,7 +112,7 @@ export default function LeaderboardView({ userId }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
-      <div className="page-band lb-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+      <div className="page-band-clip"><div className="page-band lb-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <div>
         <h1 data-in="left" style={{ ...h1, margin: 0, "--i": 0 }}>Leaderboard</h1>
         <p style={{ marginTop: 8, fontSize: 15, color: OF.soft, fontWeight: 500, letterSpacing: -0.2, maxWidth: "36em" }}>
@@ -127,6 +127,8 @@ export default function LeaderboardView({ userId }) {
             band the same height before and after the fetch. */}
       </div>
 
+      </div>
+      <div className="page-follow">
       <Wave from="transparent" to="var(--c-card-solid)" />
 
       <div style={{ background: "var(--c-card-solid)", flex: 1, position: "relative" }}>
@@ -246,6 +248,7 @@ export default function LeaderboardView({ userId }) {
             </ol>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

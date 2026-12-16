@@ -10,12 +10,11 @@
  * hairline when the scaled height lands on a subpixel.
  */
 export default function Wave({ from, to, flip = false, height, className }) {
-  /* The sheet below is pulled up a pixel so the two always overlap. Through
-     a view switch the wave and the sheet are transformed together but
-     composited apart, and two layers landing on different sides of a
-     device pixel leave a hairline of the field between them — a blue
-     stitch across the page, right under the swoosh. An overlap has nowhere
-     to show: the bottom pixel of the wave is already the sheet's colour. */
+  /* The sheet below is pulled up a pixel so the two always overlap. During
+     a tab switch they travel inside .page-follow, one layer; the overlap
+     is what covers a device pixel if a view ever moves them apart again.
+     The bottom pixel of the wave is already the sheet's colour, so the
+     overlap has nowhere to show. */
   return (
     <div className={className} style={{ lineHeight: 0, background: from, marginBottom: -1 }} aria-hidden="true">
       <svg

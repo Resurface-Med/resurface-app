@@ -186,7 +186,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
 
   return (
     <>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+      <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <h1 className="nm-title">Notes</h1>
         <Switcher tab={tab} onTab={onTab} />
         {/* Search stays in the band even while loading so the wave lands on
@@ -196,6 +196,8 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
           <input placeholder="Search the notes" value={q} onChange={e => setQ(e.target.value)} aria-label="Search the notes" disabled={!index?.length} />
         </label>
       </div>
+      </div>
+      <div className="page-follow">
       <Wave className="page-wave" from="transparent" to="var(--c-card-solid)" height="clamp(28px, min(4vw, 6vh), 64px)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 56 }}>
@@ -253,6 +255,7 @@ function Library({ index, error, studyYear, place, onPlace, onOpen, tab, onTab }
           </>}
         </div>
       </div>
+      </div>
     </>
   );
 }
@@ -291,7 +294,7 @@ function BlockPage({ block, onBack, onOpen }) {
 
   return (
     <div className="nm-block" style={bc(block.name)}>
-      <div className="page-band nm-block-band" style={{ ...blockBand, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+      <div className="page-band-clip"><div className="page-band nm-block-band" style={{ ...blockBand, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <button type="button" className="nm-bandback" onClick={onBack}><ChevronLeft size={18} strokeWidth={2.6} aria-hidden="true" />Notes</button>
         <div className="nm-bhead">
           <div>
@@ -304,6 +307,8 @@ function BlockPage({ block, onBack, onOpen }) {
           <input placeholder={`Search ${block.name}`} value={q} onChange={e => setQ(e.target.value)} aria-label={`Search ${block.name}`} />
         </label>
       </div>
+      </div>
+      <div className="page-follow">
       <Wave className="page-wave" from="transparent" to="var(--c-card-solid)" height="clamp(28px, min(4vw, 6vh), 64px)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div className="nm-blist nm-block-band" style={{ ...blockBand, paddingTop: "clamp(16px, 2.6vh, 28px)", paddingBottom: 64 }}>
@@ -340,6 +345,7 @@ function BlockPage({ block, onBack, onOpen }) {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
@@ -1177,8 +1183,8 @@ export default function StudyNotesView({ userId, studyYear, onStudy, onTest }) {
   };
 
   if (tab === "mine" && !open) return <NotesView onStudy={onStudy} switcher={<Switcher tab={tab} onTab={setTab} />} />;
-  /* Library: page-band / wave / sheet as direct descendants of the view root
-     (same shape as Home) so tab-swap band measurement stays honest. nm-enter
+  /* Library: the band in its clip, then page-follow (wave + sheet) as one
+     mass, same shape as Home, so the tab swap measures one edge. nm-enter
      only wraps an open note. */
   if (!open) {
     return (

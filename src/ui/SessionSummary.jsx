@@ -95,7 +95,7 @@ export default function SessionSummary({ results, title, onRestart, onChangeSett
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(24px, 4vh, 40px)", paddingBottom: "clamp(22px, 3vh, 32px)" }}>
+      <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(24px, 4vh, 40px)", paddingBottom: "clamp(22px, 3vh, 32px)" }}>
         <span style={eyebrowField} data-in="left">{title}</span>
 
         {/* The count leads, because it carries the sample size; the
@@ -113,6 +113,8 @@ export default function SessionSummary({ results, title, onRestart, onChangeSett
         </p>
       </div>
 
+      </div>
+      <div className="page-follow">
       <Wave from="transparent" to="var(--c-card-solid)" />
 
       <div
@@ -234,6 +236,7 @@ export default function SessionSummary({ results, title, onRestart, onChangeSett
             </p>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

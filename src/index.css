@@ -7060,17 +7060,17 @@ html.is-deck-dragging * {
 
 @keyframes rs-rise {
   from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 1; transform: none; }
 }
 
 @keyframes rs-left {
   from { opacity: 0; transform: translate3d(-16px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 1; transform: none; }
 }
 
 @keyframes rs-right {
   from { opacity: 0; transform: translate3d(16px, 0, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* The overshoot is in the keyframe rather than the easing, so the bounce lands
@@ -7079,13 +7079,13 @@ html.is-deck-dragging * {
    two movements, and the second one is the one you notice. */
 @keyframes rs-pop {
   0%   { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 1; transform: none; }
 }
 
 /* scaleX, not width: width is layout and would re-flow every frame. */
 @keyframes rs-grow {
   from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+  to   { transform: none; }
 }
 
 /* One curve for the whole app, eased at both ends.
@@ -7131,10 +7131,11 @@ html.is-deck-dragging * {
    changed shade mid-slide. And a rectangle of blue met the sheet's curve
    badly. A field that never moves has neither problem.
 
-   Nothing here needs a hook in the markup: the band is already
-   `.page-band` in every view, and everything after it — the wave and the
-   sheet it tops — is `.page-band ~ *`, travelling as one mass because it
-   is one thing. */
+   The band and the sheet are two elements, not a list of siblings.
+   `.page-band-clip` stays put and clips; `.page-band` rolls inside it.
+   `.page-follow` is the wave and the sheet, so they are one layer and
+   cannot land a pixel apart. Animating every sibling on its own is what
+   left the blue stitch under the swoosh. */
 .view-stack {
   display: grid;
 }
@@ -7180,54 +7181,57 @@ html.is-deck-dragging * {
 }
 @keyframes session-dismiss { to { transform: translate3d(0, 100%, 0); } }
 
-/* The sheet runs to the foot of the page, so it starts a screen below. */
-.view-swap.is-entering .page-band ~ * {
-  will-change: transform;
-  animation: sheet-rise 0.52s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+/* One still window, one moving band. The clip is overflow, not an animated
+   clip-path: a clip-path and a transform on the same element run on
+   different clocks, and the edge jitters. 100% is the band's own height,
+   which is also the clip's height, so the window never has to be measured. */
+.page-band-clip {
+  flex-shrink: 0;
+  min-width: 0;
 }
-@keyframes sheet-rise { from { transform: translate3d(0, 100dvh, 0); } }
+/* Wave and sheet, one box. A transform here promotes a single layer, so
+   the two cannot round onto different sides of a device pixel. */
+.page-follow {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
 
-/* And the old sheet settles onto the same line, by the difference between
-   the two band heights, which App.jsx measures onto `--band-delta`. Zero
-   when it is not known, which is simply the old behaviour. Same length and
-   same curve as the rise, so the two waves arrive together. */
-.view-swap.is-leaving .page-band ~ * {
-  will-change: transform;
-  animation: sheet-settle 0.52s cubic-bezier(0.4, 0, 0.2, 1) both;
+@media (prefers-reduced-motion: no-preference) {
+  /* Held until App has written --band-delta and --sheet-rise. Starting
+     earlier and correcting is the hitch. */
+  .view-swap.is-measured.is-entering .page-band-clip,
+  .view-swap.is-measured.is-leaving .page-band-clip {
+    overflow: hidden;
+  }
+  .view-swap.is-measured.is-entering .page-band {
+    animation: band-on 0.52s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+  .view-swap.is-measured.is-leaving .page-band {
+    animation: band-off 0.52s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  /* The sheet runs to the foot of the page, so it starts a screen below.
+     The distance is a pixel count taken once, not 100dvh, which moves if
+     the browser chrome does. No will-change: pinning the layer and then
+     dropping it snaps a device pixel after the motion has already stopped.
+     The fill is backwards, so the end is the element's own transform and
+     taking the class off does not move it. */
+  .view-swap.is-measured.is-entering .page-follow {
+    animation: sheet-rise 0.52s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+  .view-swap.is-measured.is-leaving .page-follow {
+    animation: sheet-settle 0.52s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
 }
+@keyframes band-on { from { transform: translate3d(0, 100%, 0); } }
+@keyframes band-off { to { transform: translate3d(0, -100%, 0); } }
+@keyframes sheet-rise { from { transform: translate3d(0, var(--sheet-rise, 100dvh), 0); } }
+/* The old sheet settles onto the same line, by the difference between the
+   two wave tops, which App.jsx measures onto `--band-delta`. Same length
+   and same curve as the rise, so the two edges arrive together. */
 @keyframes sheet-settle { to { transform: translate3d(0, var(--band-delta, 0px), 0); } }
-
-/* The band's contents hand over as a roll: the one you are leaving slides
-   up and disappears behind the top of the band, the one you asked for
-   rises into place from behind the bottom of it, both at once. The two
-   halves tile exactly — at any instant the lower part of the old is above
-   the upper part of the new, and together they fill the band — so it is
-   never empty, never doubled, and nothing has to be faded to hide it.
-   Everything on screen is travelling upward, the sheet included.
- *
- * The clip has to travel with the transform to bring this off, because
- * clip-path is applied in the element's own coordinates and so moves with
- * it. Sliding up by its own height while clipping its top by the same
- * amount leaves the visible window exactly where the band already was,
- * which is what makes it read as content moving behind a fixed edge
- * rather than as a box sliding around. Both are percentages of the same
- * height, so they stay in step at any easing. */
-.view-swap.is-leaving .page-band {
-  will-change: transform, clip-path;
-  animation: band-roll-off 0.46s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-.view-swap.is-entering .page-band {
-  will-change: transform, clip-path;
-  animation: band-roll-on 0.46s cubic-bezier(0.4, 0, 0.2, 1) backwards;
-}
-@keyframes band-roll-off {
-  from { transform: translate3d(0, 0, 0);     clip-path: inset(0 0 0 0); }
-  to   { transform: translate3d(0, -100%, 0); clip-path: inset(100% 0 0 0); }
-}
-@keyframes band-roll-on {
-  from { transform: translate3d(0, 100%, 0); clip-path: inset(0 0 100% 0); }
-  to   { transform: translate3d(0, 0, 0);    clip-path: inset(0 0 0 0); }
-}
 
 /* The rise is the motion. The contents inside it keep still and ride, or
    there are a dozen small entrances happening inside one large one. A
@@ -7250,7 +7254,7 @@ html.is-deck-dragging * {
   }
   @keyframes rs-rise {
     from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.995); }
-    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    to   { opacity: 1; transform: none; }
   }
   @keyframes rs-left  { from { opacity: 0; transform: translate3d(-12px, 0, 0); } to { opacity: 1; transform: none; } }
   @keyframes rs-right { from { opacity: 0; transform: translate3d(12px, 0, 0); }  to { opacity: 1; transform: none; } }
@@ -7258,10 +7262,10 @@ html.is-deck-dragging * {
 
 @media (prefers-reduced-motion: reduce) {
   [data-in] { animation: none; }
-  .view-swap.is-entering .page-band,
-  .view-swap.is-leaving .page-band,
-  .view-swap.is-entering .page-band ~ *,
-  .view-swap.is-leaving .page-band ~ * { animation: none; }
+  .view-swap.is-measured.is-entering .page-band,
+  .view-swap.is-measured.is-leaving .page-band,
+  .view-swap.is-measured.is-entering .page-follow,
+  .view-swap.is-measured.is-leaving .page-follow { animation: none; }
   /* With the motion gone there is nothing to hold the old page behind for,
      and leaving it there would show two headings at once. */
   .view-swap.is-leaving { display: none; }
@@ -11058,8 +11062,9 @@ button.dp3-row:hover { background: var(--c-card-solid); }
     max-height: var(--app-vh);
     overflow: hidden;
   }
-  .home-welcome > .page-band,
-  .home-welcome > .page-wave { flex-shrink: 0; }
+  .home-welcome > .page-band-clip { flex-shrink: 0; }
+  .home-welcome > .page-follow { min-height: 0; }
+  .home-welcome .page-wave { flex-shrink: 0; }
   .home-welcome .home-sheet {
     min-height: 0;
     display: flex;

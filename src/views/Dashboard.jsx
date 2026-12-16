@@ -128,7 +128,7 @@ export default function Dashboard({ displayName = "",
   return (
     <div className={showWelcome ? "home-welcome" : undefined} style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
       {/* ── Blue field: who you are, and the one thing to do ───────── */}
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(20px, 3vh, 30px)" }}>
+      <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(20px, 3vh, 30px)" }}>
         <header style={{
           display: "flex", justifyContent: "space-between", alignItems: "flex-end",
           gap: 20, flexWrap: "wrap",
@@ -182,6 +182,8 @@ export default function Dashboard({ displayName = "",
         )}
       </div>
 
+      </div>
+      <div className="page-follow">
       <Wave className="page-wave" from="transparent" to="var(--c-card-solid)" height="clamp(28px, min(4vw, 6vh), 64px)" />
 
       {/* ── Sheet: where you stand, and what you've been doing ─────── */}
@@ -260,6 +262,7 @@ export default function Dashboard({ displayName = "",
           </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -632,10 +632,12 @@ function BatchWindow({ jobs, onCancel, onRetry, onContinue }) {
 function Shell({ title, sub, children, footer, maxWidth = 720, sheet = "var(--c-card-solid)" }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
+      <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(18px, 2.8vh, 28px)" }}>
         <h1 data-in="left" style={{ ...h1, margin: 0, "--i": 0 }}>{title}</h1>
         {sub ? <p className="gen-field-sub">{sub}</p> : null}
       </div>
+      </div>
+      <div className="page-follow">
       <Wave from="transparent" to={sheet} />
       <div style={{ background: sheet, flex: 1 }}>
         <div style={{
@@ -648,6 +650,7 @@ function Shell({ title, sub, children, footer, maxWidth = 720, sheet = "var(--c-
         </div>
       </div>
       {footer}
+      </div>
     </div>
   );
 }

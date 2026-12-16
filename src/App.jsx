@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, Component, lazy, Suspense } from "react";
+import { flushSync } from "react-dom";
 
 class ErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { error: null }; }
@@ -1261,6 +1262,10 @@ export default function App() {
    */
   const [leaving, setLeaving] = useState(null);
   const [shownFor, setShownFor] = useState(view);
+  /* The roll waits for these. A class added on the node would be wiped the
+     next time this renders, and the animation would restart mid-slide. */
+  const [swapMeasured, setSwapMeasured] = useState(false);
+  const [swapHold, setSwapHold] = useState(false);
   if (shownFor !== view) {
     /* Set during render rather than in an effect: an effect would let one
        frame of the new view paint alone before the old one was put behind
@@ -1330,9 +1335,14 @@ export default function App() {
     return () => window.removeEventListener("wheel", onWheel);
   }, []);
   useLayoutEffect(() => {
-    if (!switching) return;
+    if (!switching) {
+      setSwapMeasured(false);
+      setSwapHold(false);
+      return;
+    }
     let done = false;
-    const apply = () => {
+    const apply = (sync) => {
+    if (done) return;
     const root = stackRef.current;
     const out = root?.querySelector(".view-swap.is-leaving");
     const arriving = root?.querySelector(".view-swap.is-entering");
@@ -1350,16 +1360,20 @@ export default function App() {
      * thing — a study session has none — and waiting for one would never
      * end. That case falls through and is handled below.
      *
-     * Landing late is safe either way: a custom property inside a keyframe
-     * is re-resolved when it changes, so a delta that arrives a tick after
-     * the settle has started still steers it, and that early on the
-     * distance covered is too small to see.
+     * The roll does not start until this has run. The classes that play it
+     * are rendered from swapMeasured, so the first frame already has the
+     * measured distance. Starting at zero and correcting is a hitch.
      */
     if (!out || !arriving || !arriving.firstElementChild) return;
     done = true;
 
     const outBand = out.querySelector(".page-band");
     const inBand = arriving.querySelector(".page-band");
+    const edgeOf = band => {
+      const clip = band.closest(".page-band-clip") || band;
+      const next = clip.nextElementSibling;
+      return next ? next.getBoundingClientRect().top : band.getBoundingClientRect().bottom;
+    };
 
     /*
      * Send the arriving view to the top, and hold the one leaving where it
@@ -1379,51 +1393,69 @@ export default function App() {
      * at its top, which is where a tab should start.
      */
     const scroller = root.closest(".app-main");
+    let hold = false;
     if (scroller && scroller.scrollTop > 0) {
       out.style.setProperty("--scroll-hold", `${-scroller.scrollTop}px`);
-      out.classList.add("is-held");
+      hold = true;
       scroller.scrollTop = 0;
+    } else {
+      out.style.removeProperty("--scroll-hold");
     }
 
-    /* Everything past here needs both bands. A session has none. */
-    if (!outBand || !inBand) return;
-    /* offsetHeight is layout, so the band's own roll does not disturb it. */
-    out.style.setProperty("--band-delta", `${inBand.offsetHeight - outBand.offsetHeight}px`);
-
-    /*
-     * And the old sheet borrows the new one's colour while it is on its
-     * way out. The two waves converge on the same line, so for the last
-     * stretch of the switch the old sheet shows through as a wedge above
-     * the new one, narrowing to a hairline before it closes — and views do
-     * not all use the same white, so that hairline reads as a line drawn
-     * along the swoosh. Two sheets the same colour can overlap by any
-     * amount and show nothing at all. The wave is the sheet's own edge, so
-     * its fill comes across too.
-     */
-    const after = el => {
-      const kids = [...el.parentElement.children];
-      return kids.slice(kids.indexOf(el) + 1);
+    /* A session has no band. The page roll needs both, and it needs the
+       distance in place before the class that plays it is rendered. The
+       wave tops, not the band heights: the waves are not all the same
+       height, and an integer offsetHeight is up to a pixel off. */
+    if (outBand && inBand) {
+      const px = n => `${Math.round(n * 100) / 100}px`;
+      out.style.setProperty("--band-delta", px(edgeOf(inBand) - edgeOf(outBand)));
+      arriving.style.setProperty("--sheet-rise", `${Math.round(window.innerHeight)}px`);
+    }
+    /* The variables are on the nodes already. Publish the class in the same
+       turn, before paint: a frame of the page at rest and then the roll
+       starting is the stutter. The observer is past React's commit, so it
+       has to flush itself. The layout effect's own setState is flushed
+       before paint without that. */
+    const publish = () => {
+      setSwapHold(hold);
+      setSwapMeasured(true);
     };
-    after(outBand).forEach((el, i) => {
-      const ref = after(inBand)[i];
+    try {
+      if (sync) flushSync(publish);
+      else publish();
+    } catch { publish(); }
+    };
+    apply(false);
+    if (done) return;
+    /* Watched rather than polled: the band appears when React commits the
+       real view, which is its own event, not a matter of time passing. */
+    const seen = new MutationObserver(() => {
+      apply(true);
+      if (done) seen.disconnect();
+    });
+    if (stackRef.current) seen.observe(stackRef.current, { childList: true, subtree: true });
+    return () => seen.disconnect();
+  }, [switching, leaving, view]);
+
+  /* After the measured render, so a re-render cannot wipe it first. The
+     old sheet shows through as a wedge along the new wave, and views do
+     not all use the same white. Borrowing the arriving colour makes that
+     wedge the same paint. */
+  useLayoutEffect(() => {
+    if (!switching || !swapMeasured) return;
+    const root = stackRef.current;
+    const out = root?.querySelector(".view-swap.is-leaving .page-follow");
+    const inn = root?.querySelector(".view-swap.is-entering .page-follow");
+    if (!out || !inn) return;
+    [...out.children].forEach((el, i) => {
+      const ref = inn.children[i];
       if (!ref) return;
       el.style.backgroundColor = getComputedStyle(ref).backgroundColor;
       const path = el.querySelector("svg path");
       const refPath = ref.querySelector("svg path");
       if (path && refPath) path.setAttribute("fill", getComputedStyle(refPath).fill);
     });
-    };
-    apply();
-    if (done) return;
-    /* Watched rather than polled: the band appears when React commits the
-       real view, which is its own event, not a matter of time passing. */
-    const seen = new MutationObserver(() => {
-      apply();
-      if (done) seen.disconnect();
-    });
-    if (stackRef.current) seen.observe(stackRef.current, { childList: true, subtree: true });
-    return () => seen.disconnect();
-  }, [switching, leaving, view]);
+  }, [switching, swapMeasured, leaving, view]);
 
   /* The outgoing page first and the arriving one second, so the arriving
      one paints in front: it closes over the page you were on, which sits
@@ -1842,7 +1874,9 @@ export default function App() {
           const out = switching && v === leaving;
           const cls = ["view-swap",
             out && "is-leaving",
-            switching && !out && "is-entering"].filter(Boolean).join(" ");
+            switching && !out && "is-entering",
+            switching && swapMeasured && "is-measured",
+            out && swapHold && "is-held"].filter(Boolean).join(" ");
           return (
           <div key={v} className={cls}
             aria-hidden={out ? "true" : undefined}

@@ -92,11 +92,13 @@ export default function ComingSoonView({ title }) {
 
   return (
     <div className="soon-page" style={{ display: "flex", flexDirection: "column", minHeight: "var(--app-vh)" }}>
-      <div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(20px, 3.2vh, 34px)" }}>
+      <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(22px, 3.6vh, 36px)", paddingBottom: "clamp(20px, 3.2vh, 34px)" }}>
         <p className="soon-tag" data-in="left" style={{ "--i": 0 }}>{copy.tag}</p>
         <h1 data-in="left" style={{ ...h1, margin: "8px 0 0", "--i": 1 }}>{title}</h1>
         <p className="soon-line" data-in="left" style={{ "--i": 2 }}>{copy.line}</p>
       </div>
+      </div>
+      <div className="page-follow">
       <Wave from="transparent" to="var(--c-card-solid)" />
       <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
         <div className="soon-sheet" style={{ ...band, paddingTop: "clamp(22px, 3.4vh, 36px)", paddingBottom: 72 }}>
@@ -135,6 +137,7 @@ export default function ComingSoonView({ title }) {
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
