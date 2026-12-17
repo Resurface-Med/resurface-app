@@ -9143,6 +9143,11 @@ html.is-deck-dragging * {
 .setup-sheet .topic-scroll:not(.is-plain) {
   padding-bottom: 8px;
 }
+/* Nothing ticked: the next bar is folded away, and the last deck was
+   sitting on the window edge. The sheet keeps a margin under the list. */
+.setup-sheet:has(.setup-dock--next.is-away) {
+  padding-bottom: clamp(36px, 5vh, 56px);
+}
 
 /* ─── Sidebar, 2026-10-16 ─────────────────────────────────────────
    Two groups split by space, one rule (above Admin), and hairlines closing the brand
