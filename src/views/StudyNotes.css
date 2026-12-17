@@ -466,17 +466,16 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav__scrim { display: none !important; }
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-content { width: 100%; }
-/* The same hold for the whole time a focused note is leaving. Dropping it
-   at the start of the swap brought the sidebar back, the column moved,
-   and the outline lines travelled with it. How much? wants the sidebar,
-   and it comes back once the note is gone. */
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) {
+/* Hold only on the way into a question. How much? wants the sidebar, and
+   display:none cannot slide — it has to stay on screen, parked off the
+   left edge, so the transition on .app-nav can bring it back. */
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) {
   gap: 0;
   background: var(--c-card-solid);
 }
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) .app-nav,
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) .app-nav__scrim { display: none !important; }
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) .app-content { width: 100%; }
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-nav,
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-nav__scrim { display: none !important; }
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-content { width: 100%; }
 /* The document scrollbar’s track is transparent, so it was showing the blue
    page behind a white note. Match the note, and give the thumb something to sit on. */
 html:has(.nm-page.is-focus) {
@@ -486,8 +485,20 @@ html:has(.nm-page.is-focus) {
 }
 @media (max-width: 900px) {
   .app-shell:has(.view-swap:not(.is-leaving) .nm-page) .app-nav__burger,
-  .app-shell:has(.view-swap.is-leaving .nm-page) .app-nav__burger { display: none !important; }
+  .app-shell:has(.view-swap.is-leaving .nm-page):has(.view-swap.is-entering .quiz-shell) .app-nav__burger { display: none !important; }
   .nm-top__focus { display: none !important; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  /* The button was display:none on the note, so a transition could only
+     pop it. It travels in from off the left edge, already solid — a fade
+     from nothing reads as appearing. The page waits for it. */
+  .app-shell:has(.view-swap.is-leaving .nm-page):not(:has(.view-swap.is-entering .quiz-shell)) .app-nav__burger {
+    animation: burger-return 0.42s cubic-bezier(0.22, 1, 0.3, 1) both;
+  }
+}
+@keyframes burger-return {
+  from { transform: translate3d(-68px, 0, 0); }
+  to { transform: none; }
 }
 
 /* Block page: sidebar slides away (same motion as note focus). Burger
@@ -539,8 +550,12 @@ html:has(.nm-page.is-focus) {
 .nm-rail.is-tight span { display: none; }
 @media (hover: hover) { .nm-rail:hover a span { color: var(--c-sub); } .nm-rail:hover a.is-on span { color: var(--c-text); } .nm-rail a:hover span { color: var(--c-accent) !important; } }
 @media (max-width: 900px) { .nm-rail { display: none; } }
-/* A leaving note must not slide these. The question rises over them. */
-body:has(.view-swap.is-leaving .nm-page) .nm-rail { transition: none; }
+/* A leaving note must not slide these across the window. They fade
+   instead, ahead of the sidebar coming back into their gutter. */
+body:has(.view-swap.is-leaving .nm-page) .nm-rail {
+  opacity: 0;
+  transition: opacity .2s ease;
+}
 
 /* Quiet left masthead: same column as the reader, muted path, one meta row.
    Air after the title rule before the opening — reading notes needs room. */
@@ -833,8 +848,12 @@ body:has(.view-swap.is-leaving .nm-page) .nm-rail { transition: none; }
   /* Focus: the sidebar slides away and the reader widens into its place */
 }
 /* Nav slide: transition always lives on .app-nav so leaving a block page
-   (or opening the burger) animates both ways — not a snap when :has drops. */
+   (or opening the burger) animates both ways — not a snap when :has drops.
+   The gap has to live here too. It used to be set only while the note was
+   the current view, so leaving removed the transition in the same moment
+   the gap changed and the column jumped. */
 @media (min-width: 901px) {
+  .app-shell { transition: gap .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)); }
   .app-shell .app-nav {
     transition:
       margin-left .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
@@ -842,8 +861,19 @@ body:has(.view-swap.is-leaving .nm-page) .nm-rail { transition: none; }
       transform .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)),
       box-shadow .35s ease;
   }
-  .app-shell:has(.view-swap:not(.is-leaving) .nm-page),
-  .app-shell:has(.view-swap:not(.is-leaving) .nm-block) { transition: gap .55s var(--nm-ease, cubic-bezier(.32, .72, 0, 1)); }
+  /* Coming back from a focused note. The bar is parked at opacity 0, and
+     fading that back up while the margin moves looks like the bar appearing
+     rather than sliding. Opacity and scale snap on; only the margin travels,
+     on the same curve as the page that rises once it has landed. The gap
+     moves with the margin, or the column jumps ahead of the bar. */
+  .app-shell:has(.view-swap.is-leaving .nm-page.is-focus):not(:has(.view-swap.is-entering .quiz-shell)) {
+    transition: gap .55s cubic-bezier(0.22, 1, 0.3, 1);
+  }
+  .app-shell:has(.view-swap.is-leaving .nm-page.is-focus):not(:has(.view-swap.is-entering .quiz-shell)) .app-nav {
+    opacity: 1;
+    transform: none;
+    transition: margin-left .55s cubic-bezier(0.22, 1, 0.3, 1), box-shadow .35s ease;
+  }
   .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
   .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav:not(.is-open) {
     display: flex !important;
@@ -927,7 +957,9 @@ body:has(.view-swap.is-leaving .nm-page) .nm-rail { transition: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) and (min-width: 901px) {
-  .app-shell .app-nav { transition: none; }
+  .app-shell .app-nav,
+  .app-shell:has(.view-swap.is-leaving .nm-page.is-focus):not(:has(.view-swap.is-entering .quiz-shell)),
+  .app-shell:has(.view-swap.is-leaving .nm-page.is-focus):not(:has(.view-swap.is-entering .quiz-shell)) .app-nav { transition: none; }
   .app-shell:has(.view-swap:not(.is-leaving) .nm-block) .app-nav:not(.is-open) {
     display: none !important;
   }

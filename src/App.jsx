@@ -84,6 +84,27 @@ import { isChristmas, Snow, FairyLights } from "./ui/Christmas";
 const VIEW_SWAP_MS = 560;
 /* Long enough for the question to finish rising over a note. */
 const SESSION_ARRIVE_MS = 760;
+/* Sidebar slides back (0.55s), then How much? rises (0.68s). The phone
+   button is the shorter of the two leads. Dropping the note early cuts
+   the rise off. */
+const NOTE_ARRIVE_MS = 1320;
+const NOTE_ARRIVE_PHONE_MS = 1160;
+
+/* How long to keep the page being left. A note with no band rises as one
+   piece, and on the way out of focus the sidebar slides back before that
+   rise starts. */
+function swapHoldMs() {
+  const note = document.querySelector(".view-swap.is-leaving .nm-page");
+  const fromNote = note && !document.querySelector(".view-swap.is-leaving .page-band");
+  const intoQuiz = document.querySelector(".view-swap.is-entering .quiz-shell");
+  if (intoQuiz) return SESSION_ARRIVE_MS;
+  if (!fromNote) return VIEW_SWAP_MS;
+  const phone = window.matchMedia("(max-width: 900px)").matches;
+  const navFirst = phone || note.classList.contains("is-focus");
+  if (!navFirst) return SESSION_ARRIVE_MS;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  return phone ? NOTE_ARRIVE_PHONE_MS : NOTE_ARRIVE_MS;
+}
 const RESUME_VIEW = "pq_resume_view";
 const EMPTY_NOTES = {};
 
@@ -1302,10 +1323,7 @@ export default function App() {
         el.style.animation = "none";
       });
       setLeaving(null);
-    }, document.querySelector(".view-swap.is-entering .quiz-shell")
-      || (document.querySelector(".view-swap.is-leaving .nm-page")
-          && !document.querySelector(".view-swap.is-leaving .page-band"))
-      ? SESSION_ARRIVE_MS : VIEW_SWAP_MS);
+    }, swapHoldMs());
     return () => clearTimeout(t);
   }, [leaving, view, swapMeasured]);
 

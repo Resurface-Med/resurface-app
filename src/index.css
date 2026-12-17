@@ -7237,6 +7237,22 @@ html.is-deck-dragging * {
   .app-shell.is-xmas .view-stack:has(.view-swap.is-leaving .nm-page):not(:has(.view-swap.is-leaving .page-band)) .view-swap.is-measured.is-leaving .nm-page {
     animation: note-clear-lights 0.68s cubic-bezier(0.22, 1, 0.3, 1) forwards;
   }
+  /* The sidebar (or the phone button) comes back first. The page stays
+     below the fold until that slide has landed, so it rises at its real
+     width instead of being shoved while it is moving. 0.55s is the nav
+     slide; the phone button is shorter and does not change the width. */
+  @media (min-width: 901px) {
+    .app-shell:has(.view-swap.is-leaving .nm-page.is-focus):not(:has(.view-swap.is-entering .quiz-shell)) .view-swap.is-measured.is-entering > *,
+    .app-shell.is-xmas:has(.view-swap.is-leaving .nm-page.is-focus):not(:has(.view-swap.is-entering .quiz-shell)) .view-swap.is-measured.is-leaving .nm-page {
+      animation-delay: 0.55s;
+    }
+  }
+  @media (max-width: 900px) {
+    .view-stack:has(.view-swap.is-leaving .nm-page):not(:has(.view-swap.is-leaving .page-band)):not(:has(.view-swap.is-entering .quiz-shell)) .view-swap.is-measured.is-entering > *,
+    .app-shell.is-xmas .view-stack:has(.view-swap.is-leaving .nm-page):not(:has(.view-swap.is-leaving .page-band)):not(:has(.view-swap.is-entering .quiz-shell)) .view-swap.is-measured.is-leaving .nm-page {
+      animation-delay: 0.4s;
+    }
+  }
 }
 @keyframes note-arrive { from { transform: translate3d(0, 100%, 0); } }
 @keyframes note-clear-lights { to { transform: translate3d(0, 56px, 0); } }
