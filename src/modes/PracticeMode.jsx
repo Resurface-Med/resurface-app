@@ -13,7 +13,7 @@ import { filteredQuestions, defaultFilter } from "../ui/FilterPanel";
 import { timeLimit } from "../lib/timed";
 import DeckTree, { prune } from "../ui/DeckTree";
 import { DeckControls, DeckNameForm, ShareSheet } from "../ui/DeckControls";
-import { buildForest, leavesUnder, findNode, deckShareUrl, walk, shelve, questionsInDeck } from "../lib/decks";
+import { buildForest, leavesUnder, findNode, deckShareUrl, walk, shelve, questionsInDeck, leafIdsUnder } from "../lib/decks";
 import { confirm } from "../ui/Confirm";
 import { isOnline } from "../lib/online";
 import { toRecord, fromRecord, sessionLabel, wrongIds } from "../lib/pastSessions";
@@ -245,12 +245,31 @@ function describeSession(saved) {
 const NONE = ["none"];
 const isNone = leaves => !leaves?.length || (leaves.length === 1 && leaves[0] === "none");
 
+function sameIds(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  const set = new Set(b);
+  return a.every(id => set.has(id));
+}
+
+/* The name on the back button. A parent deck's own row, or the step of a
+   question's path when the row isn't in the list we were handed. */
+function deckLabel(deckId, own, featured) {
+  const row = own.find(d => d.id === deckId) || featured.find(d => d.id === deckId);
+  if (row?.name) return row.name;
+  for (const q of questionsInDeck(deckId)) {
+    const step = q.path?.find(p => p.id === deckId);
+    if (step?.name) return step.name;
+  }
+  return null;
+}
+
 export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBookmark, launchFilter, onSessionActive, onRequestExit, srCards = {}, scope: initialScope = "all", decks = [], deckActions = null, featured = [], featuredDecks = [], onHideFeatured = null, featuredActions = null, openDeckId = null, onOpenDeckConsumed = null, revealDeckId = null, onGenerateInto = null, autoStart = false, onAutoStartConsumed = null, sessions = [], onSessionSave = null, onStudyTime = null }) {
   const [scope, setScope] = useState(initialScope);
 
-  /** Live counts, so a scope with nothing in it says so before you pick it. */
+  /** Live counts, inside the decks already chosen. Due with nothing due in
+   *  this deck is off, rather than a Start that then says the deck is empty. */
   function scopeCount(k) {
-    const pool = QUESTIONS;
+    const pool = filteredQuestions(effective(filter), pStats);
     if (k === "due")   return pool.filter(q => isReviewDue(srCards[q.id])).length;
     if (k === "saved") return pool.filter(q => bookmarks.includes(q.id)).length;
     if (k === "wrong") return pool.filter(q => {
@@ -259,11 +278,27 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
     }).length;
     return pool.length;
   }
+  /* Test yourself arrives with a deck. Kept for the back button's name, and
+     only while the leaves are still that deck's — changing the pick names
+     the pick instead. */
+  const noteDeck = useRef(undefined);
+  if (noteDeck.current === undefined) {
+    noteDeck.current = autoStart?.deckId
+      ? {
+          name: deckLabel(autoStart.deckId, decks, featuredDecks),
+          leaves: leafIdsUnder(QUESTIONS, autoStart.deckId),
+        }
+      : null;
+  }
   /* Arriving from Progress carries a subject and topic by name; the leaves
-     those name are looked up once. Everything else starts with nothing
-     chosen (2026-10-18): the list is for picking, and starting on every deck
-     ticked meant unticking most of them first. */
+     those name are looked up once. A note arrives with its deck's leaves.
+     Everything else starts with nothing chosen (2026-10-18): the list is for
+     picking, and starting on every deck ticked meant unticking most of them
+     first. */
   const [filter, setFilter] = useState(() => {
+    if (noteDeck.current?.leaves?.length) {
+      return { ...defaultFilter, year: ["All"], leaves: noteDeck.current.leaves };
+    }
     if (launchFilter?.leaves) return { ...defaultFilter, year: ["Year 1"], leaves: launchFilter.leaves };
     if (launchFilter?.deck && launchFilter.deck !== "All") {
       const leaves = [...new Set(QUESTIONS
@@ -388,7 +423,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
    * the configuration screen flashing up anyway, just faster.
    */
   useLayoutEffect(() => {
-    if (!autoStart) return;
+    if (!autoStart || autoStart.deckId) return;
     onAutoStartConsumed?.();
     if (autoStart.ids) startWith(autoStart.ids, autoStart.limit);
     /* "Review 87 due" (and Wrong, Saved) means all of them, not the Study
@@ -396,7 +431,19 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
        answer saves, so stopping halfway loses nothing. */
     else start({ ...filter, leaves: ["All"] }, "All");
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* A note keeps How much? up. Consumed after paint, not in the layout
+     effect: that one runs twice in dev and would drop the deck before the
+     second mount read it. */
   useEffect(() => {
+    if (autoStart?.deckId) onAutoStartConsumed?.();
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* Switching tabs drops the ticks: they belonged to the tree you left.
+     Not on arrival. Progress and Test yourself both open with leaves
+     already chosen, and clearing them here threw that away. */
+  const rootSeen = useRef(activeRootId);
+  useEffect(() => {
+    if (rootSeen.current === activeRootId) return;
+    rootSeen.current = activeRootId;
     setFilter(f => ({ ...f, leaves: NONE }));
     setNaming(null);
     setTopicQuery("");
@@ -442,7 +489,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
   // Phones split the setup in two. A phone screen cannot hold a scrolling list
   // and a full set of controls at once without the controls eating half of it,
   // so the list gets the screen, then the options do.
-  const [step, setStep] = useState("topic");
+  const [step, setStep] = useState(() => (autoStart?.deckId ? "options" : "topic"));
   const [queue, setQueue] = useState(null);
   const [idx, setIdx] = useState(0);
   const [sels, setSels] = useState({});
@@ -1185,10 +1232,14 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
        truncated tells you less than the number does. */
     const selLeaves = filter.leaves.includes("All") ? [] : filter.leaves;
     const leafName = id => findNode(forest, id)?.name ?? null;
-    const topicLabel = selLeaves.length === 1 ? leafName(selLeaves[0])
-      : selLeaves.length > 1 ? `${selLeaves.length} decks`
-      : activeRoot ? activeRoot.name
+    const noteName = noteDeck.current?.name && sameIds(filter.leaves, noteDeck.current.leaves)
+      ? noteDeck.current.name
       : null;
+    const topicLabel = noteName
+      || (selLeaves.length === 1 ? leafName(selLeaves[0])
+        : selLeaves.length > 1 ? `${selLeaves.length} decks`
+        : activeRoot ? activeRoot.name
+        : null);
 
     /* The session's settings: their own step on every screen size. On the
        desktop they used to sit in a dock under the deck list, a third of the

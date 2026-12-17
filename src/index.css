@@ -6236,9 +6236,24 @@ html.is-deck-dragging * {
   border-radius: 5px;
 }
 
-@media (max-width: 560px) {
-  .setup-opt-checks { width: 100%; }
-  .opt-check { flex: 1 1 auto; justify-content: center; }
+/* A phone cannot hold the three ticks on one line. Letting them wrap, then
+   grow, put two on the first row and Timed centred alone under them — a
+   triangle. Each one is a row of the same track instead. 900px is the phone
+   setup, so the wide window keeps the single line. */
+@media (max-width: 900px) {
+  .setup-opt-checks {
+    width: 100%;
+    flex-direction: column;
+    border-radius: 22px;
+  }
+  .opt-check {
+    flex: none;
+    width: 100%;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
 }
 /* Full width and equal shares, so no tap lands on dead space beside a control. */
 .setup-options .setup-seg { width: 100%; max-width: none; }

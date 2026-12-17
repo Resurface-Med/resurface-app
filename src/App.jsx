@@ -1031,6 +1031,18 @@ export default function App() {
     go(V.STUDY);
   }
 
+  /* Test yourself, from a note. The deck is already chosen; How much? is the
+     same screen Study uses, so a lecture is not one sitting. No questions
+     in the deck: nowhere to send them, as with practise(). */
+  function practiseDeck(deckId) {
+    if (!deckId || !QUESTIONS.some(q => q.path?.some(p => p.id === deckId))) return;
+    setLaunchFilter({ deck: "All", cat: "All" });
+    setStudyScope("all");
+    setAutoStart({ deckId });
+    setStartNonce(n => n + 1);
+    go(V.STUDY);
+  }
+
   useEffect(() => {
     if (!user) return;
     /* Not wrapped in chunk(): these run in the background with nobody
@@ -1947,7 +1959,7 @@ export default function App() {
 
           {v === V.NOTES && (
             <StudyNotesView userId={user.id} studyYear={studyYear} onStudy={() => go(V.STUDY)}
-              onTest={deckId => practise(QUESTIONS.filter(q => q.path?.some(p => p.id === deckId)).map(q => q.id))} />
+              onTest={practiseDeck} />
           )}
 
           {v === V.ADMIN && (online ? <AdminView userId={user?.id ?? null} me={{ name: displayName, src: user ? avatarSrc(user.id, ownAvatar(avatarV)) : null }} /> : <NeedsConnection title="Admin">Admin reads everything live from the server, so it opens when you’re back online.</NeedsConnection>)}

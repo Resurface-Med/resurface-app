@@ -184,3 +184,22 @@ export function deckCodeFromLocation() {
 export function questionsInDeck(deckId) {
   return QUESTIONS.filter(q => q.path?.some(p => p.id === deckId));
 }
+
+/**
+ * The leaf decks that actually hold questions under `deckId`.
+ *
+ * Study matches a question by its leaf, not by an ancestor. A note attached
+ * to a parent deck still means the questions in its sub-decks, so the leaf
+ * ids are what the setup screen has to be handed.
+ */
+export function leafIdsUnder(questions, deckId) {
+  const leaves = [];
+  const seen = new Set();
+  for (const q of questions) {
+    if (!q.leaf || seen.has(q.leaf)) continue;
+    if (!q.path?.some(p => p.id === deckId)) continue;
+    seen.add(q.leaf);
+    leaves.push(q.leaf);
+  }
+  return leaves;
+}

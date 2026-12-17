@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canDropDeck } from "../src/lib/decks.js";
+import { canDropDeck, leafIdsUnder } from "../src/lib/decks.js";
 
 /*
  * The rule behind dragging a deck onto another.
@@ -84,5 +84,27 @@ describe("buildForest with a featured deck", () => {
   it("counts its questions like any other deck", () => {
     expect(byId.renal.total).toBe(1);
     expect(byId.renal.avail).toBe(1);
+  });
+});
+
+describe("leafIdsUnder", () => {
+  const questions = [
+    { leaf: "child", path: [{ id: "parent" }, { id: "child" }] },
+    { leaf: "parent", path: [{ id: "parent" }] },
+    { leaf: "child", path: [{ id: "parent" }, { id: "child" }] },
+    { leaf: "other", path: [{ id: "other" }] },
+    { leaf: null, path: [{ id: "parent" }] },
+  ];
+
+  it("includes the deck itself and the leaves under it", () => {
+    expect(leafIdsUnder(questions, "parent")).toEqual(["child", "parent"]);
+  });
+
+  it("is just that deck when the question sits in it", () => {
+    expect(leafIdsUnder(questions, "child")).toEqual(["child"]);
+  });
+
+  it("is empty when nothing is filed there", () => {
+    expect(leafIdsUnder(questions, "missing")).toEqual([]);
   });
 });
