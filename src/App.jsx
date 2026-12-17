@@ -1302,7 +1302,10 @@ export default function App() {
         el.style.animation = "none";
       });
       setLeaving(null);
-    }, document.querySelector(".view-swap.is-entering .quiz-shell") ? SESSION_ARRIVE_MS : VIEW_SWAP_MS);
+    }, document.querySelector(".view-swap.is-entering .quiz-shell")
+      || (document.querySelector(".view-swap.is-leaving .nm-page")
+          && !document.querySelector(".view-swap.is-leaving .page-band"))
+      ? SESSION_ARRIVE_MS : VIEW_SWAP_MS);
     return () => clearTimeout(t);
   }, [leaving, view, swapMeasured]);
 

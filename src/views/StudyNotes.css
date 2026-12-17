@@ -466,16 +466,17 @@ button.nm-link { padding: 0; border: 0; background-color: transparent; font: inh
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav,
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-nav__scrim { display: none !important; }
 .app-shell:has(.view-swap:not(.is-leaving) .nm-page.is-focus) .app-content { width: 100%; }
-/* The same hold while a focused note is leaving into a question. Dropping
-   it at the start of the swap brought the sidebar back, the column moved,
-   and the outline lines travelled with it. */
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) {
+/* The same hold for the whole time a focused note is leaving. Dropping it
+   at the start of the swap brought the sidebar back, the column moved,
+   and the outline lines travelled with it. How much? wants the sidebar,
+   and it comes back once the note is gone. */
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) {
   gap: 0;
   background: var(--c-card-solid);
 }
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-nav,
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-nav__scrim { display: none !important; }
-.app-shell:has(.view-swap.is-leaving .nm-page.is-focus):has(.view-swap.is-entering .quiz-shell) .app-content { width: 100%; }
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) .app-nav,
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) .app-nav__scrim { display: none !important; }
+.app-shell:has(.view-swap.is-leaving .nm-page.is-focus) .app-content { width: 100%; }
 /* The document scrollbar’s track is transparent, so it was showing the blue
    page behind a white note. Match the note, and give the thumb something to sit on. */
 html:has(.nm-page.is-focus) {
@@ -483,7 +484,11 @@ html:has(.nm-page.is-focus) {
   --c-scrollbar: color-mix(in srgb, var(--c-text) 28%, transparent);
   --c-scrollbar-hover: color-mix(in srgb, var(--c-text) 45%, transparent);
 }
-@media (max-width: 900px) { .app-shell:has(.view-swap:not(.is-leaving) .nm-page) .app-nav__burger { display: none !important; } .nm-top__focus { display: none !important; } }
+@media (max-width: 900px) {
+  .app-shell:has(.view-swap:not(.is-leaving) .nm-page) .app-nav__burger,
+  .app-shell:has(.view-swap.is-leaving .nm-page) .app-nav__burger { display: none !important; }
+  .nm-top__focus { display: none !important; }
+}
 
 /* Block page: sidebar slides away (same motion as note focus). Burger
    opens the full menu as a drawer. Restores when you leave the block.
