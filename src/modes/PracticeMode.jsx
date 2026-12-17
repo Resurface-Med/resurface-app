@@ -1435,7 +1435,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
 
           </div>
           <div className="page-follow">
-          <Wave from="transparent" to="var(--c-card-solid)" />
+          <Wave from="transparent" to="var(--c-card-solid)" height="clamp(22px, 2.6vh, 36px)" />
 
           <div style={{ background: "var(--c-card-solid)", flex: 1 }}>
             <div style={{ ...band, maxWidth: 720, paddingTop: 14, paddingBottom: "calc(24px + var(--safe-b))" }}>
@@ -1572,7 +1572,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
         </div>
         </div>
         <div className="page-follow">
-        <Wave from="transparent" to="var(--c-card-solid)" />
+        <Wave from="transparent" to="var(--c-card-solid)" height="clamp(22px, 2.6vh, 36px)" />
 
         <div className="setup-sheet" style={{ background: "var(--c-card-solid)", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           <div className="setup-col" style={{
