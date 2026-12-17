@@ -5477,6 +5477,50 @@ html.is-deck-dragging * {
    same edge. The page becomes an ordinary document instead: it scrolls as one,
    and the controls stick to the bottom of the viewport only while there is
    still list above them. */
+.setup-frame {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 901px) {
+  .setup-frame { height: var(--screen-h); }
+  /* The lights (and anything else above the frame) already use part of the
+     window. A frame pinned to the full window then ran off the bottom, so
+     the page and the deck list both scrolled: Year 2 was cut off, the
+     scroll fought itself, and Continue this session left the screen.
+     The frame fills whatever is left, and only the list moves. */
+  .app-shell:has(.setup-frame) {
+    height: var(--app-vh);
+    max-height: var(--app-vh);
+    overflow: hidden;
+  }
+  .app-shell:has(.setup-frame) > .app-content,
+  .app-shell:has(.setup-frame) .app-main {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .app-shell:has(.setup-frame) .app-main {
+    display: flex;
+    flex-direction: column;
+  }
+  .app-shell:has(.setup-frame) .view-stack {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    /* auto would refuse to shrink below the deck list, and the page would
+       scroll again. */
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .app-shell:has(.setup-frame) .view-swap {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .app-shell:has(.setup-frame) .setup-frame {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
 @media (max-width: 900px) {
   .setup-frame {
     height: auto !important;
@@ -9094,12 +9138,10 @@ html.is-deck-dragging * {
 .setup-next-btn:hover { background: #f3f6fe; }
 .setup-next-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .setup-next-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-/* The list trails off into the action bar instead of being cut by a
-   straight edge. Padded so the last deck can scroll clear of the fade. */
+/* The last deck stays fully readable. A fade on this edge was cutting the
+   bottom row in half, which read as the list being clipped. */
 .setup-sheet .topic-scroll:not(.is-plain) {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
-          mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
-  padding-bottom: 24px;
+  padding-bottom: 8px;
 }
 
 /* ─── Sidebar, 2026-10-16 ─────────────────────────────────────────

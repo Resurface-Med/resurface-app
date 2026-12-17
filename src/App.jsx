@@ -1368,6 +1368,21 @@ export default function App() {
       if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       const t = e.target instanceof Element ? e.target : null;
       if (!t || !t.closest(".app-shell") || t.closest('[role="dialog"], .quiz-shell, .app-shell.is-session')) return;
+      /* Study keeps one scroller, the deck list. The wheel used to move the
+         page as well, so the list and the window fought and Continue this
+         session slid away. Over the list, the browser scrolls it. Anywhere
+         else on that screen, the same list moves and the page stays put. */
+      const list = t.closest(".app-shell")?.querySelector(".setup-frame .topic-scroll:not(.is-plain)");
+      if (list && !t.closest(".app-nav")) {
+        if (t.closest(".topic-scroll")) return;
+        const room = list.scrollHeight - list.clientHeight;
+        if (room > 1) {
+          const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * list.clientHeight : e.deltaY;
+          const next = Math.min(room, Math.max(0, list.scrollTop + dy));
+          if (next !== list.scrollTop) list.scrollTop = next;
+          return;
+        }
+      }
       if (canScroll(t, e.deltaY)) return;
       const main = document.querySelector(".app-main");
       if (main) main.scrollBy({ top: e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * main.clientHeight : e.deltaY });

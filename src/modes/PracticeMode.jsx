@@ -1551,7 +1551,7 @@ export default function PracticeMode({ pStats, bookmarks, onAnswer, onToggleBook
     return (
       /* Topics own the page. Secondary choices sit in a slim dock so the list
          gets height without a second screen or a tall settings stack. */
-      <div className="setup-frame" style={{ display: "flex", flexDirection: "column", height: "var(--screen-h)" }}>
+      <div className="setup-frame">
         <div className="page-band-clip"><div className="page-band" style={{ ...band, paddingTop: "clamp(16px, 2.6vh, 26px)", paddingBottom: "clamp(10px, 1.6vh, 16px)", flexShrink: 0 }}>
           {step === "topic" ? (
             <div className="setup-title-row">
